@@ -3977,11 +3977,12 @@ class MainActivity : ComponentActivity() {
             put("repoName", updateInfo.repoName)
             put("statusMessage", updateInfo.statusMessage)
             put("statusReason", updateInfo.statusReason)
+            put("apkAvailableUrl", updateInfo.apkAvailableUrl)
           }
-          val jsonString = json.toString().replace("\\", "\\\\").replace("'", "\\'")
+          val quotedJson = org.json.JSONObject.quote(json.toString())
           runOnUiThread {
             webView?.evaluateJavascript(
-                "if (window._updateCallbacks && window._updateCallbacks['$callbackId']) { window._updateCallbacks['$callbackId']('$jsonString'); }",
+                "if (window._updateCallbacks && window._updateCallbacks['$callbackId']) { window._updateCallbacks['$callbackId']($quotedJson); }",
                 null
             )
           }
@@ -3990,10 +3991,11 @@ class MainActivity : ComponentActivity() {
           val fallbackJson = org.json.JSONObject().apply {
             put("hasUpdate", false)
             put("error", e.message ?: "Falha ao verificar atualização")
-          }.toString().replace("\\", "\\\\").replace("'", "\\'")
+          }.toString()
+          val quotedFallback = org.json.JSONObject.quote(fallbackJson)
           runOnUiThread {
             webView?.evaluateJavascript(
-                "if (window._updateCallbacks && window._updateCallbacks['$callbackId']) { window._updateCallbacks['$callbackId']('$fallbackJson'); }",
+                "if (window._updateCallbacks && window._updateCallbacks['$callbackId']) { window._updateCallbacks['$callbackId']($quotedFallback); }",
                 null
             )
           }
@@ -4024,10 +4026,10 @@ class MainActivity : ComponentActivity() {
               }
             },
             onError = { errMsg ->
-              val escaped = errMsg.replace("'", "\\'")
+              val quotedErr = org.json.JSONObject.quote(errMsg)
               runOnUiThread {
                 webView?.evaluateJavascript(
-                    "if (typeof window.onUpdateDownloadError === 'function') { window.onUpdateDownloadError('$escaped'); }",
+                    "if (typeof window.onUpdateDownloadError === 'function') { window.onUpdateDownloadError($quotedErr); }",
                     null
                 )
               }

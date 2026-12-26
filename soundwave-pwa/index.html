@@ -14,9 +14,9 @@
 
   <style>
     @font-face {
-      font-family: 'Plus Jakarta Sans';
-      src: url('./plus_jakarta_sans.ttf') format('truetype');
-      font-weight: 100 900;
+      font-family: 'RobotoFallback';
+      src: url('./roboto.ttf') format('truetype');
+      font-weight: 400;
       font-style: normal;
       font-display: swap;
     }
@@ -66,7 +66,7 @@
     }
 
     body {
-      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: 'Roboto', 'RobotoFallback', -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
       background-color: var(--bg-dark);
       color: var(--text-main);
       overflow-x: hidden;
@@ -75,7 +75,7 @@
       flex-direction: column;
       position: relative;
       -webkit-font-smoothing: antialiased;
-      letter-spacing: -0.01em;
+      letter-spacing: 0;
     }
 
     body::after {
@@ -265,9 +265,9 @@
       background: transparent;
       border: none;
       color: rgba(255, 255, 255, 0.48);
-      font-size: 0.64rem;
+      font-size: 0.66rem;
       font-weight: 500;
-      letter-spacing: 0.05px;
+      letter-spacing: 0.01em;
       cursor: pointer;
       padding: 6px 0;
       min-height: 48px;
@@ -885,8 +885,9 @@
     }
 
     .section-title {
-      font-size: 1.1rem;
-      font-weight: 800;
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
       color: var(--text-main);
       display: flex;
       align-items: center;
@@ -1182,8 +1183,9 @@
     }
 
     .card-title {
-      font-size: 0.95rem;
-      font-weight: 700;
+      font-size: 0.94rem;
+      font-weight: 500;
+      letter-spacing: 0;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -1192,7 +1194,9 @@
     }
 
     .card-artist {
-      font-size: 0.8rem;
+      font-size: 0.82rem;
+      font-weight: 400;
+      letter-spacing: 0;
       color: var(--text-muted);
       white-space: nowrap;
       overflow: hidden;
@@ -1537,23 +1541,24 @@
     }
 
     .mini-title {
-      font-size: 0.85rem;
-      font-weight: 700;
+      font-size: 0.88rem;
+      font-weight: 500;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
       color: var(--text-main);
-      letter-spacing: -0.015em;
+      letter-spacing: 0;
     }
 
     .mini-artist {
-      font-size: 0.72rem;
+      font-size: 0.76rem;
       color: var(--text-muted);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
       margin-top: 1px;
-      font-weight: 500;
+      font-weight: 400;
+      letter-spacing: 0;
     }
 
     /* Carrossel suave para títulos e faixas longas selecionadas */
@@ -1855,8 +1860,8 @@
 
     .modal-title {
       font-size: 1.2rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
+      font-weight: 700;
+      letter-spacing: -0.01em;
       color: var(--text-main);
       margin-bottom: 0;
       line-height: 1.25;
@@ -1870,8 +1875,9 @@
 
     .modal-artist {
       font-size: 0.94rem;
-      color: rgba(255, 255, 255, 0.68);
-      font-weight: 500;
+      color: rgba(255, 255, 255, 0.72);
+      font-weight: 400;
+      letter-spacing: 0;
       user-select: text;
       white-space: nowrap;
       overflow: hidden;
@@ -6033,6 +6039,9 @@
             <span>💾 Salvar e Testar Conexão</span>
           </button>
         </div>
+        <button type="button" id="downloadApkFromGitHubBtn" style="display:none;background:linear-gradient(135deg, #10B981, #059669);color:#fff;border:none;padding:12px 16px;border-radius:50px;font-weight:800;cursor:pointer;font-size:0.88rem;align-items:center;justify-content:center;gap:6px;">
+          <span>⬇️ Baixar e Instalar APK do GitHub</span>
+        </button>
         <button type="button" id="simulateUpdateDemoBtn" style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);color:var(--text-main);padding:10px 14px;border-radius:50px;font-weight:700;cursor:pointer;font-size:0.82rem;">
           ✨ Testar Pop-up de Atualização (Demonstração)
         </button>
@@ -7017,11 +7026,17 @@ const GENRE_ARTISTS = {
       const repoInput = document.getElementById('githubRepoInput');
       const closeRepoModalBtn = document.getElementById('closeRepoConfigModalBtn');
       const saveGitHubRepoBtn = document.getElementById('saveGitHubRepoBtn');
+      const downloadApkFromGitHubBtn = document.getElementById('downloadApkFromGitHubBtn');
       const simulateUpdateDemoBtn = document.getElementById('simulateUpdateDemoBtn');
+      let latestFoundGitHubInfo = null;
 
       function updateLiveDiagnosticCard(info, isChecking = false) {
         const diagBox = document.getElementById('repoLiveDiagnosticBox');
         if (!diagBox) return;
+        const foundApkUrl = info ? (info.downloadUrl || info.apkAvailableUrl || '') : '';
+        if (downloadApkFromGitHubBtn) {
+          downloadApkFromGitHubBtn.style.display = foundApkUrl ? 'flex' : 'none';
+        }
         if (isChecking) {
           diagBox.style.borderLeftColor = '#3B82F6';
           diagBox.innerHTML = '⏳ <i>Testando conexão com o repositório no GitHub...</i>';
@@ -7032,22 +7047,26 @@ const GENRE_ARTISTS = {
           diagBox.innerHTML = 'ℹ️ Não foi possível obter informações do GitHub no momento.';
           return;
         }
+        latestFoundGitHubInfo = info;
 
         if (info.statusReason === 'REPO_NOT_FOUND') {
           diagBox.style.borderLeftColor = '#EF4444';
           diagBox.innerHTML = `❌ <b>Repositório não encontrado (404):</b> O repositório <code>${escapeHtml(info.repoName || '')}</code> não existe ou é privado no GitHub. Verifique se o nome do seu usuário e repositório estão corretos.`;
         } else if (info.statusReason === 'NO_RELEASES') {
           diagBox.style.borderLeftColor = '#F59E0B';
-          diagBox.innerHTML = `⚠️ <b>Repositório conectado!</b> O projeto existe no GitHub, mas nenhuma <b>Release</b> foi criada ainda. Crie uma Release no GitHub e anexe o arquivo <code>.apk</code> nela.`;
+          diagBox.innerHTML = `⚠️ <b>Repositório conectado!</b> Nenhum arquivo <code>.apk</code> foi encontrado ainda (nem em Releases nem em <code>soundwave-pwa/soundwave.apk</code>).`;
         } else if (info.statusReason === 'NO_APK_IN_RELEASE') {
           diagBox.style.borderLeftColor = '#F59E0B';
           diagBox.innerHTML = `⚠️ <b>Release encontrada:</b> A Release no GitHub foi localizada, mas <b>não contém o arquivo .apk anexado</b>. Edite a Release e anexe o APK gerado.`;
         } else if (info.hasUpdate) {
           diagBox.style.borderLeftColor = '#10B981';
-          diagBox.innerHTML = `🚀 <b>Nova versão v${escapeHtml(info.latestVersionName)} pronta!</b> O download está disponível e o instalador será iniciado ao confirmar.`;
+          diagBox.innerHTML = `🚀 <b>Nova versão v${escapeHtml(info.latestVersionName)} pronta!</b> Clique em <b>"Baixar e Instalar APK do GitHub"</b> abaixo.`;
+        } else if (info.statusReason === 'ALREADY_UPDATED' && foundApkUrl) {
+          diagBox.style.borderLeftColor = '#10B981';
+          diagBox.innerHTML = `✅ <b>Conectado ao GitHub!</b> APK encontrado (v${escapeHtml(info.latestVersionName || info.currentVersionName || '1.4.0')}). Você já pode baixar/reinstalar clicando no botão verde abaixo.`;
         } else if (info.statusReason === 'ALREADY_UPDATED') {
           diagBox.style.borderLeftColor = '#10B981';
-          diagBox.innerHTML = `✅ <b>Aplicativo Atualizado:</b> Você já está na versão mais recente (v${escapeHtml(info.currentVersionName || '1.1.0')}). Para testar a atualização para os usuários, suba uma Release com número superior (ex: <code>v1.2.0</code>).`;
+          diagBox.innerHTML = `✅ <b>Aplicativo Atualizado:</b> Você já está na versão mais recente (v${escapeHtml(info.currentVersionName || '1.4.0')}).`;
         } else {
           diagBox.style.borderLeftColor = '#3B82F6';
           diagBox.innerHTML = `ℹ️ ${escapeHtml(info.statusMessage || info.error || 'Verificação concluída.')}`;
@@ -7060,7 +7079,7 @@ const GENRE_ARTISTS = {
         if (repoInput) repoInput.value = savedRepo;
         const currentPill = document.getElementById('modalCurrentVersionPill');
         if (currentPill && vData.versionName) {
-          currentPill.textContent = 'v' + vData.versionName + ' (Build ' + (vData.versionCode || 2) + ')';
+          currentPill.textContent = 'v' + vData.versionName + ' (Build ' + (vData.versionCode || 4) + ')';
         }
         if (repoModal) {
           repoModal.style.display = 'flex';
@@ -7083,17 +7102,41 @@ const GENRE_ARTISTS = {
         }
       }
 
+      window.openGitHubRepoConfigModal = openRepoConfig;
+      window.closeGitHubRepoConfigModal = closeRepoConfig;
+
       if (repoDisplay) repoDisplay.addEventListener('click', openRepoConfig);
       if (closeRepoModalBtn) closeRepoModalBtn.addEventListener('click', closeRepoConfig);
+
+      if (downloadApkFromGitHubBtn) {
+        downloadApkFromGitHubBtn.addEventListener('click', () => {
+          const apkUrl = latestFoundGitHubInfo ? (latestFoundGitHubInfo.downloadUrl || latestFoundGitHubInfo.apkAvailableUrl || '') : '';
+          if (!apkUrl) {
+            showToast('⚠️ Nenhum APK encontrado no GitHub. Teste a conexão primeiro.');
+            return;
+          }
+          activeUpdateInfo = {
+            ...(latestFoundGitHubInfo || {}),
+            downloadUrl: apkUrl,
+            latestVersionName: (latestFoundGitHubInfo && latestFoundGitHubInfo.latestVersionName) || (getAppVersionData().versionName || '1.4.0'),
+            currentVersionName: (latestFoundGitHubInfo && latestFoundGitHubInfo.currentVersionName) || (getAppVersionData().versionName || '1.4.0'),
+            releaseName: (latestFoundGitHubInfo && latestFoundGitHubInfo.releaseName) || 'SoundWave (GitHub)',
+            changelog: (latestFoundGitHubInfo && latestFoundGitHubInfo.changelog) || 'Baixando o APK mais recente diretamente do seu repositório GitHub.'
+          };
+          closeRepoConfig();
+          showAppUpdateModal(activeUpdateInfo);
+          startAppUpdateInstallation();
+        });
+      }
 
       if (simulateUpdateDemoBtn) {
         simulateUpdateDemoBtn.addEventListener('click', () => {
           closeRepoConfig();
           showAppUpdateModal({
             hasUpdate: true,
-            currentVersionName: '1.1.0',
-            latestVersionName: '1.2.0',
-            releaseName: 'SoundWave v1.2.0 (Demonstração)',
+            currentVersionName: '1.4.0',
+            latestVersionName: '1.5.0',
+            releaseName: 'SoundWave v1.5.0 (Demonstração)',
             changelog: '• Demonstração da atualização automática\n• Pop-up direto na tela ao abrir o app\n• Download com 1 toque sem senhas ou links\n• Instalador nativo automático do Android',
             downloadUrl: 'https://example.com/soundwave-demo.apk',
             repoName: repoInput ? repoInput.value : 'seu-usuario/SoundWave'
@@ -7122,9 +7165,10 @@ const GENRE_ARTISTS = {
           updateLiveDiagnosticCard(null, true);
           checkAppUpdateAsync(val).then(info => {
             updateLiveDiagnosticCard(info, false);
-            if (info && info.hasUpdate && info.downloadUrl) {
+            if (info && info.hasUpdate && (info.downloadUrl || info.apkAvailableUrl)) {
+              activeUpdateInfo = { ...info, downloadUrl: info.downloadUrl || info.apkAvailableUrl };
               closeRepoConfig();
-              showAppUpdateModal(info);
+              showAppUpdateModal(activeUpdateInfo);
             } else {
               showToast(info.statusMessage || 'Verificação concluída!');
             }
@@ -17226,12 +17270,29 @@ const GENRE_ARTISTS = {
 
       const directDownloadApkBtn = document.getElementById('directDownloadApkBtn');
       if (directDownloadApkBtn) {
-        directDownloadApkBtn.addEventListener('click', () => {
-          const apkUrl = window.location.origin + "/soundwave.apk";
+        directDownloadApkBtn.addEventListener('click', async () => {
           if (window.AndroidTorrentBridge && typeof window.AndroidTorrentBridge.startAppUpdateDownload === 'function') {
-            window.AndroidTorrentBridge.startAppUpdateDownload(apkUrl);
-            showToast('Iniciando download do APK...');
-          } else {
+            showToast('🔍 Buscando APK mais recente no GitHub...');
+            const info = await checkAppUpdateAsync();
+            const foundUrl = info ? (info.downloadUrl || info.apkAvailableUrl || '') : '';
+            if (foundUrl) {
+              activeUpdateInfo = {
+                ...info,
+                downloadUrl: foundUrl,
+                latestVersionName: info.latestVersionName || (getAppVersionData().versionName || '1.4.0'),
+                currentVersionName: info.currentVersionName || (getAppVersionData().versionName || '1.4.0'),
+                releaseName: info.releaseName || 'SoundWave (GitHub)'
+              };
+              showAppUpdateModal(activeUpdateInfo);
+              startAppUpdateInstallation();
+            } else {
+              showToast(info && info.statusMessage ? info.statusMessage : 'Configure o repositório GitHub ou anexe o APK.');
+              if (typeof window.openGitHubRepoConfigModal === 'function') {
+                window.openGitHubRepoConfigModal();
+              }
+            }
+          } else if (window.location.origin && window.location.origin.startsWith('http')) {
+            const apkUrl = window.location.origin + "/soundwave.apk";
             const link = document.createElement('a');
             link.href = apkUrl;
             link.download = 'SoundWave.apk';
@@ -17239,6 +17300,8 @@ const GENRE_ARTISTS = {
             link.click();
             document.body.removeChild(link);
             showToast('Baixando SoundWave.apk...');
+          } else {
+            showToast('Abra pelo link do servidor para baixar o APK.');
           }
         });
       }

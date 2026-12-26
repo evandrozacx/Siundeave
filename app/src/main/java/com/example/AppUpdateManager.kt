@@ -38,7 +38,8 @@ object AppUpdateManager {
       val publishedAt: String,
       val repoName: String,
       val statusMessage: String = "",
-      val statusReason: String = "UNKNOWN"
+      val statusReason: String = "UNKNOWN",
+      val apkAvailableUrl: String = ""
   )
 
   data class HttpResponse(val code: Int, val body: String?, val error: String? = null)
@@ -176,15 +177,15 @@ object AppUpdateManager {
     }
 
     // 2. Fallback: try raw version.json from main or master branch
+    var detectedBranch = "main"
     if (downloadUrl.isEmpty()) {
       try {
-        val rawUrls = listOf(
-            "https://raw.githubusercontent.com/$repo/main/version.json",
-            "https://raw.githubusercontent.com/$repo/master/version.json"
-        )
-        for (rawUrl in rawUrls) {
+        val branches = listOf("main", "master")
+        for (branch in branches) {
+          val rawUrl = "https://raw.githubusercontent.com/$repo/$branch/version.json"
           val rawResp = httpGet(rawUrl)
           if (rawResp.code in 200..299 && !rawResp.body.isNullOrEmpty()) {
+            detectedBranch = branch
             val rawJson = JSONObject(rawResp.body)
             val vName = rawJson.optString("versionName", "").removePrefix("v").trim()
             val vCode = rawJson.optInt("versionCode", 0)
@@ -195,16 +196,23 @@ object AppUpdateManager {
               if (changelog.isEmpty()) changelog = rawJson.optString("changelog", "")
               if (publishedAt.isEmpty()) publishedAt = rawJson.optString("releaseDate", "")
 
-              val rawApkUrl = rawJson.optString("apkUrl", "")
-              if (rawApkUrl.isNotEmpty()) {
+              val rawApkUrl = rawJson.optString("apkUrl", "").trim()
+              if (rawApkUrl.startsWith("http://") || rawApkUrl.startsWith("https://")) {
                 downloadUrl = rawApkUrl
               } else {
-                // Try if soundwave.apk or specified apkName exists in raw repo
-                val apkName = rawJson.optString("apkName", "soundwave.apk")
-                val probeApkUrl = "https://raw.githubusercontent.com/$repo/main/$apkName"
-                val apkHeadResp = httpGet(probeApkUrl)
-                if (apkHeadResp.code in 200..299) {
-                  downloadUrl = probeApkUrl
+                val apkName = rawJson.optString("apkName", "soundwave.apk").trimStart('/')
+                val apkCandidates = listOf(
+                    apkName,
+                    "soundwave-pwa/soundwave.apk",
+                    "soundwave-pwa/soundwave-latest.apk",
+                    "soundwave.apk"
+                ).distinct()
+                for (cand in apkCandidates) {
+                  val probeApkUrl = "https://raw.githubusercontent.com/$repo/$branch/$cand"
+                  if (httpHeadExists(probeApkUrl)) {
+                    downloadUrl = probeApkUrl
+                    break
+                  }
                 }
               }
               break
@@ -216,30 +224,55 @@ object AppUpdateManager {
       }
     }
 
+    // 3. Final fallback: probe APK committed directly in the repo (even without version.json or Release)
+    if (downloadUrl.isEmpty()) {
+      val branches = listOf(detectedBranch, "main", "master").distinct()
+      val apkPaths = listOf(
+          "soundwave-pwa/soundwave.apk",
+          "soundwave-pwa/soundwave-latest.apk",
+          "soundwave.apk"
+      )
+      outer@ for (branch in branches) {
+        for (apkPath in apkPaths) {
+          val candidateUrl = "https://raw.githubusercontent.com/$repo/$branch/$apkPath"
+          if (httpHeadExists(candidateUrl)) {
+            downloadUrl = candidateUrl
+            break@outer
+          }
+        }
+      }
+    }
+
     // Determine status reason & user-friendly message
     val isNewer = isVersionGreater(latestVersion, curName) || (latestCode > curCode)
     val hasUpdate = isNewer && downloadUrl.isNotEmpty()
 
     val (statusReason, statusMessage) = when {
       hasUpdate -> {
-        Pair("UPDATE_AVAILABLE", "🚀 Nova versão v$latestVersion disponível para atualização imediata!")
+        Pair("UPDATE_AVAILABLE", "Nova versão v$latestVersion disponível para atualização imediata!")
       }
-      hasReleaseObject && !hasApkInRelease -> {
+      hasReleaseObject && !hasApkInRelease && downloadUrl.isEmpty() -> {
         Pair(
             "NO_APK_IN_RELEASE",
-            "Release 'v$latestVersion' encontrada no GitHub, mas nenhum arquivo .apk foi anexado a ela. Arraste o APK para a Release no GitHub para que os usuários possam atualizar."
+            "Release 'v$latestVersion' encontrada no GitHub, mas nenhum arquivo .apk foi anexado a ela. Você pode anexar o APK na Release ou subir soundwave-pwa/soundwave.apk."
         )
       }
       !hasReleaseObject && downloadUrl.isEmpty() -> {
         Pair(
             "NO_RELEASES",
-            "O código está no GitHub, mas nenhuma Release pública foi criada ainda. Para o app atualizar sozinho, crie uma Release (ex: v1.2.0) e anexe o arquivo .apk nela."
+            "O código está no GitHub, mas nenhum arquivo .apk foi encontrado (nem em Releases nem em soundwave-pwa/soundwave.apk)."
+        )
+      }
+      !isNewer && downloadUrl.isNotEmpty() -> {
+        Pair(
+            "ALREADY_UPDATED",
+            "Você já está na versão v$curName, mas há um APK disponível no GitHub para baixar/reinstalar se desejar."
         )
       }
       !isNewer -> {
         Pair(
             "ALREADY_UPDATED",
-            "Você já está na versão mais recente instalada (v$curName). Para disparar uma atualização para os usuários, aumente o número da versão (ex: v1.2.0) e crie uma nova Release com o APK."
+            "Você já está na versão mais recente instalada (v$curName)."
         )
       }
       else -> {
@@ -259,7 +292,8 @@ object AppUpdateManager {
         publishedAt = publishedAt,
         repoName = repo,
         statusMessage = statusMessage,
-        statusReason = statusReason
+        statusReason = statusReason,
+        apkAvailableUrl = downloadUrl
     )
   }
 
@@ -296,6 +330,11 @@ object AppUpdateManager {
       onError: (String) -> Unit
   ) {
     try {
+      if (!apkUrl.startsWith("http://", ignoreCase = true) && !apkUrl.startsWith("https://", ignoreCase = true)) {
+        activity.runOnUiThread { onError("Endereço de download inválido. Configure o repositório no GitHub.") }
+        return
+      }
+
       val targetDir = activity.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS) ?: activity.cacheDir
       if (!targetDir.exists()) targetDir.mkdirs()
       val apkFile = File(targetDir, "soundwave_update.apk")
@@ -305,15 +344,15 @@ object AppUpdateManager {
       var currentUrl = apkUrl
 
       // Follow potential redirects
-      for (redirectCount in 0..5) {
+      for (redirectCount in 0..6) {
         val url = URL(currentUrl)
         connection = (url.openConnection() as HttpURLConnection).apply {
           connectTimeout = 15000
-          readTimeout = 20000
+          readTimeout = 30000
           instanceFollowRedirects = true
           setRequestProperty(
               "User-Agent",
-              "Mozilla/5.0 (Linux; Android 14; Mobile) SoundWaveUpdater/1.1"
+              "Mozilla/5.0 (Linux; Android 14; Mobile) SoundWaveUpdater/1.4"
           )
         }
         val code = connection.responseCode
@@ -322,7 +361,7 @@ object AppUpdateManager {
             code == 307 || code == 308) {
           val loc = connection.getHeaderField("Location")
           if (!loc.isNullOrEmpty()) {
-            currentUrl = loc
+            currentUrl = URL(url, loc).toString()
             connection.disconnect()
             continue
           }
@@ -331,26 +370,46 @@ object AppUpdateManager {
       }
 
       val conn = connection ?: throw IllegalStateException("Falha ao abrir conexão")
-      val contentLength = conn.contentLength
+      val respCode = conn.responseCode
+      if (respCode !in 200..299) {
+        conn.disconnect()
+        throw IllegalStateException("APK não encontrado no servidor (HTTP $respCode)")
+      }
+      val contentLength = conn.contentLengthLong.takeIf { it > 0 } ?: conn.contentLength.toLong()
       var bytesDownloaded = 0L
 
       conn.inputStream.use { input ->
         FileOutputStream(apkFile).use { output ->
-          val buffer = ByteArray(8192)
+          val buffer = ByteArray(16384)
           var read: Int
           var lastPercent = -1
+          var lastReportTime = 0L
           while (input.read(buffer).also { read = it } != -1) {
             output.write(buffer, 0, read)
             bytesDownloaded += read
             if (contentLength > 0) {
-              val percent = ((bytesDownloaded * 100) / contentLength).toInt().coerceIn(0, 100)
+              val percent = ((bytesDownloaded * 100L) / contentLength).toInt().coerceIn(0, 100)
               if (percent != lastPercent) {
                 lastPercent = percent
                 activity.runOnUiThread { onProgress(percent) }
               }
+            } else {
+              val now = System.currentTimeMillis()
+              if (now - lastReportTime > 400L) {
+                lastReportTime = now
+                // Approximate visual progress while streaming unknown length
+                val approx = ((bytesDownloaded / (250_000L)).toInt()).coerceIn(5, 95)
+                activity.runOnUiThread { onProgress(approx) }
+              }
             }
           }
         }
+      }
+      conn.disconnect()
+
+      if (!apkFile.exists() || apkFile.length() < 100_000L) {
+        if (apkFile.exists()) apkFile.delete()
+        throw IllegalStateException("O arquivo baixado não é um APK válido.")
       }
 
       activity.runOnUiThread {
@@ -425,6 +484,32 @@ object AppUpdateManager {
     }
   }
 
+  fun httpHeadExists(urlStr: String): Boolean {
+    var conn: HttpURLConnection? = null
+    return try {
+      val url = URL(urlStr)
+      conn = (url.openConnection() as HttpURLConnection).apply {
+        requestMethod = "HEAD"
+        connectTimeout = 6000
+        readTimeout = 6000
+        instanceFollowRedirects = true
+        setRequestProperty("User-Agent", "Mozilla/5.0 SoundWave-Updater/1.4")
+      }
+      val code = conn.responseCode
+      if (code in 200..299) {
+        val len = conn.contentLengthLong
+        len <= 0L || len > 100_000L
+      } else {
+        false
+      }
+    } catch (e: Exception) {
+      Log.d(TAG, "HTTP HEAD failed for $urlStr: ${e.message}")
+      false
+    } finally {
+      conn?.disconnect()
+    }
+  }
+
   fun httpGet(urlStr: String): HttpResponse {
     var conn: HttpURLConnection? = null
     return try {
@@ -433,7 +518,7 @@ object AppUpdateManager {
         connectTimeout = 8000
         readTimeout = 8000
         instanceFollowRedirects = true
-        setRequestProperty("User-Agent", "Mozilla/5.0 SoundWave-Updater/1.1")
+        setRequestProperty("User-Agent", "Mozilla/5.0 SoundWave-Updater/1.4")
         setRequestProperty("Accept", "application/vnd.github.v3+json, application/json, */*")
       }
       val code = conn.responseCode
