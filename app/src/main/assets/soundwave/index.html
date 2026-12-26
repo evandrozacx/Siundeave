@@ -29,8 +29,10 @@
       --bg-elevated: #22222A;
       --accent-cyan: #1ED760;
       --accent-blue: #1DB954;
-      --accent-soft: rgba(30, 215, 96, 0.14);
-      --accent-border: rgba(30, 215, 96, 0.34);
+      --accent-rgb: 29, 185, 84;
+      --accent-on: #041309;
+      --accent-soft: rgba(29, 185, 84, 0.14);
+      --accent-border: rgba(29, 185, 84, 0.34);
       --accent-gradient: linear-gradient(135deg, #22E568 0%, #16A34A 100%);
       --accent-gradient-purple: linear-gradient(135deg, #2A2438 0%, #1B1826 100%);
       --accent-gradient-green: linear-gradient(135deg, #22E568 0%, #16A34A 100%);
@@ -85,7 +87,7 @@
       pointer-events: none;
       z-index: -2;
       background-image:
-        radial-gradient(ellipse 90% 38% at 50% -10%, rgba(30, 215, 96, 0.06) 0%, transparent 65%),
+        radial-gradient(ellipse 90% 38% at 50% -10%, rgba(var(--accent-rgb), 0.06) 0%, transparent 65%),
         linear-gradient(180deg, #0D0D10 0%, #09090B 48%, #070709 100%);
       transform: translateZ(0);
       -webkit-backface-visibility: hidden;
@@ -594,7 +596,7 @@
     }
     .modal-inline-action-btn.is-active {
       color: var(--accent-cyan);
-      background: rgba(30, 215, 96, 0.14);
+      background: rgba(var(--accent-rgb), 0.14);
     }
 
     /* Clean Song Card Refinements */
@@ -605,7 +607,7 @@
     }
     .song-card.now-playing {
       border-color: var(--accent-border);
-      background: rgba(30, 215, 96, 0.08);
+      background: rgba(var(--accent-rgb), 0.08);
     }
 
     /* Ranking & Home Tab Styles */
@@ -724,15 +726,15 @@
     }
 
     .search-input:focus {
-      border-color: #1DB954;
+      border-color: var(--accent-blue);
       background: #2A2A2A;
       animation: searchInputGlow 1.8s infinite alternate ease-in-out;
     }
 
     @keyframes searchInputGlow {
       0% {
-        border-color: #1DB954;
-        box-shadow: 0 0 0 3px rgba(29, 185, 84, 0.3), 0 0 14px rgba(29, 185, 84, 0.4);
+        border-color: var(--accent-blue);
+        box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.3), 0 0 14px rgba(var(--accent-rgb), 0.4);
       }
       100% {
         border-color: #00f2fe;
@@ -768,9 +770,9 @@
 
     #torrentWebTab .search-input:focus {
       background: #FFFFFF;
-      border-color: #1DB954;
+      border-color: var(--accent-blue);
       animation: none;
-      box-shadow: 0 0 0 3px rgba(29, 185, 84, 0.3);
+      box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.3);
     }
 
     #torrentWebTab .search-icon {
@@ -817,8 +819,8 @@
     }
 
     .chip.active {
-      background: #1DB954;
-      border-color: #1DB954;
+      background: var(--accent-blue);
+      border-color: var(--accent-blue);
       color: #000000;
       font-weight: 800;
     }
@@ -872,7 +874,7 @@
     .torrent-source-banner svg {
       width: 20px;
       height: 20px;
-      fill: #10B981;
+      fill: var(--accent-blue);
       flex-shrink: 0;
     }
 
@@ -948,12 +950,12 @@
 
     .song-card:hover {
       background: var(--bg-card-hover);
-      border-color: rgba(29, 185, 84, 0.3);
+      border-color: rgba(var(--accent-rgb), 0.3);
     }
 
     .song-card.now-playing {
       border-color: var(--accent-cyan);
-      background: rgba(29, 185, 84, 0.12);
+      background: rgba(var(--accent-rgb), 0.12);
     }
 
     .song-card.offline-unavailable {
@@ -1270,7 +1272,7 @@
     }
 
     .btn-action-primary {
-      background: #1DB954;
+      background: var(--accent-blue);
       color: #000000;
       border: none;
       padding: 6px 14px;
@@ -1312,9 +1314,9 @@
     }
 
     .btn-action-icon.saved {
-      color: #1DB954;
-      border-color: #1DB954;
-      background: rgba(29, 185, 84, 0.15);
+      color: var(--accent-blue);
+      border-color: var(--accent-blue);
+      background: rgba(var(--accent-rgb), 0.15);
     }
 
     .btn-action-icon.delete-btn {
@@ -1337,8 +1339,8 @@
 
     /* Library Import Box (Spotify Hero Banner Style) */
     .import-hero-card {
-      background: linear-gradient(135deg, rgba(29, 185, 84, 0.12) 0%, rgba(18, 18, 18, 0.95) 100%);
-      border: 1.5px dashed rgba(29, 185, 84, 0.35);
+      background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.12) 0%, rgba(18, 18, 18, 0.95) 100%);
+      border: 1.5px dashed rgba(var(--accent-rgb), 0.35);
       border-radius: var(--radius-lg);
       padding: 22px 16px;
       text-align: center;
@@ -1348,15 +1350,15 @@
     }
 
     .import-hero-card:hover {
-      border-color: #1DB954;
-      background: linear-gradient(135deg, rgba(29, 185, 84, 0.18) 0%, rgba(18, 18, 18, 0.98) 100%);
+      border-color: var(--accent-blue);
+      background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.18) 0%, rgba(18, 18, 18, 0.98) 100%);
     }
 
     .import-icon {
       width: 52px;
       height: 52px;
       border-radius: 50%;
-      background: #1DB954;
+      background: var(--accent-blue);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -1437,7 +1439,7 @@
 
     .toast {
       background: rgba(16, 18, 24, 0.92);
-      border: 1px solid rgba(29, 185, 84, 0.5);
+      border: 1px solid rgba(var(--accent-rgb), 0.5);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
       color: var(--text-main);
@@ -2113,7 +2115,7 @@
       width: 7px;
       height: 7px;
       border-radius: 50%;
-      background: #10B981;
+      background: var(--accent-blue);
       box-shadow: 0 0 8px rgba(16, 185, 129, 0.85);
       display: none;
     }
@@ -3042,7 +3044,7 @@
 
     .spinner-ring {
       border: 3px solid rgba(255, 255, 255, 0.2);
-      border-top-color: #1DB954;
+      border-top-color: var(--accent-blue);
       border-radius: 50%;
       animation: spinRing 0.7s linear infinite;
     }
@@ -3118,8 +3120,8 @@
     }
 
     .btn-refresh-discover {
-      background: rgba(29, 185, 84, 0.14);
-      border: 1px solid rgba(29, 185, 84, 0.35);
+      background: rgba(var(--accent-rgb), 0.14);
+      border: 1px solid rgba(var(--accent-rgb), 0.35);
       color: var(--accent-cyan);
       border-radius: 50px;
       padding: 5px 12px;
@@ -3133,13 +3135,13 @@
     }
 
     .btn-refresh-discover:hover, .btn-refresh-discover:active {
-      background: rgba(29, 185, 84, 0.28);
+      background: rgba(var(--accent-rgb), 0.28);
       transform: scale(0.97);
     }
 
     .discover-header-modern {
-      background: linear-gradient(135deg, rgba(29, 185, 84, 0.16) 0%, rgba(16, 185, 129, 0.04) 100%);
-      border: 1px solid rgba(29, 185, 84, 0.22);
+      background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.16) 0%, rgba(16, 185, 129, 0.04) 100%);
+      border: 1px solid rgba(var(--accent-rgb), 0.22);
       border-radius: 20px;
       padding: 18px 16px;
       margin-bottom: 20px;
@@ -3149,7 +3151,7 @@
 
     .discover-search-pill {
       background: rgba(18, 26, 22, 0.85);
-      border: 1.5px solid rgba(29, 185, 84, 0.35);
+      border: 1.5px solid rgba(var(--accent-rgb), 0.35);
       border-radius: 16px;
       padding: 12px 16px;
       display: flex;
@@ -3165,13 +3167,13 @@
       background: rgba(26, 38, 32, 0.95);
       border-color: var(--accent-cyan);
       transform: translateY(-1px);
-      box-shadow: 0 6px 20px rgba(29, 185, 84, 0.25);
+      box-shadow: 0 6px 20px rgba(var(--accent-rgb), 0.25);
     }
 
     .discover-search-pill svg {
       width: 22px;
       height: 22px;
-      fill: #1DB954;
+      fill: var(--accent-blue);
       flex-shrink: 0;
     }
 
@@ -3206,11 +3208,11 @@
     }
 
     .discover-chip.active {
-      background: linear-gradient(135deg, #1DB954 0%, #10B981 100%);
+      background: linear-gradient(135deg, var(--accent-blue) 0%, var(--accent-blue) 100%);
       border-color: transparent;
       color: #000000;
       font-weight: 800;
-      box-shadow: 0 4px 16px rgba(29, 185, 84, 0.4);
+      box-shadow: 0 4px 16px rgba(var(--accent-rgb), 0.4);
     }
 
     .ai-vibe-chip {
@@ -3615,7 +3617,7 @@
     .update-progress-bar {
       width: 0%;
       height: 100%;
-      background: linear-gradient(90deg, #10B981, #06B6D4);
+      background: linear-gradient(90deg, var(--accent-blue), #06B6D4);
       border-radius: 10px;
       transition: width 0.25s ease;
     }
@@ -3623,7 +3625,7 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+      background: linear-gradient(135deg, var(--accent-blue) 0%, #059669 100%);
       color: #ffffff;
       border: none;
       padding: 12px 24px;
@@ -3705,10 +3707,10 @@
     }
 
     .pill-switch-btn.active {
-      background: #1DB954;
+      background: var(--accent-blue);
       color: #000000;
       font-weight: 800;
-      box-shadow: 0 2px 10px rgba(29, 185, 84, 0.35);
+      box-shadow: 0 2px 10px rgba(var(--accent-rgb), 0.35);
     }
 
     /* =====================================================================
@@ -3779,9 +3781,9 @@
       font-weight: 900;
       padding: 2px 7px;
       border-radius: 6px;
-      background: rgba(29, 185, 84, 0.2);
-      color: #1DB954;
-      border: 1px solid rgba(29, 185, 84, 0.45);
+      background: rgba(var(--accent-rgb), 0.2);
+      color: var(--accent-blue);
+      border: 1px solid rgba(var(--accent-rgb), 0.45);
       letter-spacing: 0.6px;
     }
 
@@ -3806,8 +3808,8 @@
     }
 
     body.tv-mode .bottom-nav-item.active {
-      background: rgba(29, 185, 84, 0.16);
-      color: #1DB954;
+      background: rgba(var(--accent-rgb), 0.16);
+      color: var(--accent-blue);
     }
 
     /* TV Sidebar Player Widget (Square card below Configurações) */
@@ -3834,7 +3836,7 @@
       left: 0;
       right: 0;
       height: 2px;
-      background: linear-gradient(90deg, transparent, #1DB954, transparent);
+      background: linear-gradient(90deg, transparent, var(--accent-blue), transparent);
       opacity: 0.7;
     }
 
@@ -3855,8 +3857,8 @@
       width: 7px;
       height: 7px;
       border-radius: 50%;
-      background: #1DB954;
-      box-shadow: 0 0 8px #1DB954;
+      background: var(--accent-blue);
+      box-shadow: 0 0 8px var(--accent-blue);
       display: inline-block;
       transition: background 0.2s ease, box-shadow 0.2s ease;
     }
@@ -3870,7 +3872,7 @@
       font-size: 0.62rem;
       font-weight: 900;
       letter-spacing: 0.6px;
-      color: #1DB954;
+      color: var(--accent-blue);
       text-transform: uppercase;
       white-space: nowrap;
       overflow: hidden;
@@ -3962,7 +3964,7 @@
 
     body.tv-mode .tv-sp-wave-bars span {
       width: 3px;
-      background: #1DB954;
+      background: var(--accent-blue);
       border-radius: 2px;
       animation: tvWaveBounce 1.2s infinite ease-in-out;
     }
@@ -4015,7 +4017,7 @@
     body.tv-mode .tv-sp-progress-bar {
       height: 100%;
       width: 0%;
-      background: linear-gradient(90deg, #1DB954, #1ed760);
+      background: linear-gradient(90deg, var(--accent-blue), var(--accent-cyan));
       border-radius: 4px;
       transition: width 0.2s linear;
     }
@@ -4066,10 +4068,10 @@
     body.tv-mode .tv-sp-btn-play {
       width: 40px;
       height: 40px;
-      background: #1DB954;
+      background: var(--accent-blue);
       border: none;
       color: #000000;
-      box-shadow: 0 4px 12px rgba(29, 185, 84, 0.4);
+      box-shadow: 0 4px 12px rgba(var(--accent-rgb), 0.4);
     }
 
     body.tv-mode .tv-sp-btn-play svg {
@@ -4331,9 +4333,9 @@
 
     /* High-contrast TV D-Pad Focus Ring */
     body.tv-mode .tv-focused {
-      outline: 3px solid #1DB954 !important;
+      outline: 3px solid var(--accent-blue) !important;
       outline-offset: 2px !important;
-      box-shadow: 0 0 0 6px rgba(29, 185, 84, 0.28), 0 10px 28px rgba(0, 0, 0, 0.65) !important;
+      box-shadow: 0 0 0 6px rgba(var(--accent-rgb), 0.28), 0 10px 28px rgba(0, 0, 0, 0.65) !important;
       transform: scale(1.018);
       z-index: 30 !important;
       transition: transform 0.12s ease, box-shadow 0.12s ease, outline-color 0.12s ease;
@@ -4348,7 +4350,7 @@
 
     body.tv-mode .btn-ctrl-playbig.tv-focused {
       outline-color: #FFFFFF !important;
-      box-shadow: 0 0 0 7px rgba(255, 255, 255, 0.28), 0 8px 26px rgba(29, 185, 84, 0.55) !important;
+      box-shadow: 0 0 0 7px rgba(255, 255, 255, 0.28), 0 8px 26px rgba(var(--accent-rgb), 0.55) !important;
     }
 
     body.tv-mode .card-dropdown-item.tv-focused,
@@ -4367,7 +4369,7 @@
     body.tv-mode .fav-segment-btn.tv-focused,
     body.tv-mode .app-dialog-btn.tv-focused,
     body.tv-mode .offline-sort-select.tv-focused {
-      box-shadow: 0 0 0 3px #1DB954, 0 4px 16px rgba(29, 185, 84, 0.55) !important;
+      box-shadow: 0 0 0 3px var(--accent-blue), 0 4px 16px rgba(var(--accent-rgb), 0.55) !important;
       outline: none !important;
       transform: scale(1.04);
       z-index: 50 !important;
@@ -4418,8 +4420,8 @@
       gap: 12px;
       padding: 12px;
       border-radius: 16px;
-      background: linear-gradient(135deg, rgba(30, 215, 96, 0.12) 0%, #16161C 68%);
-      border: 1px solid rgba(30, 215, 96, 0.22);
+      background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.12) 0%, #16161C 68%);
+      border: 1px solid rgba(var(--accent-rgb), 0.22);
       margin-bottom: 18px;
       cursor: pointer;
       transition: transform 0.15s ease, border-color 0.15s ease;
@@ -4743,7 +4745,7 @@
       text-overflow: ellipsis;
     }
     .playlist-detail-header {
-      background: linear-gradient(180deg, rgba(30, 215, 96, 0.11) 0%, rgba(22, 22, 26, 0.85) 100%);
+      background: linear-gradient(180deg, rgba(var(--accent-rgb), 0.11) 0%, rgba(22, 22, 26, 0.85) 100%);
       border: 1px solid rgba(255, 255, 255, 0.08);
       border-radius: 16px;
       padding: 14px;
@@ -4841,6 +4843,414 @@
     .offline-sort-select option {
       background: #141418;
       color: #FAFAFA;
+    }
+
+    /* =====================================================================
+       APARÊNCIA: COR PRINCIPAL DINÂMICA & TEMA CLARO / ESCURO
+       ===================================================================== */
+    body::after {
+      background-image:
+        radial-gradient(ellipse 90% 38% at 50% -10%, rgba(var(--accent-rgb), 0.08) 0%, transparent 65%),
+        linear-gradient(180deg, #0D0D10 0%, #09090B 48%, #070709 100%);
+    }
+    .settings-pill-btn.primary {
+      background: var(--accent-blue);
+      color: var(--accent-on);
+      border-color: transparent;
+    }
+    .settings-pill-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent-cyan);
+      border-color: var(--accent-border);
+    }
+    .search-input:focus {
+      border-color: var(--accent-blue);
+    }
+    .search-submit-btn,
+    .filter-chip.active,
+    .multi-filter-chip.active,
+    .offline-filter-btn.active,
+    .fav-segment-btn.active,
+    .pill-switch-btn.active,
+    .modal-play-btn-override {
+      accent-color: var(--accent-blue);
+    }
+    .mini-progress-fill,
+    .timeline-slider::-webkit-slider-thumb,
+    .volume-slider::-webkit-slider-thumb,
+    .offline-filter-pill.active,
+    .home-playlist-chip-icon,
+    .toast-progress {
+      background: var(--accent-blue);
+    }
+    .bottom-nav-item.active,
+    .bottom-nav-item.active svg,
+    .speed-pill.active,
+    .eq-pill.active,
+    .modal-save-btn.saved,
+    .card-dropdown-item.saved svg,
+    .song-card.now-playing .card-title {
+      color: var(--accent-cyan);
+    }
+    .bottom-nav-item.active::after {
+      background: var(--accent-cyan);
+      box-shadow: 0 0 10px rgba(var(--accent-rgb), 0.7);
+    }
+    .song-card.now-playing {
+      border-color: var(--accent-border) !important;
+      background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.12) 0%, var(--bg-card) 72%) !important;
+    }
+    .lyrics-line-item.active,
+    .lyric-line.active {
+      border-color: rgba(var(--accent-rgb), 0.35);
+      background: rgba(var(--accent-rgb), 0.14);
+    }
+    .offline-pill,
+    .badge-status.ok,
+    .source-badge.local {
+      color: var(--accent-cyan);
+      border-color: var(--accent-border);
+      background: var(--accent-soft);
+    }
+    .home-continue-card {
+      background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.13) 0%, var(--bg-card) 68%) !important;
+      border-color: rgba(var(--accent-rgb), 0.25) !important;
+    }
+    body.tv-mode .tv-focused {
+      outline: 3px solid var(--accent-blue) !important;
+      box-shadow: 0 0 0 6px rgba(var(--accent-rgb), 0.28), 0 10px 28px rgba(0, 0, 0, 0.45) !important;
+    }
+    body.tv-mode .bottom-nav-item.active {
+      background: rgba(var(--accent-rgb), 0.16) !important;
+      color: var(--accent-cyan) !important;
+    }
+    body.tv-mode .bottom-nav-item.active::after {
+      background: linear-gradient(90deg, transparent, var(--accent-blue), transparent) !important;
+    }
+    body.tv-mode .tv-sp-play-btn {
+      background: var(--accent-blue) !important;
+      color: var(--accent-on) !important;
+      box-shadow: 0 4px 12px rgba(var(--accent-rgb), 0.4) !important;
+    }
+
+    /* Seletor de Tema e Cor Principal em Configurações */
+    .theme-segmented-control {
+      display: inline-flex;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border-color);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+    .theme-seg-btn {
+      min-height: 36px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+    .theme-seg-btn.active {
+      background: var(--accent-blue);
+      color: var(--accent-on);
+      font-weight: 700;
+    }
+    .accent-swatches-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .accent-swatch-btn {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 6px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border-color);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-main);
+      font-size: 0.72rem;
+      font-weight: 500;
+      cursor: pointer;
+      min-height: 68px;
+      transition: transform 0.12s ease, border-color 0.18s ease, background 0.18s ease;
+    }
+    .accent-swatch-btn:active {
+      transform: scale(0.95);
+    }
+    .accent-swatch-btn.active {
+      border-color: var(--accent-blue);
+      background: var(--accent-soft);
+      font-weight: 700;
+    }
+    .accent-swatch-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+      border: 2px solid rgba(255, 255, 255, 0.22);
+    }
+    .accent-swatch-dot svg {
+      width: 15px;
+      height: 15px;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+    }
+    .accent-swatch-btn.active .accent-swatch-dot svg {
+      opacity: 1;
+    }
+    .accent-custom-dot {
+      background: conic-gradient(#EF4444, #F97316, #EAB308, #22C55E, #06B6D4, #3B82F6, #A855F7, #EC4899, #EF4444);
+    }
+    #accentColorPickerInput {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    /* TEMA CLARO COMPLETO */
+    body.light-theme {
+      --bg-dark: #F3F4F6;
+      --bg-surface: #FFFFFF;
+      --bg-card: #FFFFFF;
+      --bg-card-hover: #F1F5F9;
+      --bg-elevated: #E5E7EB;
+      --text-main: #0F172A;
+      --text-muted: #475569;
+      --text-dim: #64748B;
+      --border-color: rgba(15, 23, 42, 0.10);
+      --border-strong: rgba(15, 23, 42, 0.18);
+      --glass-bg: rgba(255, 255, 255, 0.92);
+      --shadow-glow: 0 6px 20px rgba(15, 23, 42, 0.08);
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+    }
+    body.light-theme::after {
+      background-image:
+        radial-gradient(ellipse 90% 38% at 50% -10%, rgba(var(--accent-rgb), 0.10) 0%, transparent 65%),
+        linear-gradient(180deg, #FFFFFF 0%, #F3F4F6 46%, #ECEEF2 100%);
+    }
+    body.light-theme header {
+      background: rgba(255, 255, 255, 0.90) !important;
+      border-bottom: 1px solid rgba(15, 23, 42, 0.08) !important;
+    }
+    body.light-theme .brand-title,
+    body.light-theme #settingsTab h1,
+    body.light-theme .section-title,
+    body.light-theme .card-title,
+    body.light-theme .mini-title,
+    body.light-theme .modal-title,
+    body.light-theme .settings-row-title,
+    body.light-theme .home-continue-title,
+    body.light-theme .home-artist-name,
+    body.light-theme .home-playlist-title {
+      color: #0F172A !important;
+    }
+    body.light-theme .bottom-nav-bar {
+      background: rgba(255, 255, 255, 0.96);
+      border-top: 1px solid rgba(15, 23, 42, 0.09);
+      box-shadow: 0 -4px 18px rgba(15, 23, 42, 0.06);
+    }
+    body.light-theme .bottom-nav-item {
+      color: rgba(15, 23, 42, 0.52);
+    }
+    body.light-theme .bottom-nav-item.active {
+      color: var(--accent-blue);
+    }
+    body.light-theme .bottom-player {
+      background: rgba(255, 255, 255, 0.97);
+      border: 1px solid rgba(15, 23, 42, 0.10);
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.14);
+    }
+    body.light-theme .mini-progress-track {
+      background: rgba(15, 23, 42, 0.10);
+    }
+    body.light-theme .mini-btn,
+    body.light-theme .mini-btn svg {
+      color: #0F172A;
+      fill: currentColor;
+    }
+    body.light-theme .settings-group {
+      background: #FFFFFF;
+      border-color: rgba(15, 23, 42, 0.09);
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+    body.light-theme .settings-row,
+    body.light-theme .settings-block-pad {
+      border-bottom-color: rgba(15, 23, 42, 0.07);
+    }
+    body.light-theme .settings-row-icon {
+      background: rgba(15, 23, 42, 0.06);
+      color: #0F172A;
+    }
+    body.light-theme .settings-row-icon.accent {
+      background: var(--accent-soft);
+      color: var(--accent-blue);
+    }
+    body.light-theme .settings-pill-btn {
+      background: rgba(15, 23, 42, 0.06);
+      color: #0F172A;
+      border-color: rgba(15, 23, 42, 0.14);
+    }
+    body.light-theme .settings-pill-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent-blue);
+      border-color: var(--accent-border);
+    }
+    body.light-theme .settings-pill-btn.primary {
+      background: var(--accent-blue);
+      color: var(--accent-on);
+      border-color: transparent;
+    }
+    body.light-theme .theme-segmented-control,
+    body.light-theme .accent-swatch-btn {
+      background: rgba(15, 23, 42, 0.04);
+      border-color: rgba(15, 23, 42, 0.10);
+    }
+    body.light-theme .accent-swatch-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent-blue);
+    }
+    body.light-theme .accent-swatch-dot {
+      border-color: rgba(15, 23, 42, 0.12);
+    }
+    body.light-theme .sleep-timer-btn {
+      background: rgba(15, 23, 42, 0.06) !important;
+      color: #0F172A !important;
+      border-color: rgba(15, 23, 42, 0.14) !important;
+    }
+    body.light-theme .song-card,
+    body.light-theme .playlist-item-card,
+    body.light-theme .home-stat-card,
+    body.light-theme .home-artist-card {
+      background: #FFFFFF;
+      border-color: rgba(15, 23, 42, 0.08);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    body.light-theme .song-card:hover,
+    body.light-theme .playlist-item-card:hover {
+      background: #F8FAFC;
+    }
+    body.light-theme .search-input,
+    body.light-theme .sheet-input {
+      background: #FFFFFF !important;
+      color: #0F172A !important;
+      border-color: rgba(15, 23, 42, 0.16) !important;
+    }
+    body.light-theme .search-input::placeholder,
+    body.light-theme .sheet-input::placeholder {
+      color: #64748B !important;
+    }
+    body.light-theme .sheet-modal-box,
+    body.light-theme .card-dropdown-menu,
+    body.light-theme .modal-more-menu {
+      background: #FFFFFF !important;
+      color: #0F172A !important;
+      border-color: rgba(15, 23, 42, 0.12) !important;
+      box-shadow: 0 18px 45px rgba(15, 23, 42, 0.18) !important;
+    }
+    body.light-theme .card-dropdown-item,
+    body.light-theme .modal-more-item {
+      color: #0F172A !important;
+    }
+    body.light-theme .player-modal {
+      background:
+        radial-gradient(ellipse 110% 58% at 50% 8%, rgba(var(--accent-rgb), 0.18) 0%, rgba(248, 250, 252, 0.96) 62%, #F1F5F9 100%),
+        #F1F5F9 !important;
+      color: #0F172A !important;
+    }
+    body.light-theme .modal-artist,
+    body.light-theme .modal-header-origin,
+    body.light-theme .time-row {
+      color: #475569 !important;
+    }
+    body.light-theme .modal-header-btn,
+    body.light-theme .modal-ctrl-btn,
+    body.light-theme .speed-pill,
+    body.light-theme .eq-pill,
+    body.light-theme .lyrics-close-btn {
+      color: #0F172A !important;
+      background: rgba(15, 23, 42, 0.06);
+      border-color: rgba(15, 23, 42, 0.12);
+    }
+    body.light-theme .modal-header-btn svg,
+    body.light-theme .modal-ctrl-btn svg,
+    body.light-theme .lyrics-close-btn svg {
+      fill: currentColor;
+    }
+    body.light-theme .lyrics-overlay-panel,
+    body.light-theme .queue-overlay-panel,
+    body.light-theme .equalizer-overlay-panel {
+      background: rgba(255, 255, 255, 0.97) !important;
+      color: #0F172A !important;
+    }
+    body.light-theme .lyrics-overlay-title,
+    body.light-theme .eq-band-label {
+      color: #0F172A !important;
+    }
+    body.light-theme .eq-band-label {
+      color: #334155 !important;
+    }
+    body.light-theme .offline-sort-select,
+    body.light-theme .offline-sort-select option {
+      background: #FFFFFF;
+      color: #0F172A;
+    }
+    body.light-theme .toast {
+      background: rgba(15, 23, 42, 0.94);
+      color: #FFFFFF;
+    }
+    body.light-theme .badge-status {
+      background: rgba(15, 23, 42, 0.06);
+      color: #0F172A;
+      border-color: rgba(15, 23, 42, 0.12);
+    }
+    body.light-theme #soulseekSettingsStatus {
+      background: rgba(15, 23, 42, 0.04) !important;
+      color: #334155 !important;
+    }
+    body.light-theme #repoLiveDiagnosticBox {
+      background: rgba(15, 23, 42, 0.05) !important;
+      color: #0F172A !important;
+    }
+    body.light-theme #githubRepoConfigModal h3,
+    body.light-theme #githubRepoConfigModal .sheet-modal-box span[style*="color:#fff"] {
+      color: #0F172A !important;
+    }
+    body.light-theme .fav-segment-btn,
+    body.light-theme .discreet-filter-btn,
+    body.light-theme .offline-filter-pill {
+      color: #334155;
+      background: rgba(15, 23, 42, 0.06);
+      border-color: rgba(15, 23, 42, 0.12);
+    }
+    body.light-theme .fav-segment-btn.active,
+    body.light-theme .discreet-filter-btn.active,
+    body.light-theme .offline-filter-pill.active {
+      background: var(--accent-soft);
+      color: var(--accent-blue);
+      border-color: var(--accent-border);
+    }
+    body.light-theme .home-continue-card {
+      background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.12) 0%, #FFFFFF 70%) !important;
     }
   </style>
 </head>
@@ -5297,6 +5707,70 @@
       <div style="margin-bottom:18px;">
         <h1 style="font-size:1.45rem;font-weight:800;color:#fff;margin:0;letter-spacing:-0.02em;">Configurações</h1>
         <p style="font-size:0.8rem;color:var(--text-muted);margin:4px 0 0 0;">Preferências de reprodução, biblioteca, servidor e aplicativo.</p>
+      </div>
+
+      <!-- GRUPO 0: APARÊNCIA (TEMA & COR PRINCIPAL) -->
+      <div class="settings-group-label">Aparência</div>
+      <div class="settings-group" style="margin-bottom:18px;">
+        <div class="settings-row">
+          <div class="settings-row-left">
+            <div class="settings-row-icon accent">
+              <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+            </div>
+            <div style="min-width:0;flex:1;">
+              <h3 class="settings-row-title">Tema do Aplicativo</h3>
+              <p id="themeModeDesc" class="settings-row-desc">Modo escuro ativado.</p>
+            </div>
+          </div>
+          <div class="theme-segmented-control" role="group" aria-label="Tema do aplicativo">
+            <button type="button" id="themeDarkBtn" data-testid="theme_dark_btn" class="theme-seg-btn active">Escuro</button>
+            <button type="button" id="themeLightBtn" data-testid="theme_light_btn" class="theme-seg-btn">Claro</button>
+          </div>
+        </div>
+        <div class="settings-block-pad">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <div>
+              <h3 class="settings-row-title">Cor Principal</h3>
+              <p id="accentColorLabelDesc" class="settings-row-desc">Verde (#1DB954)</p>
+            </div>
+            <span id="accentPreviewChip" style="width:22px;height:22px;border-radius:50%;background:var(--accent-blue);border:2px solid var(--border-strong);flex-shrink:0;"></span>
+          </div>
+          <div class="accent-swatches-grid" id="accentSwatchesGrid">
+            <button type="button" class="accent-swatch-btn active" data-accent-color="#1DB954" data-accent-name="Verde" data-testid="accent_green_btn">
+              <span class="accent-swatch-dot" style="background:#1DB954;"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+              <span>Verde</span>
+            </button>
+            <button type="button" class="accent-swatch-btn" data-accent-color="#3B82F6" data-accent-name="Azul" data-testid="accent_blue_btn">
+              <span class="accent-swatch-dot" style="background:#3B82F6;"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+              <span>Azul</span>
+            </button>
+            <button type="button" class="accent-swatch-btn" data-accent-color="#8B5CF6" data-accent-name="Roxo" data-testid="accent_purple_btn">
+              <span class="accent-swatch-dot" style="background:#8B5CF6;"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+              <span>Roxo</span>
+            </button>
+            <button type="button" class="accent-swatch-btn" data-accent-color="#EC4899" data-accent-name="Rosa" data-testid="accent_pink_btn">
+              <span class="accent-swatch-dot" style="background:#EC4899;"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+              <span>Rosa</span>
+            </button>
+            <button type="button" class="accent-swatch-btn" data-accent-color="#EF4444" data-accent-name="Vermelho" data-testid="accent_red_btn">
+              <span class="accent-swatch-dot" style="background:#EF4444;"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+              <span>Vermelho</span>
+            </button>
+            <button type="button" class="accent-swatch-btn" data-accent-color="#F97316" data-accent-name="Laranja" data-testid="accent_orange_btn">
+              <span class="accent-swatch-dot" style="background:#F97316;"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+              <span>Laranja</span>
+            </button>
+            <button type="button" class="accent-swatch-btn" data-accent-color="#06B6D4" data-accent-name="Ciano" data-testid="accent_cyan_btn">
+              <span class="accent-swatch-dot" style="background:#06B6D4;"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+              <span>Ciano</span>
+            </button>
+            <label class="accent-swatch-btn" id="accentCustomPickerBtn" data-testid="accent_custom_btn" title="Escolher qualquer cor">
+              <span class="accent-swatch-dot accent-custom-dot"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+              <span>Outra cor</span>
+              <input type="color" id="accentColorPickerInput" value="#1DB954" aria-label="Escolher cor personalizada">
+            </label>
+          </div>
+        </div>
       </div>
 
       <!-- GRUPO 1: REPRODUÇÃO & ÁUDIO -->
@@ -7211,6 +7685,9 @@ const GENRE_ARTISTS = {
       setupAppUpdateSystem();
       setupSoulseekSettings();
       setupSpotifyStyleDiscoverGrid();
+      if (typeof initAppearanceSettings === 'function') {
+        initAppearanceSettings();
+      }
       if (typeof window.initTvModeEngine === 'function') {
         window.initTvModeEngine();
       }
@@ -13544,7 +14021,7 @@ const GENRE_ARTISTS = {
               </button>
               ${!hideHeart ? `
                 <button type="button" class="card-dropdown-item save-btn ${isSaved ? 'saved' : ''}">
-                  <svg viewBox="0 0 24 24" style="color:${isSaved ? '#1DB954' : '#9CA3AF'};"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                  <svg viewBox="0 0 24 24" style="color:${isSaved ? 'var(--accent-blue)' : '#9CA3AF'};"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
                   <span>${isSaved ? 'Nos Favoritos' : 'Favoritar'}</span>
                 </button>
               ` : ''}
@@ -15770,7 +16247,7 @@ const GENRE_ARTISTS = {
         const isSaved = isTrackFavorite(track);
         const miniFavBtn = document.getElementById('miniFavBtn');
         if (miniFavBtn) {
-          miniFavBtn.style.color = isSaved ? '#1DB954' : 'var(--text-dim)';
+          miniFavBtn.style.color = isSaved ? 'var(--accent-blue)' : 'var(--text-dim)';
         }
 
         // Modal Player
@@ -20104,9 +20581,9 @@ const GENRE_ARTISTS = {
       const isSaved = Boolean(AppState.genreHasPlayed && AppState.genreHasPlayed[genre]);
       if (isSaved) {
         badge.innerHTML = '<span>💾 Bloco Salvo (50 Músicas)</span>';
-        badge.style.background = 'rgba(29, 185, 84, 0.2)';
-        badge.style.color = '#1DB954';
-        badge.style.borderColor = 'rgba(29, 185, 84, 0.45)';
+        badge.style.background = 'var(--accent-soft)';
+        badge.style.color = 'var(--accent-cyan)';
+        badge.style.borderColor = 'var(--accent-border)';
       } else {
         badge.innerHTML = '<span>🎲 Novo Mix (Toque para salvar)</span>';
         badge.style.background = 'rgba(255, 255, 255, 0.08)';
@@ -21126,6 +21603,9 @@ const GENRE_ARTISTS = {
           '#modalDownloadAudioBtn',
           '#upNextPreviewBar',
           '#closeEqualizerOverlayBtn',
+          '#themeDarkBtn',
+          '#themeLightBtn',
+          '.accent-swatch-btn',
           '#eqResetFlatBtn',
           '#eqToggleMasterBtn',
           '.eq-preset-btn',
@@ -21919,9 +22399,9 @@ const GENRE_ARTISTS = {
         if (!container) return;
         container.innerHTML = presets.map(p => {
           const isAct = p.id === currentEqActivePresetId;
-          const bg = isAct ? 'rgba(29,185,84,0.28)' : 'rgba(255,255,255,0.08)';
-          const col = isAct ? '#34D399' : '#fff';
-          const bdr = isAct ? '1px solid #10B981' : '1px solid rgba(255,255,255,0.15)';
+          const bg = isAct ? 'rgba(var(--accent-rgb),0.26)' : 'rgba(128,128,128,0.12)';
+          const col = isAct ? 'var(--accent-cyan)' : 'var(--text-main)';
+          const bdr = isAct ? '1px solid var(--accent-blue)' : '1px solid var(--border-strong)';
           return `<button type="button" class="eq-preset-btn" data-id="${p.id}" style="background:${bg};color:${col};border:${bdr};padding:6px 14px;border-radius:20px;font-weight:700;font-size:0.75rem;cursor:pointer;">${p.name}</button>`;
         }).join('');
 
@@ -22089,14 +22569,14 @@ const GENRE_ARTISTS = {
           const sign = b.level > 0 ? '+' : '';
           return `
             <div style="margin-bottom:10px;">
-              <div style="display:flex;justify-content:space-between;font-size:0.75rem;color:#CBD5E1;margin-bottom:4px;font-weight:600;">
+              <div class="eq-band-label" style="display:flex;justify-content:space-between;font-size:0.75rem;color:#CBD5E1;margin-bottom:4px;font-weight:600;">
                 <span style="display:flex;align-items:center;gap:6px;">
-                  <span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#1DB954;"></span>
+                  <span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--accent-blue);"></span>
                   ${b.frequency}
                 </span>
-                <span id="${prefix}Val_${b.band}" style="color:#1DB954;font-family:monospace;font-size:0.8rem;">${sign}${curDb} dB</span>
+                <span id="${prefix}Val_${b.band}" style="color:var(--accent-cyan);font-family:monospace;font-size:0.8rem;">${sign}${curDb} dB</span>
               </div>
-              <input type="range" min="${b.minLevel}" max="${b.maxLevel}" value="${b.level}" data-band="${b.band}" class="eq-slider" style="width:100%;accent-color:#1DB954;height:6px;cursor:pointer;">
+              <input type="range" min="${b.minLevel}" max="${b.maxLevel}" value="${b.level}" data-band="${b.band}" class="eq-slider" style="width:100%;accent-color:var(--accent-blue);height:6px;cursor:pointer;">
             </div>
           `;
         }).join('');
@@ -22129,9 +22609,9 @@ const GENRE_ARTISTS = {
             if (s2 && s2 !== slider) s2.value = val;
 
             document.querySelectorAll('.eq-preset-btn').forEach(btn => {
-              btn.style.background = 'rgba(255,255,255,0.08)';
-              btn.style.color = '#fff';
-              btn.style.border = '1px solid rgba(255,255,255,0.15)';
+              btn.style.background = 'rgba(128,128,128,0.12)';
+              btn.style.color = 'var(--text-main)';
+              btn.style.border = '1px solid var(--border-strong)';
             });
 
             if (window.AndroidTorrentBridge && typeof window.AndroidTorrentBridge.setEqualizerBandLevel === 'function') {
@@ -22147,6 +22627,177 @@ const GENRE_ARTISTS = {
       renderBandsInto(bandsContainerSettings, 'eq');
       renderBandsInto(bandsContainerModal, 'eqModal');
     }
+
+    /* =====================================================================
+       APARÊNCIA: TEMA CLARO / ESCURO & COR PRINCIPAL DINÂMICA
+       ===================================================================== */
+    const THEME_MODE_STORAGE_KEY = 'soundwave_theme_mode_v1';
+    const ACCENT_COLOR_STORAGE_KEY = 'soundwave_accent_color_v1';
+    const ACCENT_PRESET_NAMES = {
+      '#1DB954': 'Verde',
+      '#3B82F6': 'Azul',
+      '#8B5CF6': 'Roxo',
+      '#EC4899': 'Rosa',
+      '#EF4444': 'Vermelho',
+      '#F97316': 'Laranja',
+      '#06B6D4': 'Ciano'
+    };
+
+    function hexToRgbTuple(hex) {
+      const clean = String(hex || '').replace('#', '').trim();
+      if (!/^[0-9a-fA-F]{6}$/.test(clean)) return { r: 29, g: 185, b: 84 };
+      return {
+        r: parseInt(clean.slice(0, 2), 16),
+        g: parseInt(clean.slice(2, 4), 16),
+        b: parseInt(clean.slice(4, 6), 16)
+      };
+    }
+
+    function shadeHex(hex, delta) {
+      const { r, g, b } = hexToRgbTuple(hex);
+      const clamp = v => Math.max(0, Math.min(255, Math.round(v)));
+      const rr = clamp(r + delta).toString(16).padStart(2, '0');
+      const gg = clamp(g + delta).toString(16).padStart(2, '0');
+      const bb = clamp(b + delta).toString(16).padStart(2, '0');
+      return `#${rr}${gg}${bb}`.toUpperCase();
+    }
+
+    function getReadableOnColor(hex) {
+      const { r, g, b } = hexToRgbTuple(hex);
+      const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+      return lum > 0.62 ? '#0B1220' : '#FFFFFF';
+    }
+
+    function applyThemeMode(mode) {
+      const isLight = mode === 'light';
+      document.body.classList.toggle('light-theme', isLight);
+      try { localStorage.setItem(THEME_MODE_STORAGE_KEY, isLight ? 'light' : 'dark'); } catch (_) {}
+
+      const darkBtn = document.getElementById('themeDarkBtn');
+      const lightBtn = document.getElementById('themeLightBtn');
+      const desc = document.getElementById('themeModeDesc');
+      if (darkBtn) darkBtn.classList.toggle('active', !isLight);
+      if (lightBtn) lightBtn.classList.toggle('active', isLight);
+      if (desc) desc.textContent = isLight ? 'Modo claro ativado.' : 'Modo escuro ativado.';
+
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (metaTheme) metaTheme.setAttribute('content', isLight ? '#F3F4F6' : '#0A0A0A');
+
+      // Re-apply accent tint adjusted for light/dark readability
+      const savedAccent = (() => {
+        try { return localStorage.getItem(ACCENT_COLOR_STORAGE_KEY) || '#1DB954'; } catch (_) { return '#1DB954'; }
+      })();
+      applyAccentColor(savedAccent, false);
+    }
+
+    function applyAccentColor(hexInput, persist = true) {
+      const hex = /^#[0-9a-fA-F]{6}$/.test(String(hexInput || '').trim())
+        ? String(hexInput).trim().toUpperCase()
+        : '#1DB954';
+      const { r, g, b } = hexToRgbTuple(hex);
+      const isLight = document.body.classList.contains('light-theme');
+      const brightHex = isLight ? shadeHex(hex, -18) : shadeHex(hex, 22);
+      const darkHex = shadeHex(hex, -28);
+      const onColor = getReadableOnColor(hex);
+
+      const root = document.documentElement.style;
+      root.setProperty('--accent-blue', hex);
+      root.setProperty('--accent-cyan', brightHex);
+      root.setProperty('--accent-rgb', `${r}, ${g}, ${b}`);
+      root.setProperty('--accent-on', onColor);
+      root.setProperty('--accent-soft', `rgba(${r}, ${g}, ${b}, ${isLight ? 0.13 : 0.16})`);
+      root.setProperty('--accent-border', `rgba(${r}, ${g}, ${b}, ${isLight ? 0.36 : 0.38})`);
+      root.setProperty('--accent-gradient', `linear-gradient(135deg, ${brightHex} 0%, ${darkHex} 100%)`);
+      root.setProperty('--accent-gradient-green', `linear-gradient(135deg, ${brightHex} 0%, ${darkHex} 100%)`);
+      root.setProperty('--success', brightHex);
+
+      if (persist) {
+        try { localStorage.setItem(ACCENT_COLOR_STORAGE_KEY, hex); } catch (_) {}
+      }
+
+      const pickerInput = document.getElementById('accentColorPickerInput');
+      if (pickerInput) pickerInput.value = hex.toLowerCase();
+      const desc = document.getElementById('accentColorLabelDesc');
+      const presetName = ACCENT_PRESET_NAMES[hex] || 'Personalizada';
+      if (desc) desc.textContent = `${presetName} (${hex})`;
+      const previewChip = document.getElementById('accentPreviewChip');
+      if (previewChip) previewChip.style.background = hex;
+
+      let matchedPreset = false;
+      document.querySelectorAll('.accent-swatch-btn[data-accent-color]').forEach(btn => {
+        const c = String(btn.getAttribute('data-accent-color') || '').toUpperCase();
+        const act = c === hex;
+        btn.classList.toggle('active', act);
+        if (act) matchedPreset = true;
+      });
+      const customBtn = document.getElementById('accentCustomPickerBtn');
+      if (customBtn) customBtn.classList.toggle('active', !matchedPreset);
+    }
+
+    function initAppearanceSettings() {
+      let savedTheme = 'dark';
+      let savedAccent = '#1DB954';
+      try {
+        savedTheme = localStorage.getItem(THEME_MODE_STORAGE_KEY) || 'dark';
+        savedAccent = localStorage.getItem(ACCENT_COLOR_STORAGE_KEY) || '#1DB954';
+      } catch (_) {}
+
+      applyThemeMode(savedTheme);
+      applyAccentColor(savedAccent, false);
+
+      const darkBtn = document.getElementById('themeDarkBtn');
+      const lightBtn = document.getElementById('themeLightBtn');
+      if (darkBtn) {
+        darkBtn.onclick = () => {
+          applyThemeMode('dark');
+          showToast('Tema escuro ativado');
+        };
+      }
+      if (lightBtn) {
+        lightBtn.onclick = () => {
+          applyThemeMode('light');
+          showToast('Tema claro ativado');
+        };
+      }
+
+      document.querySelectorAll('.accent-swatch-btn[data-accent-color]').forEach(btn => {
+        btn.onclick = () => {
+          const color = btn.getAttribute('data-accent-color');
+          const name = btn.getAttribute('data-accent-name') || 'Cor';
+          applyAccentColor(color, true);
+          showToast(`Cor principal: ${name}`);
+        };
+      });
+
+      const picker = document.getElementById('accentColorPickerInput');
+      if (picker) {
+        picker.addEventListener('input', () => {
+          applyAccentColor(picker.value, true);
+        });
+        picker.addEventListener('change', () => {
+          applyAccentColor(picker.value, true);
+          showToast(`Cor personalizada aplicada (${picker.value.toUpperCase()})`);
+        });
+      }
+    }
+
+    // Apply saved theme immediately to avoid flash before DOMContentLoaded
+    try {
+      const earlyTheme = localStorage.getItem('soundwave_theme_mode_v1');
+      if (earlyTheme === 'light') document.body.classList.add('light-theme');
+      const earlyAccent = localStorage.getItem('soundwave_accent_color_v1');
+      if (earlyAccent && /^#[0-9a-fA-F]{6}$/.test(earlyAccent)) {
+        const clean = earlyAccent.replace('#', '');
+        const r = parseInt(clean.slice(0, 2), 16);
+        const g = parseInt(clean.slice(2, 4), 16);
+        const b = parseInt(clean.slice(4, 6), 16);
+        document.documentElement.style.setProperty('--accent-blue', earlyAccent);
+        document.documentElement.style.setProperty('--accent-cyan', earlyAccent);
+        document.documentElement.style.setProperty('--accent-rgb', `${r}, ${g}, ${b}`);
+        document.documentElement.style.setProperty('--accent-soft', `rgba(${r}, ${g}, ${b}, 0.15)`);
+        document.documentElement.style.setProperty('--accent-border', `rgba(${r}, ${g}, ${b}, 0.36)`);
+      }
+    } catch (_) {}
 
     // Run on startup
     window.addEventListener('DOMContentLoaded', init);
