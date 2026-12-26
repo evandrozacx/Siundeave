@@ -7052,6 +7052,9 @@ const GENRE_ARTISTS = {
         if (info.statusReason === 'REPO_NOT_FOUND') {
           diagBox.style.borderLeftColor = '#EF4444';
           diagBox.innerHTML = `❌ <b>Repositório não encontrado (404):</b> O repositório <code>${escapeHtml(info.repoName || '')}</code> não existe ou é privado no GitHub. Verifique se o nome do seu usuário e repositório estão corretos.`;
+        } else if (info.statusReason === 'OLDER_ON_GITHUB') {
+          diagBox.style.borderLeftColor = '#F59E0B';
+          diagBox.innerHTML = `⚠️ <b>Versão mais antiga no GitHub:</b> O APK encontrado lá é <b>v${escapeHtml(info.latestVersionName || '')}</b>, menor que a versão instalada no celular (<b>v${escapeHtml(info.currentVersionName || '1.4.1')}</b>). O Android bloqueia instalar versão anterior por cima. Crie uma Release ou suba o APK mais recente (v${escapeHtml(info.currentVersionName || '1.4.1')} ou superior).`;
         } else if (info.statusReason === 'NO_RELEASES') {
           diagBox.style.borderLeftColor = '#F59E0B';
           diagBox.innerHTML = `⚠️ <b>Repositório conectado!</b> Nenhum arquivo <code>.apk</code> foi encontrado ainda (nem em Releases nem em <code>soundwave-pwa/soundwave.apk</code>).`;
@@ -7063,10 +7066,10 @@ const GENRE_ARTISTS = {
           diagBox.innerHTML = `🚀 <b>Nova versão v${escapeHtml(info.latestVersionName)} pronta!</b> Clique em <b>"Baixar e Instalar APK do GitHub"</b> abaixo.`;
         } else if (info.statusReason === 'ALREADY_UPDATED' && foundApkUrl) {
           diagBox.style.borderLeftColor = '#10B981';
-          diagBox.innerHTML = `✅ <b>Conectado ao GitHub!</b> APK encontrado (v${escapeHtml(info.latestVersionName || info.currentVersionName || '1.4.0')}). Você já pode baixar/reinstalar clicando no botão verde abaixo.`;
+          diagBox.innerHTML = `✅ <b>Conectado ao GitHub!</b> APK encontrado (v${escapeHtml(info.latestVersionName || info.currentVersionName || '1.4.1')}). Você já está na versão atual, mas pode reinstalar clicando abaixo se quiser.`;
         } else if (info.statusReason === 'ALREADY_UPDATED') {
           diagBox.style.borderLeftColor = '#10B981';
-          diagBox.innerHTML = `✅ <b>Aplicativo Atualizado:</b> Você já está na versão mais recente (v${escapeHtml(info.currentVersionName || '1.4.0')}).`;
+          diagBox.innerHTML = `✅ <b>Aplicativo Atualizado:</b> Você já está na versão mais recente (v${escapeHtml(info.currentVersionName || '1.4.1')}).`;
         } else {
           diagBox.style.borderLeftColor = '#3B82F6';
           diagBox.innerHTML = `ℹ️ ${escapeHtml(info.statusMessage || info.error || 'Verificação concluída.')}`;
@@ -7079,7 +7082,7 @@ const GENRE_ARTISTS = {
         if (repoInput) repoInput.value = savedRepo;
         const currentPill = document.getElementById('modalCurrentVersionPill');
         if (currentPill && vData.versionName) {
-          currentPill.textContent = 'v' + vData.versionName + ' (Build ' + (vData.versionCode || 4) + ')';
+          currentPill.textContent = 'v' + vData.versionName + ' (Build ' + (vData.versionCode || 5) + ')';
         }
         if (repoModal) {
           repoModal.style.display = 'flex';
@@ -17275,12 +17278,17 @@ const GENRE_ARTISTS = {
             showToast('🔍 Buscando APK mais recente no GitHub...');
             const info = await checkAppUpdateAsync();
             const foundUrl = info ? (info.downloadUrl || info.apkAvailableUrl || '') : '';
-            if (foundUrl) {
+            if (info && info.statusReason === 'OLDER_ON_GITHUB') {
+              showToast(`⚠️ GitHub tem versão antiga (v${info.latestVersionName}). Suba uma versão mais nova.`);
+              if (typeof window.openGitHubRepoConfigModal === 'function') {
+                window.openGitHubRepoConfigModal();
+              }
+            } else if (foundUrl) {
               activeUpdateInfo = {
                 ...info,
                 downloadUrl: foundUrl,
-                latestVersionName: info.latestVersionName || (getAppVersionData().versionName || '1.4.0'),
-                currentVersionName: info.currentVersionName || (getAppVersionData().versionName || '1.4.0'),
+                latestVersionName: info.latestVersionName || (getAppVersionData().versionName || '1.4.1'),
+                currentVersionName: info.currentVersionName || (getAppVersionData().versionName || '1.4.1'),
                 releaseName: info.releaseName || 'SoundWave (GitHub)'
               };
               showAppUpdateModal(activeUpdateInfo);

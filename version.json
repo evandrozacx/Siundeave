@@ -1,8 +1,8 @@
 {
-  "versionCode": 4,
-  "versionName": "1.4.0",
-  "releaseName": "SoundWave v1.4.0",
+  "versionCode": 5,
+  "versionName": "1.4.1",
+  "releaseName": "SoundWave v1.4.1",
   "releaseDate": "2026-12-26",
-  "changelog": "• Correção do equalizador no player e reforço de graves\n• Melhorias completas no modo Android TV\n• Tradução automática embutida nas letras\n• Correções no download e atualização via GitHub",
+  "changelog": "• Correção na detecção de versão e bloqueio de downgrade no GitHub\n• Fonte atualizada para Roboto\n• Correção do equalizador no player e reforço de graves\n• Melhorias completas no modo Android TV",
   "apkName": "soundwave-pwa/soundwave.apk"
 }

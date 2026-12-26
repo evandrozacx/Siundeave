@@ -176,29 +176,28 @@ object AppUpdateManager {
       Log.d(TAG, "GitHub Releases API failed: ${e.message}")
     }
 
-    // 2. Fallback: try raw version.json from main or master branch
+    // 2. Always check raw version.json on main/master too — pick it if newer than the Release (or if Release has no APK)
     var detectedBranch = "main"
-    if (downloadUrl.isEmpty()) {
-      try {
-        val branches = listOf("main", "master")
-        for (branch in branches) {
-          val rawUrl = "https://raw.githubusercontent.com/$repo/$branch/version.json"
-          val rawResp = httpGet(rawUrl)
-          if (rawResp.code in 200..299 && !rawResp.body.isNullOrEmpty()) {
-            detectedBranch = branch
-            val rawJson = JSONObject(rawResp.body)
-            val vName = rawJson.optString("versionName", "").removePrefix("v").trim()
-            val vCode = rawJson.optInt("versionCode", 0)
-            if (vName.isNotEmpty()) {
-              latestVersion = vName
-              latestCode = if (vCode > 0) vCode else latestCode
-              if (releaseName.isEmpty()) releaseName = rawJson.optString("releaseName", "SoundWave v$vName")
-              if (changelog.isEmpty()) changelog = rawJson.optString("changelog", "")
-              if (publishedAt.isEmpty()) publishedAt = rawJson.optString("releaseDate", "")
-
+    try {
+      val branches = listOf("main", "master")
+      for (branch in branches) {
+        val rawUrl = "https://raw.githubusercontent.com/$repo/$branch/version.json"
+        val rawResp = httpGet(rawUrl)
+        if (rawResp.code in 200..299 && !rawResp.body.isNullOrEmpty()) {
+          detectedBranch = branch
+          val rawJson = JSONObject(rawResp.body)
+          val vName = rawJson.optString("versionName", "").removePrefix("v").trim()
+          val vCode = rawJson.optInt("versionCode", 0)
+          if (vName.isNotEmpty()) {
+            val rawIsNewerThanRelease =
+                downloadUrl.isEmpty() ||
+                    isVersionGreater(vName, latestVersion) ||
+                    (vName == latestVersion && vCode > latestCode)
+            if (rawIsNewerThanRelease) {
+              var rawDownloadUrl = ""
               val rawApkUrl = rawJson.optString("apkUrl", "").trim()
               if (rawApkUrl.startsWith("http://") || rawApkUrl.startsWith("https://")) {
-                downloadUrl = rawApkUrl
+                rawDownloadUrl = rawApkUrl
               } else {
                 val apkName = rawJson.optString("apkName", "soundwave.apk").trimStart('/')
                 val apkCandidates = listOf(
@@ -210,18 +209,28 @@ object AppUpdateManager {
                 for (cand in apkCandidates) {
                   val probeApkUrl = "https://raw.githubusercontent.com/$repo/$branch/$cand"
                   if (httpHeadExists(probeApkUrl)) {
-                    downloadUrl = probeApkUrl
+                    rawDownloadUrl = probeApkUrl
                     break
                   }
                 }
               }
-              break
+              if (rawDownloadUrl.isNotEmpty() || downloadUrl.isEmpty()) {
+                latestVersion = vName
+                latestCode = if (vCode > 0) vCode else latestCode
+                releaseName = rawJson.optString("releaseName", "SoundWave v$vName")
+                changelog = rawJson.optString("changelog", changelog)
+                publishedAt = rawJson.optString("releaseDate", publishedAt)
+                if (rawDownloadUrl.isNotEmpty()) {
+                  downloadUrl = rawDownloadUrl
+                }
+              }
             }
+            break
           }
         }
-      } catch (e: Exception) {
-        Log.d(TAG, "Raw version.json fetch failed: ${e.message}")
       }
+    } catch (e: Exception) {
+      Log.d(TAG, "Raw version.json fetch failed: ${e.message}")
     }
 
     // 3. Final fallback: probe APK committed directly in the repo (even without version.json or Release)
@@ -245,7 +254,9 @@ object AppUpdateManager {
 
     // Determine status reason & user-friendly message
     val isNewer = isVersionGreater(latestVersion, curName) || (latestCode > curCode)
+    val isOlder = isVersionGreater(curName, latestVersion) || (latestCode > 0 && latestCode < curCode && !isNewer)
     val hasUpdate = isNewer && downloadUrl.isNotEmpty()
+    val safeAvailableUrl = if (isOlder) "" else downloadUrl
 
     val (statusReason, statusMessage) = when {
       hasUpdate -> {
@@ -263,10 +274,16 @@ object AppUpdateManager {
             "O código está no GitHub, mas nenhum arquivo .apk foi encontrado (nem em Releases nem em soundwave-pwa/soundwave.apk)."
         )
       }
+      isOlder -> {
+        Pair(
+            "OLDER_ON_GITHUB",
+            "O APK no GitHub está na versão v$latestVersion, mais antiga que a instalada no celular (v$curName). O Android bloqueia instalar versão anterior por cima. Crie uma nova Release ou suba o APK mais recente (v$curName ou maior)."
+        )
+      }
       !isNewer && downloadUrl.isNotEmpty() -> {
         Pair(
             "ALREADY_UPDATED",
-            "Você já está na versão v$curName, mas há um APK disponível no GitHub para baixar/reinstalar se desejar."
+            "Você já está na versão v$curName (mesma versão disponível no GitHub)."
         )
       }
       !isNewer -> {
@@ -286,14 +303,14 @@ object AppUpdateManager {
         currentVersionCode = curCode,
         latestVersionName = latestVersion,
         latestVersionCode = latestCode,
-        downloadUrl = downloadUrl,
+        downloadUrl = safeAvailableUrl,
         changelog = changelog.ifEmpty { "Novas melhorias e correções no SoundWave." },
         releaseName = releaseName.ifEmpty { "SoundWave v$latestVersion" },
         publishedAt = publishedAt,
         repoName = repo,
         statusMessage = statusMessage,
         statusReason = statusReason,
-        apkAvailableUrl = downloadUrl
+        apkAvailableUrl = safeAvailableUrl
     )
   }
 
