@@ -260,13 +260,43 @@ object CoverLoader {
           val audioFile = File(filePath)
           val parentDir = audioFile.parentFile
           if (parentDir != null && parentDir.exists() && parentDir.isDirectory) {
-            val imageCandidates = parentDir.listFiles { f ->
-              f.isFile && f.extension.lowercase() in setOf("jpg", "jpeg", "png", "webp", "jfif")
-            }
-            val bestImg = imageCandidates?.firstOrNull()
-            if (bestImg != null) {
-              val bmp = BitmapFactory.decodeFile(bestImg.absolutePath)
-              if (bmp != null) return bmp
+            val parentName = parentDir.name.lowercase().trim()
+            val genericFolders = setOf(
+                "download", "downloads", "music", "músicas", "musicas",
+                "audio", "audios", "soundwave", "soulseek", "slskd",
+                "whatsapp", "whatsapp audio", "telegram", "telegram audio",
+                "ringtones", "notifications", "recordings", "dcim",
+                "pictures", "documents", "0", "emulated", "sdcard"
+            )
+            if (parentName !in genericFolders && !parentName.contains("soundwave") && !parentName.contains("soulseek")) {
+              val imageCandidates = parentDir.listFiles { f ->
+                f.isFile && f.extension.lowercase() in setOf("jpg", "jpeg", "png", "webp", "jfif")
+              }?.filter { it.length() in 1024..15_000_000 } ?: emptyList()
+
+              if (imageCandidates.isNotEmpty()) {
+                val trackBase = audioFile.nameWithoutExtension.lowercase().trim()
+                val preferredNames = setOf("cover", "folder", "front", "album", "albumart", "artwork", "thumb", "art")
+                val bestImg = imageCandidates.firstOrNull {
+                  it.nameWithoutExtension.lowercase().trim() == trackBase
+                } ?: imageCandidates.firstOrNull {
+                  val n = it.nameWithoutExtension.lowercase().trim()
+                  n in preferredNames || preferredNames.any { p -> n.startsWith(p) }
+                } ?: if (imageCandidates.size == 1) {
+                  val only = imageCandidates.first()
+                  val n = only.nameWithoutExtension.lowercase()
+                  if (n.startsWith("screenshot") || n.startsWith("img_") || n.startsWith("pxl_") || n.startsWith("photo")) {
+                    null
+                  } else {
+                    only
+                  }
+                } else {
+                  null
+                }
+                if (bestImg != null) {
+                  val bmp = BitmapFactory.decodeFile(bestImg.absolutePath)
+                  if (bmp != null) return bmp
+                }
+              }
             }
           }
         }

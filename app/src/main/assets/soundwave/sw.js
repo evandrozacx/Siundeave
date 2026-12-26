@@ -1,5 +1,5 @@
 // SoundWave PWA Service Worker - Offline Cache & Streamed Audio Persistence
-const STATIC_CACHE_NAME = 'soundwave-static-v2';
+const STATIC_CACHE_NAME = 'soundwave-static-v5';
 const AUDIO_CACHE_NAME = 'soundwave-audio-v1';
 const MAX_AUDIO_ITEMS = 30; // Limited offline cache for recently played tracks
 

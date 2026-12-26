@@ -62,18 +62,25 @@ class FloatingBubbleService : Service() {
         putExtra(EXTRA_COVER_URL, coverUrl)
       }
       try {
-        context.startService(intent)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+          context.startForegroundService(intent)
+        } else {
+          context.startService(intent)
+        }
       } catch (e: Exception) {
         Log.w("FloatingBubble", "Failed to start floating bubble service: ${e.message}")
       }
     }
 
     fun hide(context: Context) {
-      val intent = Intent(context, FloatingBubbleService::class.java).apply {
-        action = ACTION_HIDE_BUBBLE
-      }
+      isBubbleShowing = false
       try {
-        context.startService(intent)
+        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
+        manager?.cancel(1002)
+      } catch (_: Exception) {}
+      val intent = Intent(context, FloatingBubbleService::class.java)
+      try {
+        context.stopService(intent)
       } catch (e: Exception) {
         Log.w("FloatingBubble", "Failed to stop floating bubble service: ${e.message}")
       }
@@ -93,7 +100,11 @@ class FloatingBubbleService : Service() {
         putExtra(EXTRA_COVER_URL, coverUrl)
       }
       try {
-        context.startService(intent)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+          context.startForegroundService(intent)
+        } else {
+          context.startService(intent)
+        }
       } catch (_: Exception) {}
     }
   }
@@ -161,13 +172,13 @@ class FloatingBubbleService : Service() {
   }
 
   override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+    if (intent == null || intent.action == ACTION_HIDE_BUBBLE) {
+      removeBubbleView()
+      stopSelf()
+      return START_NOT_STICKY
+    }
     startForegroundIfNeeded()
-    when (intent?.action) {
-      ACTION_HIDE_BUBBLE -> {
-        removeBubbleView()
-        stopSelf()
-        return START_NOT_STICKY
-      }
+    when (intent.action) {
       ACTION_SHOW_BUBBLE -> {
         val title = intent.getStringExtra(EXTRA_TRACK_TITLE) ?: "SoundWave"
         val isPlaying = intent.getBooleanExtra(EXTRA_IS_PLAYING, true)
@@ -181,10 +192,18 @@ class FloatingBubbleService : Service() {
         updateBubbleState(title, isPlaying, coverUrl)
       }
       else -> {
-        createOrUpdateBubble("SoundWave", true, null)
+        removeBubbleView()
+        stopSelf()
+        return START_NOT_STICKY
       }
     }
-    return START_STICKY
+    return START_NOT_STICKY
+  }
+
+  override fun onTaskRemoved(rootIntent: Intent?) {
+    removeBubbleView()
+    stopSelf()
+    super.onTaskRemoved(rootIntent)
   }
 
   @SuppressLint("ClickableViewAccessibility")
@@ -200,7 +219,7 @@ class FloatingBubbleService : Service() {
     }
 
     val density = resources.displayMetrics.density
-    val miniWidth = (240 * density).toInt()
+    val miniWidth = (268 * density).toInt()
     val miniHeight = (54 * density).toInt()
 
     val layoutType =
@@ -324,9 +343,11 @@ class FloatingBubbleService : Service() {
 
     // Next track button inside the floating mini-player
     val nextBtn = ImageView(this).apply {
-      val btnSize = (32 * density).toInt()
-      layoutParams = LinearLayout.LayoutParams(btnSize, btnSize)
-      val pad = (6 * density).toInt()
+      val btnSize = (30 * density).toInt()
+      layoutParams = LinearLayout.LayoutParams(btnSize, btnSize).apply {
+        marginEnd = (2 * density).toInt()
+      }
+      val pad = (5 * density).toInt()
       setPadding(pad, pad, pad, pad)
       setImageResource(R.drawable.ic_notif_next)
       setColorFilter(Color.WHITE)
@@ -335,6 +356,26 @@ class FloatingBubbleService : Service() {
       }
     }
     container.addView(nextBtn)
+
+    // Close button inside the floating mini-player so it can always be dismissed
+    val closeBtn = ImageView(this).apply {
+      val btnSize = (28 * density).toInt()
+      layoutParams = LinearLayout.LayoutParams(btnSize, btnSize)
+      val pad = (6 * density).toInt()
+      setPadding(pad, pad, pad, pad)
+      setImageResource(R.drawable.ic_notif_close)
+      setColorFilter(Color.parseColor("#CBD5E1"))
+      contentDescription = "Fechar mini player flutuante"
+      background = GradientDrawable().apply {
+        shape = GradientDrawable.OVAL
+        setColor(Color.parseColor("#26FFFFFF"))
+      }
+      setOnClickListener {
+        removeBubbleView()
+        stopSelf()
+      }
+    }
+    container.addView(closeBtn)
 
     // Touch and Drag listener on the mini-player pill
     container.setOnTouchListener { _, event ->
@@ -479,10 +520,16 @@ class FloatingBubbleService : Service() {
         stopForeground(true)
       }
     } catch (_: Exception) {}
+    try {
+      val manager = getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
+      manager?.cancel(1002)
+    } catch (_: Exception) {}
     bubbleView?.let {
       try {
-        windowManager?.removeView(it)
-      } catch (_: Exception) {}
+        windowManager?.removeViewImmediate(it)
+      } catch (_: Exception) {
+        try { windowManager?.removeView(it) } catch (_: Exception) {}
+      }
     }
     bubbleView = null
     params = null

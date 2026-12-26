@@ -23,6 +23,7 @@ import java.net.URL
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -77,6 +78,16 @@ class MusicPlaybackService : Service() {
     }
 
     fun stop(context: Context) {
+      try {
+        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
+        manager?.cancel(NOTIFICATION_ID)
+      } catch (_: Exception) {}
+      if (!isServiceRunning) {
+        try {
+          context.stopService(Intent(context, MusicPlaybackService::class.java))
+        } catch (_: Exception) {}
+        return
+      }
       val intent = Intent(context, MusicPlaybackService::class.java).apply {
         action = ACTION_STOP_SERVICE
       }
@@ -84,12 +95,16 @@ class MusicPlaybackService : Service() {
         context.startService(intent)
       } catch (e: Exception) {
         Log.w("MusicPlaybackService", "Error stopping playback service: ${e.message}")
+        try {
+          context.stopService(Intent(context, MusicPlaybackService::class.java))
+        } catch (_: Exception) {}
       }
     }
   }
 
   private var mediaSession: MediaSession? = null
   private val serviceScope = CoroutineScope(Dispatchers.IO + Job())
+  private var coverLoadJob: Job? = null
   private var currentCoverBitmap: Bitmap? = null
   private var lastCoverUrl: String? = null
   private var wakeLock: android.os.PowerManager.WakeLock? = null
@@ -100,6 +115,9 @@ class MusicPlaybackService : Service() {
   private var isPlaying = true
   private var currentDurationMs = 0L
   private var currentPositionMs = 0L
+  @Volatile private var isServiceStopped = false
+  @Volatile private var isForegroundActive = false
+  @Volatile private var hasEnteredForegroundOnce = false
 
   override fun onCreate() {
     super.onCreate()
@@ -153,13 +171,21 @@ class MusicPlaybackService : Service() {
   override fun onBind(intent: Intent?): IBinder? = null
 
   override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-    when (intent?.action) {
+    if (intent == null) {
+      stopPlaybackNotification()
+      return START_NOT_STICKY
+    }
+    when (intent.action) {
       ACTION_STOP_SERVICE -> {
+        isServiceStopped = true
+        isPlaying = false
+        coverLoadJob?.cancel()
         updateLocks(false)
         stopPlaybackNotification()
         return START_NOT_STICKY
       }
       ACTION_START_OR_UPDATE -> {
+        isServiceStopped = false
         currentTitle = intent.getStringExtra(EXTRA_TITLE) ?: "SoundWave"
         currentArtist = intent.getStringExtra(EXTRA_ARTIST) ?: "Música"
         isPlaying = intent.getBooleanExtra(EXTRA_IS_PLAYING, true)
@@ -169,11 +195,13 @@ class MusicPlaybackService : Service() {
         updateLocks(isPlaying)
 
         if (coverUrl.isNullOrEmpty()) {
+          coverLoadJob?.cancel()
           lastCoverUrl = null
           currentCoverBitmap = null
           updateMediaSessionState()
           showNotification()
         } else if (coverUrl != lastCoverUrl) {
+          coverLoadJob?.cancel()
           lastCoverUrl = coverUrl
           val cached = CoverLoader.getCached(coverUrl)
           if (cached != null) {
@@ -186,10 +214,10 @@ class MusicPlaybackService : Service() {
             showNotification()
 
             val targetUrl = coverUrl
-            serviceScope.launch {
+            coverLoadJob = serviceScope.launch {
               val bmp = CoverLoader.loadBitmap(this@MusicPlaybackService, targetUrl)
               withContext(Dispatchers.Main) {
-                if (lastCoverUrl == targetUrl && bmp != null) {
+                if (!isServiceStopped && isServiceRunning && lastCoverUrl == targetUrl && bmp != null) {
                   currentCoverBitmap = bmp
                   updateMediaSessionState()
                   showNotification()
@@ -203,10 +231,27 @@ class MusicPlaybackService : Service() {
         }
       }
       else -> {
-        showNotification()
+        if (!isServiceStopped) {
+          showNotification()
+        }
       }
     }
-    return START_STICKY
+    return START_NOT_STICKY
+  }
+
+  override fun onTaskRemoved(rootIntent: Intent?) {
+    isServiceStopped = true
+    isPlaying = false
+    coverLoadJob?.cancel()
+    updateLocks(false)
+    try {
+      MainActivity.instance?.stopPlaybackFromAppClose()
+    } catch (_: Exception) {}
+    try {
+      FloatingBubbleService.hide(this)
+    } catch (_: Exception) {}
+    stopPlaybackNotification()
+    super.onTaskRemoved(rootIntent)
   }
 
   private fun createNotificationChannel() {
@@ -231,10 +276,10 @@ class MusicPlaybackService : Service() {
       setFlags(MediaSession.FLAG_HANDLES_MEDIA_BUTTONS or MediaSession.FLAG_HANDLES_TRANSPORT_CONTROLS)
       setCallback(object : MediaSession.Callback() {
         override fun onPlay() {
-          MainActivity.instance?.handleMediaAction("ACTION_PLAY_PAUSE")
+          MainActivity.instance?.handleMediaAction("ACTION_PLAY")
         }
         override fun onPause() {
-          MainActivity.instance?.handleMediaAction("ACTION_PLAY_PAUSE")
+          MainActivity.instance?.handleMediaAction("ACTION_PAUSE")
         }
         override fun onSkipToNext() {
           MainActivity.instance?.handleMediaAction("ACTION_NEXT")
@@ -258,6 +303,8 @@ class MusicPlaybackService : Service() {
   }
 
   private fun updateMediaSessionState() {
+    if (isServiceStopped) return
+    mediaSession?.isActive = true
     val state = if (isPlaying) PlaybackState.STATE_PLAYING else PlaybackState.STATE_PAUSED
     val speed = if (isPlaying) 1.0f else 0.0f
     val playbackState =
@@ -265,6 +312,7 @@ class MusicPlaybackService : Service() {
             .setActions(
                 PlaybackState.ACTION_PLAY or
                     PlaybackState.ACTION_PAUSE or
+                    PlaybackState.ACTION_PLAY_PAUSE or
                     PlaybackState.ACTION_SKIP_TO_NEXT or
                     PlaybackState.ACTION_SKIP_TO_PREVIOUS or
                     PlaybackState.ACTION_STOP or
@@ -294,6 +342,7 @@ class MusicPlaybackService : Service() {
   }
 
   private fun showNotification() {
+    if (isServiceStopped) return
     val openAppIntent = Intent(this, MainActivity::class.java).apply {
       flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
     }
@@ -373,6 +422,13 @@ class MusicPlaybackService : Service() {
             nextPendingIntent
         ).build()
 
+    val closeAction =
+        Notification.Action.Builder(
+            Icon.createWithResource(this, R.drawable.ic_notif_close),
+            "Fechar",
+            stopPendingIntent
+        ).build()
+
     val builder =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
           Notification.Builder(this, CHANNEL_ID)
@@ -380,6 +436,14 @@ class MusicPlaybackService : Service() {
           @Suppress("DEPRECATION")
           Notification.Builder(this)
         }
+
+    val mediaStyle = Notification.MediaStyle()
+        .setMediaSession(mediaSession?.sessionToken)
+    if (isPlaying) {
+      mediaStyle.setShowActionsInCompactView(0, 1, 2)
+    } else {
+      mediaStyle.setShowActionsInCompactView(0, 1, 3)
+    }
 
     builder.setSmallIcon(R.drawable.ic_notif_music)
         .setContentTitle(currentTitle)
@@ -389,14 +453,12 @@ class MusicPlaybackService : Service() {
         .setDeleteIntent(stopPendingIntent)
         .setVisibility(Notification.VISIBILITY_PUBLIC)
         .setOngoing(isPlaying)
+        .setAutoCancel(false)
         .addAction(prevAction)
         .addAction(playPauseAction)
         .addAction(nextAction)
-        .setStyle(
-            Notification.MediaStyle()
-                .setShowActionsInCompactView(0, 1, 2)
-                .setMediaSession(mediaSession?.sessionToken)
-        )
+        .addAction(closeAction)
+        .setStyle(mediaStyle)
 
     if (currentCoverBitmap != null) {
       builder.setLargeIcon(currentCoverBitmap)
@@ -408,26 +470,55 @@ class MusicPlaybackService : Service() {
     }
 
     val notification = builder.build()
+    val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
     try {
-      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-        startForeground(
-            NOTIFICATION_ID,
-            notification,
-            ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK
-        )
-      } else {
-        startForeground(NOTIFICATION_ID, notification)
+      if (isPlaying || !hasEnteredForegroundOnce) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+          startForeground(
+              NOTIFICATION_ID,
+              notification,
+              ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK
+          )
+        } else {
+          startForeground(NOTIFICATION_ID, notification)
+        }
+        hasEnteredForegroundOnce = true
+        isForegroundActive = true
       }
-      val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+
+      if (!isPlaying) {
+        // Detach from foreground while paused so the user can swipe-dismiss the notification freely
+        if (isForegroundActive) {
+          if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            stopForeground(STOP_FOREGROUND_DETACH)
+          } else {
+            @Suppress("DEPRECATION")
+            stopForeground(false)
+          }
+          isForegroundActive = false
+        }
+      }
       manager.notify(NOTIFICATION_ID, notification)
     } catch (e: Exception) {
-      Log.w("MusicPlaybackService", "Error entering foreground: ${e.message}")
+      Log.w("MusicPlaybackService", "Error updating playback notification: ${e.message}")
     }
   }
 
   private fun stopPlaybackNotification() {
+    isServiceStopped = true
     isServiceRunning = false
+    isForegroundActive = false
+    hasEnteredForegroundOnce = false
+    coverLoadJob?.cancel()
+    updateLocks(false)
+    try {
+      val stoppedState = PlaybackState.Builder()
+          .setState(PlaybackState.STATE_STOPPED, 0L, 0f, android.os.SystemClock.elapsedRealtime())
+          .build()
+      mediaSession?.setPlaybackState(stoppedState)
+      mediaSession?.isActive = false
+    } catch (_: Exception) {}
     try {
       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
         stopForeground(STOP_FOREGROUND_REMOVE)
@@ -435,6 +526,10 @@ class MusicPlaybackService : Service() {
         @Suppress("DEPRECATION")
         stopForeground(true)
       }
+    } catch (_: Exception) {}
+    try {
+      val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+      manager.cancel(NOTIFICATION_ID)
     } catch (_: Exception) {}
     stopSelf()
   }
@@ -444,8 +539,18 @@ class MusicPlaybackService : Service() {
   }
 
   override fun onDestroy() {
+    isServiceStopped = true
     isServiceRunning = false
+    isForegroundActive = false
+    hasEnteredForegroundOnce = false
+    coverLoadJob?.cancel()
+    serviceScope.cancel()
     updateLocks(false)
+    try {
+      val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+      manager.cancel(NOTIFICATION_ID)
+    } catch (_: Exception) {}
+    mediaSession?.isActive = false
     mediaSession?.release()
     mediaSession = null
     super.onDestroy()

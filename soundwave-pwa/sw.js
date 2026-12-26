@@ -1,5 +1,5 @@
 // SoundWave PWA Service Worker - Offline Cache & Streamed Audio Persistence
-const STATIC_CACHE_NAME = 'soundwave-static-v2';
+const STATIC_CACHE_NAME = 'soundwave-static-v5';
 const AUDIO_CACHE_NAME = 'soundwave-audio-v1';
 const MAX_AUDIO_ITEMS = 30; // Limited offline cache for recently played tracks
 
@@ -173,11 +173,14 @@ self.addEventListener('fetch', (event) => {
   const { request } = event;
   const url = new URL(request.url);
 
-  // 1. YouTube embed frames and magnet links should bypass Service Worker
+  // 1. YouTube embed frames, virtual local hosts (soundwave.local / soundwave.app) and magnet links should bypass Service Worker
   if (
+    url.hostname.includes('soundwave.local') ||
+    url.hostname.includes('soundwave.app') ||
     url.hostname.includes('youtube.com') ||
     url.hostname.includes('ytimg.com') ||
     url.pathname.includes('/yt_embed') ||
+    url.pathname.includes('/fav_audio') ||
     request.url.startsWith('magnet:')
   ) {
     return;
