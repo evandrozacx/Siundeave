@@ -12284,13 +12284,10 @@ const GENRE_ARTISTS = {
       };
     }
 
-    async function soulseekHttpFetch(url, options = {}) {
-      const method = String((options && options.method) || 'GET').toUpperCase();
-      const headers = (options && options.headers) ? options.headers : {};
-      const body = (options && options.body != null) ? String(options.body) : '';
-      const signal = (options && options.signal) ? options.signal : null;
-      const timeoutMs = Number((options && options.timeoutMs) || 12000);
+    const FALLBACK_SLSKD_API_URL = 'http://177.153.67.9:5030';
+    const FALLBACK_SLSKD_AUDIO_URL = 'http://177.153.67.9:5032';
 
+    async function _executeSingleSoulseekRequest(url, method, headers, body, signal, timeoutMs) {
       if (signal && signal.aborted) {
         throw new DOMException('Aborted', 'AbortError');
       }
@@ -12386,6 +12383,31 @@ const GENRE_ARTISTS = {
         }
       }
       throw lastErr || new Error('Failed to fetch');
+    }
+
+    async function soulseekHttpFetch(url, options = {}) {
+      const method = String((options && options.method) || 'GET').toUpperCase();
+      const headers = (options && options.headers) ? options.headers : {};
+      const body = (options && options.body != null) ? String(options.body) : '';
+      const signal = (options && options.signal) ? options.signal : null;
+      const timeoutMs = Number((options && options.timeoutMs) || 12000);
+
+      try {
+        return await _executeSingleSoulseekRequest(url, method, headers, body, signal, timeoutMs);
+      } catch (primaryErr) {
+        if (primaryErr && primaryErr.name === 'AbortError') throw primaryErr;
+        const urlStr = String(url || '');
+        const canFallbackToDirect = /^https?:\/\/(?:soulseek\.)?emdstecnologia\.com\.br\/api\/v0/i.test(urlStr);
+        if (canFallbackToDirect && method !== 'DELETE') {
+          const fallbackUrl = urlStr.replace(/^https?:\/\/(?:soulseek\.)?emdstecnologia\.com\.br/i, FALLBACK_SLSKD_API_URL);
+          try {
+            return await _executeSingleSoulseekRequest(fallbackUrl, method, headers, body, signal, timeoutMs);
+          } catch (fbErr) {
+            if (fbErr && fbErr.name === 'AbortError') throw fbErr;
+          }
+        }
+        throw primaryErr;
+      }
     }
 
     function getSoulseekApiDisplayUrl() {
@@ -13032,11 +13054,12 @@ const GENRE_ARTISTS = {
         }
         if (!e || !e._slskAlerted) {
           const reason = e ? `${e.name || 'Error'}: ${e.message || String(e)}` : 'Erro de rede desconhecido';
+          const hasNativeHttp = Boolean(window.AndroidTorrentBridge && typeof window.AndroidTorrentBridge.httpRequestNativeAsync === 'function');
           updateSoulseekStatusBanner('error', `Erro de rede no Soulseek: ${reason}`);
           window.showAppAlert({
             title: 'Sem conexão com o Soulseek',
             message: `Não foi possível acessar ${getSoulseekApiDisplayUrl()}. Verifique se o servidor está online e acessível.`,
-            detail: `${currentEndpoint}\n${reason}`,
+            detail: `${currentEndpoint}\n${reason}\n[v1.4.2 | bridge=${hasNativeHttp ? 'ok' : 'no'}]`,
             tone: 'warning'
           });
         }
@@ -13189,47 +13212,63 @@ const GENRE_ARTISTS = {
     async function fetchViaLanAwareHttp(targetUrl, options = {}) {
       const timeoutMs = Number(options.timeoutMs) || 15000;
       const apiKey = options.apiKey || '';
-      const useNativeProxy = Boolean(
-        window.AndroidTorrentBridge &&
-        (
-          /^http:\/\/(?:192\.168\.|10\.|172\.(?:1[6-9]|2\d|3[01])\.|127\.0\.0\.1|localhost)/i.test(targetUrl) ||
-          /emdstecnologia\.com\.br/i.test(targetUrl) ||
-          Boolean(apiKey)
-        )
-      );
-
-      let fetchUrl = targetUrl;
-      const fetchInit = { method: 'GET' };
-      if (useNativeProxy) {
+      const hasBridge = Boolean(window.AndroidTorrentBridge);
+      const isLanUrl = /^http:\/\/(?:192\.168\.|10\.|172\.(?:1[6-9]|2\d|3[01])\.|127\.0\.0\.1|localhost)/i.test(targetUrl);
+      const proxyUrl = (() => {
         const proxyParams = new URLSearchParams({ url: targetUrl });
         if (apiKey) proxyParams.set('apiKey', apiKey);
-        fetchUrl = `https://soundwave.local/lan_proxy?${proxyParams.toString()}`;
-      } else if (apiKey) {
-        fetchInit.headers = { 'X-API-Key': apiKey };
-      }
+        return `https://soundwave.local/lan_proxy?${proxyParams.toString()}`;
+      })();
 
-      let lastErr = null;
-      for (let attempt = 1; attempt <= 2; attempt++) {
+      const doFetch = async (urlToFetch, withHeaderKey) => {
         const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
         const timerId = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
-        const attemptInit = controller ? { ...fetchInit, signal: controller.signal } : fetchInit;
+        const init = { method: 'GET' };
+        if (withHeaderKey && apiKey) {
+          init.headers = { 'X-API-Key': apiKey };
+        }
+        if (controller) init.signal = controller.signal;
         try {
-          const resp = await fetch(fetchUrl, attemptInit);
-          if (resp && resp.status === 504 && attempt === 1) {
-            await waitAbortableMs(350, null);
-            continue;
-          }
-          return resp;
-        } catch (err) {
-          lastErr = err;
-          if (attempt < 2) {
-            await waitAbortableMs(350, null);
-          }
+          return await fetch(urlToFetch, init);
         } finally {
           if (timerId) clearTimeout(timerId);
         }
+      };
+
+      // Para URLs locais (LAN) ou que exigem X-API-Key, usa o proxy nativo direto
+      if (hasBridge && (isLanUrl || Boolean(apiKey))) {
+        let lastErr = null;
+        for (let attempt = 1; attempt <= 2; attempt++) {
+          try {
+            const resp = await doFetch(proxyUrl, false);
+            if (resp && resp.status === 504 && attempt === 1) {
+              await waitAbortableMs(350, null);
+              continue;
+            }
+            return resp;
+          } catch (err) {
+            lastErr = err;
+            if (attempt < 2) await waitAbortableMs(350, null);
+          }
+        }
+        throw lastErr || new Error('Failed to fetch');
       }
-      throw lastErr || new Error('Failed to fetch');
+
+      // Para URLs públicas de áudio (/audio/ e :5032 já têm CORS *), tenta fetch direto primeiro
+      // e cai para o proxy nativo se falhar por rede/TLS
+      let directErr = null;
+      try {
+        return await doFetch(targetUrl, Boolean(apiKey));
+      } catch (err) {
+        directErr = err;
+      }
+
+      if (hasBridge) {
+        try {
+          return await doFetch(proxyUrl, false);
+        } catch (_) {}
+      }
+      throw directErr || new Error('Failed to fetch');
     }
 
     function normalizeFuzzyAudioName(str) {
@@ -13496,6 +13535,7 @@ const GENRE_ARTISTS = {
       if (audioBaseUrl !== DEFAULT_SLSKD_AUDIO_URL) {
         addEntry(`${DEFAULT_SLSKD_AUDIO_URL}/${encodeURIComponent(fallbackFileName)}`, fallbackFileName);
       }
+      addEntry(`${FALLBACK_SLSKD_AUDIO_URL}/${encodeURIComponent(fallbackFileName)}`, fallbackFileName);
       addEntry(`${audioBaseUrl}/complete/${encodeURIComponent(fallbackFileName)}`, fallbackFileName);
 
       // 2. Se o servidor usar subpastas por pasta pai / usuário:
@@ -14801,7 +14841,8 @@ const GENRE_ARTISTS = {
               headers: { 'X-API-Key': SLSKD_API_KEY }
             }).catch(() => {});
           }
-          const errMsg = err && err.message ? err.message : 'Erro de rede na porta 5032';
+          const hasNativeHttp = Boolean(window.AndroidTorrentBridge && typeof window.AndroidTorrentBridge.httpRequestNativeAsync === 'function');
+          const errMsg = `${err && err.message ? err.message : 'Erro de rede na porta 5032'} [v1.4.2 | bridge=${hasNativeHttp ? 'ok' : 'no'}]`;
           setSoulseekTransferError(`Não foi possível puxar "${termoLimpo}"`, errMsg);
           console.warn('Erro ao baixar música do YouTube via Soulseek:', err);
           showToast(`⚠️ ${errMsg}`);
