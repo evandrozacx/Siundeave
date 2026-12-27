@@ -5049,10 +5049,13 @@
         linear-gradient(180deg, #FFFFFF 0%, #F3F4F6 46%, #ECEEF2 100%);
     }
     body.light-theme header {
-      background: rgba(255, 255, 255, 0.90) !important;
+      background: rgba(255, 255, 255, 0.94) !important;
       border-bottom: 1px solid rgba(15, 23, 42, 0.08) !important;
     }
     body.light-theme .brand-title,
+    body.light-theme #homeTab h1,
+    body.light-theme #localSearchTab h1,
+    body.light-theme #offlineTab h1,
     body.light-theme #settingsTab h1,
     body.light-theme .section-title,
     body.light-theme .card-title,
@@ -5060,34 +5063,411 @@
     body.light-theme .modal-title,
     body.light-theme .settings-row-title,
     body.light-theme .home-continue-title,
+    body.light-theme .home-stat-value,
     body.light-theme .home-artist-name,
-    body.light-theme .home-playlist-title {
+    body.light-theme .home-playlist-title,
+    body.light-theme .playlist-item-name,
+    body.light-theme #playlistDetailView h2,
+    body.light-theme #aiCuratorModal h2,
+    body.light-theme #createPlaylistModal h3,
+    body.light-theme #addToPlaylistModal h3,
+    body.light-theme #addTracksToPlaylistModal h3,
+    body.light-theme #appUpdateModal h2,
+    body.light-theme #tvFolderPickerModal h3 {
       color: #0F172A !important;
     }
+    body.light-theme .card-artist,
+    body.light-theme .mini-artist,
+    body.light-theme #miniDeviceText,
+    body.light-theme .settings-row-desc,
+    body.light-theme .home-stat-label,
+    body.light-theme .home-continue-artist,
+    body.light-theme .home-playlist-sub,
+    body.light-theme .playlist-item-sub,
+    body.light-theme .modal-artist {
+      color: #475569 !important;
+    }
+    body.light-theme .brand-logo svg {
+      fill: var(--accent-on);
+    }
+
+    /* Descobrir: busca fixa, título e Meu Momento */
+    body.light-theme .discover-sticky-search-wrap {
+      background: rgba(255, 255, 255, 0.94);
+      border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+    }
+    body.light-theme .discover-search-pill {
+      background: #F1F5F9;
+      border: 1px solid rgba(15, 23, 42, 0.12);
+    }
+    body.light-theme .discover-search-pill:hover,
+    body.light-theme .discover-search-pill:active {
+      background: #E2E8F0;
+      border-color: rgba(15, 23, 42, 0.20);
+    }
+    body.light-theme .discover-search-pill svg {
+      fill: #475569;
+    }
+    body.light-theme .discover-search-pill span {
+      color: #475569;
+    }
+    body.light-theme .discover-section-eyebrow {
+      color: #475569;
+    }
+    body.light-theme #aiCuratorHeroCard {
+      background: linear-gradient(135deg, #FFFFFF 0%, #F8FAFC 100%) !important;
+      border: 1px solid rgba(15, 23, 42, 0.10) !important;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    }
+    body.light-theme #aiCuratorHeroCard div[style*="color:#FFFFFF"],
+    body.light-theme #aiCuratorHeroCard div[style*="color: #FFFFFF"] {
+      color: #0F172A !important;
+    }
+    body.light-theme #aiCuratorHeroCard svg[style*="fill:var(--text-muted)"] {
+      fill: #64748B !important;
+    }
+
+    /* Modais em tela cheia: Gênero & Meu Momento */
+    body.light-theme .modal-fullscreen-slide {
+      background: rgba(243, 244, 246, 0.985) !important;
+      color: #0F172A;
+    }
+    body.light-theme #closeGenreModalBtn,
+    body.light-theme #closeAiModalBtn {
+      background: rgba(15, 23, 42, 0.08) !important;
+      color: #0F172A !important;
+      border: 1px solid rgba(15, 23, 42, 0.10) !important;
+    }
+    body.light-theme #genreModalHeaderBanner {
+      border-color: rgba(15, 23, 42, 0.08) !important;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.10);
+    }
+    body.light-theme #genreDetailModal div[style*="background:rgba(255,255,255,0.04)"],
+    body.light-theme #aiCuratorModal div[style*="background:rgba(255,255,255,0.05)"] {
+      background: #FFFFFF !important;
+      border-color: rgba(15, 23, 42, 0.10) !important;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    body.light-theme #genreSavedStatusBadge,
+    body.light-theme #momentSavedStatusBadge {
+      background: #FFFFFF !important;
+      color: #334155 !important;
+      border-color: rgba(15, 23, 42, 0.12) !important;
+    }
+    body.light-theme #genreModalResultsHeader,
+    body.light-theme #aiModalResultsHeader {
+      color: #475569 !important;
+    }
+    body.light-theme #genreModalLoading .spinner,
+    body.light-theme #aiModalLoading .spinner {
+      border-color: rgba(15, 23, 42, 0.12) !important;
+      border-top-color: var(--accent-blue) !important;
+    }
+    body.light-theme .segmented-pill-switch {
+      background: #E5E7EB;
+      border-color: rgba(15, 23, 42, 0.10);
+    }
+    body.light-theme .pill-switch-btn {
+      color: #334155;
+    }
+    body.light-theme .pill-switch-btn.active {
+      background: var(--accent-blue);
+      color: var(--accent-on);
+      box-shadow: 0 2px 10px rgba(var(--accent-rgb), 0.28);
+    }
+    body.light-theme .ai-moment-btn {
+      background: #FFFFFF;
+      border-color: rgba(15, 23, 42, 0.12);
+      color: #0F172A;
+    }
+    body.light-theme .ai-moment-btn:hover,
+    body.light-theme .ai-moment-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent-blue);
+      color: var(--accent-cyan);
+      box-shadow: 0 4px 14px rgba(var(--accent-rgb), 0.18);
+    }
+    body.light-theme #aiCustomVibeInput {
+      background: #FFFFFF !important;
+      color: #0F172A !important;
+      border-color: rgba(15, 23, 42, 0.16) !important;
+    }
+    body.light-theme #aiCustomVibeInput::placeholder {
+      color: #64748B !important;
+    }
+    body.light-theme #runAiCuratorSearchBtn {
+      background: var(--accent-blue) !important;
+      color: var(--accent-on) !important;
+    }
+
+    /* Barra inferior e Mini Player */
     body.light-theme .bottom-nav-bar {
       background: rgba(255, 255, 255, 0.96);
       border-top: 1px solid rgba(15, 23, 42, 0.09);
       box-shadow: 0 -4px 18px rgba(15, 23, 42, 0.06);
     }
     body.light-theme .bottom-nav-item {
-      color: rgba(15, 23, 42, 0.52);
+      color: rgba(15, 23, 42, 0.54);
     }
     body.light-theme .bottom-nav-item.active {
-      color: var(--accent-blue);
+      color: var(--accent-cyan);
     }
     body.light-theme .bottom-player {
-      background: rgba(255, 255, 255, 0.97);
-      border: 1px solid rgba(15, 23, 42, 0.10);
-      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.14);
+      background: rgba(255, 255, 255, 0.97) !important;
+      border: 1px solid rgba(15, 23, 42, 0.10) !important;
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.12) !important;
     }
     body.light-theme .mini-progress-track {
       background: rgba(15, 23, 42, 0.10);
+    }
+    body.light-theme .mini-progress-bar {
+      background: var(--accent-blue);
+    }
+    body.light-theme .btn-mini-sec {
+      color: #334155 !important;
+    }
+    body.light-theme .btn-mini-sec:hover {
+      color: #0F172A !important;
+      background: rgba(15, 23, 42, 0.08);
+    }
+    body.light-theme .btn-mini-play,
+    body.light-theme .btn-mini-play svg {
+      color: #0F172A !important;
+      fill: #0F172A !important;
+    }
+    body.light-theme .btn-mini-play:hover {
+      background: rgba(15, 23, 42, 0.08);
     }
     body.light-theme .mini-btn,
     body.light-theme .mini-btn svg {
       color: #0F172A;
       fill: currentColor;
     }
+    body.light-theme .cover-placeholder {
+      background: #E5E7EB;
+      color: #64748B;
+    }
+    body.light-theme .cover-placeholder svg {
+      fill: #64748B !important;
+    }
+
+    /* Player em tela cheia */
+    body.light-theme .player-modal {
+      background:
+        radial-gradient(ellipse 110% 56% at 50% 8%, rgba(var(--player-ambient-r), var(--player-ambient-g), var(--player-ambient-b), 0.18) 0%, rgba(248, 250, 252, 0.96) 62%, #F1F5F9 100%),
+        #F1F5F9 !important;
+      color: #0F172A !important;
+    }
+    body.light-theme .player-sheet-handle {
+      background: rgba(15, 23, 42, 0.22);
+    }
+    body.light-theme .modal-header-title,
+    body.light-theme .modal-header-origin {
+      color: #475569 !important;
+    }
+    body.light-theme .btn-collapse {
+      color: #0F172A !important;
+    }
+    body.light-theme .btn-collapse:active {
+      background: rgba(15, 23, 42, 0.08);
+    }
+    body.light-theme .modal-inline-action-btn,
+    body.light-theme .modal-heart-btn {
+      color: #475569;
+    }
+    body.light-theme .modal-inline-action-btn.is-active,
+    body.light-theme .modal-heart-btn.saved {
+      color: var(--accent-cyan);
+    }
+    body.light-theme .timeline-slider {
+      background: rgba(15, 23, 42, 0.18) !important;
+    }
+    body.light-theme .timeline-slider::-webkit-slider-thumb {
+      background: var(--accent-blue) !important;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.28);
+    }
+    body.light-theme .timeline-times,
+    body.light-theme .time-row {
+      color: #475569 !important;
+    }
+    body.light-theme .btn-ctrl-sec {
+      color: #475569 !important;
+    }
+    body.light-theme .btn-ctrl-sec.active {
+      color: var(--accent-cyan) !important;
+    }
+    body.light-theme .btn-ctrl-skip {
+      color: #0F172A !important;
+    }
+    body.light-theme .btn-ctrl-playbig {
+      background: #FFFFFF;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
+    }
+    body.light-theme .btn-ctrl-playbig svg {
+      fill: #0F172A;
+    }
+    body.light-theme .volume-slider {
+      background: rgba(15, 23, 42, 0.18);
+    }
+    body.light-theme .modal-header-btn,
+    body.light-theme .modal-ctrl-btn,
+    body.light-theme .speed-pill,
+    body.light-theme .speed-pill.lyrics-pill,
+    body.light-theme .eq-pill,
+    body.light-theme .queue-pill,
+    body.light-theme .lyrics-close-btn {
+      color: #0F172A !important;
+      background: rgba(15, 23, 42, 0.06);
+      border-color: rgba(15, 23, 42, 0.12);
+    }
+    body.light-theme .speed-pill.active,
+    body.light-theme .speed-pill.lyrics-pill.active,
+    body.light-theme .eq-pill.active {
+      background: var(--accent-soft) !important;
+      border-color: var(--accent-border) !important;
+      color: var(--accent-cyan) !important;
+    }
+    body.light-theme .modal-header-btn svg,
+    body.light-theme .modal-ctrl-btn svg,
+    body.light-theme .lyrics-close-btn svg {
+      fill: currentColor;
+    }
+    body.light-theme .up-next-preview-bar {
+      background: #FFFFFF !important;
+      border: 1px solid rgba(15, 23, 42, 0.10) !important;
+      color: #0F172A !important;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+    }
+    body.light-theme .up-next-preview-bar:active {
+      background: #F1F5F9 !important;
+    }
+    body.light-theme .up-next-thumb {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent-cyan);
+    }
+    body.light-theme .up-next-eyebrow {
+      color: var(--accent-cyan);
+    }
+    body.light-theme .up-next-track-line {
+      color: #0F172A !important;
+    }
+    body.light-theme .up-next-right svg {
+      fill: #475569;
+    }
+
+    /* Overlays: Letra, Fila e Equalizador */
+    body.light-theme .lyrics-overlay-panel,
+    body.light-theme .queue-overlay-panel,
+    body.light-theme .equalizer-overlay-panel {
+      background: rgba(248, 250, 252, 0.985) !important;
+      color: #0F172A !important;
+    }
+    body.light-theme .lyrics-overlay-header,
+    body.light-theme .lyrics-overlay-footer,
+    body.light-theme .queue-overlay-footer {
+      border-color: rgba(15, 23, 42, 0.08) !important;
+      background: rgba(255, 255, 255, 0.90) !important;
+    }
+    body.light-theme .lyrics-overlay-title {
+      color: #0F172A !important;
+    }
+    body.light-theme .lyrics-overlay-artist,
+    body.light-theme .lyrics-footer-time,
+    body.light-theme .lyrics-footer-hint,
+    body.light-theme .lyrics-status-box,
+    body.light-theme .lyrics-plain-body {
+      color: #475569 !important;
+    }
+    body.light-theme .lyrics-translate-btn,
+    body.light-theme .lyrics-translate-btn.is-native {
+      background: rgba(15, 23, 42, 0.06);
+      border-color: rgba(15, 23, 42, 0.14);
+      color: #0F172A;
+    }
+    body.light-theme .lyrics-translate-btn:hover {
+      background: rgba(15, 23, 42, 0.10);
+      color: #0F172A;
+    }
+    body.light-theme .lyrics-translate-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent-cyan);
+    }
+    body.light-theme .lyrics-mini-play-btn {
+      background: var(--accent-blue);
+      color: var(--accent-on);
+    }
+    body.light-theme .lyrics-mini-play-btn svg {
+      fill: var(--accent-on);
+    }
+    body.light-theme .lyric-line {
+      color: rgba(15, 23, 42, 0.46);
+    }
+    body.light-theme .lyric-line.past {
+      color: rgba(15, 23, 42, 0.30);
+    }
+    body.light-theme .lyric-line.past .lyric-trans-text {
+      color: rgba(15, 23, 42, 0.28);
+    }
+    body.light-theme .lyric-trans-text {
+      color: #475569;
+    }
+    body.light-theme .lyric-line.active {
+      color: #0F172A !important;
+      background: rgba(var(--accent-rgb), 0.12) !important;
+      text-shadow: none !important;
+    }
+    body.light-theme .lyric-line.active .lyric-trans-text {
+      color: var(--accent-cyan) !important;
+    }
+    body.light-theme .queue-item-card {
+      background: #FFFFFF;
+      border-color: rgba(15, 23, 42, 0.08);
+    }
+    body.light-theme .queue-item-card.now-playing {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+    }
+    body.light-theme .queue-item-card.is-next-up {
+      background: rgba(16, 185, 129, 0.09);
+      border-color: rgba(16, 185, 129, 0.38);
+    }
+    body.light-theme .queue-item-cover {
+      background: #E5E7EB;
+      border-color: rgba(15, 23, 42, 0.08);
+    }
+    body.light-theme .queue-item-title {
+      color: #0F172A;
+    }
+    body.light-theme .queue-item-artist,
+    body.light-theme .queue-item-action-btn,
+    body.light-theme .queue-footer-mode-btn {
+      color: #475569;
+    }
+    body.light-theme .queue-footer-mode-btn.active {
+      color: var(--accent-cyan);
+    }
+    body.light-theme .queue-item-action-btn:active {
+      background: rgba(15, 23, 42, 0.08);
+      color: #0F172A;
+    }
+    body.light-theme .queue-clear-btn {
+      color: #DC2626;
+      background: rgba(239, 68, 68, 0.10);
+      border-color: rgba(239, 68, 68, 0.30);
+    }
+    body.light-theme .eq-band-label {
+      color: #334155 !important;
+    }
+    body.light-theme #eqAudioModeHint {
+      background: rgba(15, 23, 42, 0.05) !important;
+      border-color: rgba(15, 23, 42, 0.10) !important;
+      color: #475569 !important;
+    }
+
+    /* Configurações */
     body.light-theme .settings-group {
       background: #FFFFFF;
       border-color: rgba(15, 23, 42, 0.09);
@@ -5103,7 +5483,7 @@
     }
     body.light-theme .settings-row-icon.accent {
       background: var(--accent-soft);
-      color: var(--accent-blue);
+      color: var(--accent-cyan);
     }
     body.light-theme .settings-pill-btn {
       background: rgba(15, 23, 42, 0.06);
@@ -5112,7 +5492,7 @@
     }
     body.light-theme .settings-pill-btn.active {
       background: var(--accent-soft);
-      color: var(--accent-blue);
+      color: var(--accent-cyan);
       border-color: var(--accent-border);
     }
     body.light-theme .settings-pill-btn.primary {
@@ -5137,10 +5517,13 @@
       color: #0F172A !important;
       border-color: rgba(15, 23, 42, 0.14) !important;
     }
+
+    /* Cards, Busca, Chips, Offline, Favoritos & Playlists */
     body.light-theme .song-card,
     body.light-theme .playlist-item-card,
     body.light-theme .home-stat-card,
-    body.light-theme .home-artist-card {
+    body.light-theme .home-artist-card,
+    body.light-theme .home-playlist-card {
       background: #FFFFFF;
       border-color: rgba(15, 23, 42, 0.08);
       box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
@@ -5149,19 +5532,124 @@
     body.light-theme .playlist-item-card:hover {
       background: #F8FAFC;
     }
+    body.light-theme .card-actions {
+      border-top-color: rgba(15, 23, 42, 0.07);
+    }
+    body.light-theme .btn-action-primary {
+      background: var(--accent-blue);
+      color: var(--accent-on);
+    }
+    body.light-theme .btn-action-icon {
+      background: rgba(15, 23, 42, 0.05);
+      border-color: rgba(15, 23, 42, 0.10);
+      color: #334155;
+    }
+    body.light-theme .btn-action-icon:hover {
+      background: rgba(15, 23, 42, 0.10);
+      color: #0F172A;
+    }
+    body.light-theme .card-more-btn {
+      color: #475569;
+    }
+    body.light-theme .card-more-btn:hover,
+    body.light-theme .card-more-btn:active {
+      background: rgba(15, 23, 42, 0.08);
+      color: #0F172A;
+    }
+    body.light-theme .tag-pill[style*="rgba(255,255,255,0.06)"] {
+      background: rgba(15, 23, 42, 0.06) !important;
+      color: #475569 !important;
+    }
     body.light-theme .search-input,
+    body.light-theme #torrentWebTab .search-input,
     body.light-theme .sheet-input {
       background: #FFFFFF !important;
       color: #0F172A !important;
       border-color: rgba(15, 23, 42, 0.16) !important;
     }
     body.light-theme .search-input::placeholder,
+    body.light-theme #torrentWebTab .search-input::placeholder,
     body.light-theme .sheet-input::placeholder {
       color: #64748B !important;
     }
+    body.light-theme .search-icon,
+    body.light-theme #torrentWebTab .search-icon {
+      fill: #475569 !important;
+    }
+    body.light-theme .search-clear,
+    body.light-theme #torrentWebTab .search-clear {
+      color: #475569 !important;
+    }
+    body.light-theme #closeSearchTabBtn {
+      background: #FFFFFF !important;
+      border-color: rgba(15, 23, 42, 0.14) !important;
+      color: #0F172A !important;
+    }
+    body.light-theme #offlineRefreshBtn {
+      background: #FFFFFF !important;
+      color: #0F172A !important;
+      border-color: rgba(15, 23, 42, 0.16) !important;
+    }
+    body.light-theme #offlinePlayAllBtn,
+    body.light-theme #playAllFavsBtn,
+    body.light-theme #offlineEmptyScanBtn,
+    body.light-theme #confirmCreatePlaylistBtn {
+      background: var(--accent-blue) !important;
+      color: var(--accent-on) !important;
+    }
+    body.light-theme .chip {
+      background: #FFFFFF;
+      border-color: rgba(15, 23, 42, 0.12);
+      color: #334155;
+    }
+    body.light-theme .chip.active {
+      background: var(--accent-blue);
+      border-color: var(--accent-blue);
+      color: var(--accent-on);
+    }
+    body.light-theme .fav-segment-bar {
+      background: #FFFFFF;
+      border-color: rgba(15, 23, 42, 0.10);
+    }
+    body.light-theme .fav-segment-count {
+      background: rgba(15, 23, 42, 0.08);
+    }
+    body.light-theme .fav-segment-btn,
+    body.light-theme .discreet-filter-btn,
+    body.light-theme .offline-filter-pill {
+      color: #334155;
+      background: rgba(15, 23, 42, 0.05);
+      border-color: rgba(15, 23, 42, 0.12);
+    }
+    body.light-theme .fav-segment-btn.active,
+    body.light-theme .discreet-filter-btn.active,
+    body.light-theme .offline-filter-pill.active {
+      background: var(--accent-soft);
+      color: var(--accent-cyan);
+      border-color: var(--accent-border);
+    }
+    body.light-theme .playlist-detail-header {
+      background: linear-gradient(180deg, rgba(var(--accent-rgb), 0.12) 0%, #FFFFFF 100%);
+      border-color: rgba(15, 23, 42, 0.10);
+    }
+    body.light-theme .playlist-cover-thumb {
+      background: #E5E7EB;
+    }
+    body.light-theme .home-continue-card {
+      background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.12) 0%, #FFFFFF 70%) !important;
+      border-color: rgba(var(--accent-rgb), 0.28) !important;
+    }
+    body.light-theme .offline-sort-select,
+    body.light-theme .offline-sort-select option {
+      background: #FFFFFF;
+      color: #0F172A;
+    }
+
+    /* Modais, Menus, Diálogos e Atualização */
     body.light-theme .sheet-modal-box,
     body.light-theme .card-dropdown-menu,
-    body.light-theme .modal-more-menu {
+    body.light-theme .modal-more-menu,
+    body.light-theme .app-dialog-card {
       background: #FFFFFF !important;
       color: #0F172A !important;
       border-color: rgba(15, 23, 42, 0.12) !important;
@@ -5171,48 +5659,64 @@
     body.light-theme .modal-more-item {
       color: #0F172A !important;
     }
-    body.light-theme .player-modal {
-      background:
-        radial-gradient(ellipse 110% 58% at 50% 8%, rgba(var(--accent-rgb), 0.18) 0%, rgba(248, 250, 252, 0.96) 62%, #F1F5F9 100%),
-        #F1F5F9 !important;
+    body.light-theme .card-dropdown-item:hover,
+    body.light-theme .modal-more-item:hover,
+    body.light-theme .modal-more-item:active {
+      background: rgba(15, 23, 42, 0.06);
+    }
+    body.light-theme .app-dialog-detail {
+      background: rgba(15, 23, 42, 0.05);
+      border-color: rgba(15, 23, 42, 0.10);
+      color: #334155;
+    }
+    body.light-theme .app-dialog-btn {
+      background: rgba(15, 23, 42, 0.06);
+      border-color: rgba(15, 23, 42, 0.14);
+      color: #0F172A;
+    }
+    body.light-theme .app-dialog-btn.primary {
+      background: var(--accent-blue);
+      color: var(--accent-on);
+    }
+    body.light-theme .update-modal-box {
+      background: linear-gradient(145deg, #FFFFFF 0%, #F1F5F9 100%) !important;
+      border-color: rgba(var(--accent-rgb), 0.35) !important;
+      box-shadow: 0 20px 60px rgba(15, 23, 42, 0.22) !important;
+    }
+    body.light-theme .update-version-card,
+    body.light-theme .update-changelog-card {
+      background: rgba(15, 23, 42, 0.04) !important;
+      border-color: rgba(15, 23, 42, 0.10) !important;
       color: #0F172A !important;
     }
-    body.light-theme .modal-artist,
-    body.light-theme .modal-header-origin,
-    body.light-theme .time-row {
+    body.light-theme .version-col .v-val.current {
       color: #475569 !important;
     }
-    body.light-theme .modal-header-btn,
-    body.light-theme .modal-ctrl-btn,
-    body.light-theme .speed-pill,
-    body.light-theme .eq-pill,
-    body.light-theme .lyrics-close-btn {
-      color: #0F172A !important;
+    body.light-theme .version-col .v-val.new,
+    body.light-theme .version-arrow,
+    body.light-theme .update-changelog-card .changelog-header,
+    body.light-theme .update-badge-pill,
+    body.light-theme .update-icon-circle {
+      color: #059669 !important;
+    }
+    body.light-theme .update-badge-pill {
+      background: rgba(16, 185, 129, 0.12) !important;
+      border-color: rgba(5, 150, 105, 0.35) !important;
+    }
+    body.light-theme .update-icon-circle {
+      border-color: #059669 !important;
+    }
+    body.light-theme .update-progress-track {
+      background: rgba(15, 23, 42, 0.12) !important;
+    }
+    body.light-theme .btn-update-sec {
       background: rgba(15, 23, 42, 0.06);
-      border-color: rgba(15, 23, 42, 0.12);
+      border-color: rgba(15, 23, 42, 0.14);
+      color: #334155;
     }
-    body.light-theme .modal-header-btn svg,
-    body.light-theme .modal-ctrl-btn svg,
-    body.light-theme .lyrics-close-btn svg {
-      fill: currentColor;
-    }
-    body.light-theme .lyrics-overlay-panel,
-    body.light-theme .queue-overlay-panel,
-    body.light-theme .equalizer-overlay-panel {
-      background: rgba(255, 255, 255, 0.97) !important;
-      color: #0F172A !important;
-    }
-    body.light-theme .lyrics-overlay-title,
-    body.light-theme .eq-band-label {
-      color: #0F172A !important;
-    }
-    body.light-theme .eq-band-label {
-      color: #334155 !important;
-    }
-    body.light-theme .offline-sort-select,
-    body.light-theme .offline-sort-select option {
-      background: #FFFFFF;
-      color: #0F172A;
+    body.light-theme #updateProgressArea p,
+    body.light-theme #appUpdateModal div[style*="rgba(255,255,255,0.4)"] {
+      color: #475569 !important;
     }
     body.light-theme .toast {
       background: rgba(15, 23, 42, 0.94);
@@ -5235,22 +5739,30 @@
     body.light-theme #githubRepoConfigModal .sheet-modal-box span[style*="color:#fff"] {
       color: #0F172A !important;
     }
-    body.light-theme .fav-segment-btn,
-    body.light-theme .discreet-filter-btn,
-    body.light-theme .offline-filter-pill {
-      color: #334155;
-      background: rgba(15, 23, 42, 0.06);
-      border-color: rgba(15, 23, 42, 0.12);
+    body.light-theme #githubRepoConfigModal div[style*="rgba(255,255,255,0.04)"],
+    body.light-theme #githubRepoConfigModal div[style*="rgba(30,41,59,0.5)"] {
+      background: rgba(15, 23, 42, 0.04) !important;
+      border-color: rgba(15, 23, 42, 0.10) !important;
     }
-    body.light-theme .fav-segment-btn.active,
-    body.light-theme .discreet-filter-btn.active,
-    body.light-theme .offline-filter-pill.active {
-      background: var(--accent-soft);
-      color: var(--accent-blue);
-      border-color: var(--accent-border);
+    body.light-theme #simulateUpdateDemoBtn {
+      background: rgba(15, 23, 42, 0.06) !important;
+      border-color: rgba(15, 23, 42, 0.14) !important;
+      color: #0F172A !important;
     }
-    body.light-theme .home-continue-card {
-      background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.12) 0%, #FFFFFF 70%) !important;
+    body.light-theme #closeTvFolderModalBtn,
+    body.light-theme #tvFolderUpBtn,
+    body.light-theme #tvFolderScanAllBtn {
+      background: rgba(15, 23, 42, 0.08) !important;
+      color: #0F172A !important;
+      border-color: rgba(15, 23, 42, 0.14) !important;
+    }
+    body.light-theme .tv-folder-row {
+      color: #0F172A;
+    }
+    body.light-theme #soulseekCloseErrorPillBtn {
+      background: rgba(15, 23, 42, 0.08) !important;
+      border-color: rgba(15, 23, 42, 0.16) !important;
+      color: #0F172A !important;
     }
   </style>
 </head>
@@ -16991,7 +17503,7 @@ const GENRE_ARTISTS = {
             <div style="display:flex;align-items:center;gap:12px;">
               <span style="font-size:1.6rem;">🎶</span>
               <div>
-                <h3 style="font-size:0.98rem;font-weight:700;color:#fff;margin:0;">${escapeHtml(pl.name)}</h3>
+                <h3 style="font-size:0.98rem;font-weight:700;color:var(--text-main);margin:0;">${escapeHtml(pl.name)}</h3>
                 <p style="font-size:0.75rem;color:var(--text-dim);margin:2px 0 0 0;">${pl.desc ? escapeHtml(pl.desc) + ' • ' : ''}${pl.tracks ? pl.tracks.length : 0} música(s)</p>
               </div>
             </div>
@@ -18087,11 +18599,12 @@ const GENRE_ARTISTS = {
       // Dynamic ambient color extractor from album cover art
       window.resetPlayerAmbientColor = function() {
         const root = document.documentElement;
+        const isLight = document.body.classList.contains('light-theme');
         root.style.setProperty('--player-ambient-r', '24');
         root.style.setProperty('--player-ambient-g', '30');
         root.style.setProperty('--player-ambient-b', '34');
         if (bottomPlayer) {
-          bottomPlayer.style.background = 'rgba(20, 20, 25, 0.96)';
+          bottomPlayer.style.background = isLight ? 'rgba(255, 255, 255, 0.97)' : 'rgba(20, 20, 25, 0.96)';
         }
       };
 
@@ -18143,7 +18656,14 @@ const GENRE_ARTISTS = {
           root.style.setProperty('--player-ambient-g', String(g));
           root.style.setProperty('--player-ambient-b', String(b));
           if (bottomPlayer) {
-            bottomPlayer.style.background = `rgba(${Math.max(14, Math.round(r * 0.35))}, ${Math.max(14, Math.round(g * 0.35))}, ${Math.max(18, Math.round(b * 0.35))}, 0.96)`;
+            if (document.body.classList.contains('light-theme')) {
+              const lr = Math.round(255 * 0.93 + r * 0.07);
+              const lg = Math.round(255 * 0.93 + g * 0.07);
+              const lb = Math.round(255 * 0.93 + b * 0.07);
+              bottomPlayer.style.background = `rgba(${lr}, ${lg}, ${lb}, 0.97)`;
+            } else {
+              bottomPlayer.style.background = `rgba(${Math.max(14, Math.round(r * 0.35))}, ${Math.max(14, Math.round(g * 0.35))}, ${Math.max(18, Math.round(b * 0.35))}, 0.96)`;
+            }
           }
         } catch (_) {
           // Cross-origin tainted canvas fallback
@@ -20586,9 +21106,9 @@ const GENRE_ARTISTS = {
         badge.style.borderColor = 'var(--accent-border)';
       } else {
         badge.innerHTML = '<span>🎲 Novo Mix (Toque para salvar)</span>';
-        badge.style.background = 'rgba(255, 255, 255, 0.08)';
-        badge.style.color = 'rgba(255, 255, 255, 0.8)';
-        badge.style.borderColor = 'rgba(255, 255, 255, 0.12)';
+        badge.style.background = 'var(--bg-surface)';
+        badge.style.color = 'var(--text-muted)';
+        badge.style.borderColor = 'var(--border-color)';
       }
     }
 
@@ -21009,14 +21529,14 @@ const GENRE_ARTISTS = {
         const isSaved = Boolean(momentKey && AppState.momentHasPlayed && AppState.momentHasPlayed[momentKey]);
         if (isSaved) {
           badge.innerHTML = '<span>💾 Bloco Salvo (50 Músicas)</span>';
-          badge.style.background = 'rgba(139, 92, 246, 0.28)';
-          badge.style.color = '#DDD6FE';
-          badge.style.borderColor = 'rgba(139, 92, 246, 0.6)';
+          badge.style.background = 'var(--accent-soft)';
+          badge.style.color = 'var(--accent-cyan)';
+          badge.style.borderColor = 'var(--accent-border)';
         } else {
           badge.innerHTML = '<span>🎲 Novo Mix (Toque para salvar)</span>';
-          badge.style.background = 'rgba(255, 255, 255, 0.08)';
-          badge.style.color = 'rgba(255, 255, 255, 0.8)';
-          badge.style.borderColor = 'rgba(255, 255, 255, 0.12)';
+          badge.style.background = 'var(--bg-surface)';
+          badge.style.color = 'var(--text-muted)';
+          badge.style.borderColor = 'var(--border-color)';
         }
       };
 
@@ -22688,6 +23208,13 @@ const GENRE_ARTISTS = {
         try { return localStorage.getItem(ACCENT_COLOR_STORAGE_KEY) || '#1DB954'; } catch (_) { return '#1DB954'; }
       })();
       applyAccentColor(savedAccent, false);
+
+      // Refresh mini-player ambient background immediately on theme toggle
+      if (typeof window.extractPlayerAmbientColor === 'function' && typeof modalCoverImg !== 'undefined' && modalCoverImg && modalCoverImg.naturalWidth > 0 && modalCoverImg.style.display !== 'none') {
+        window.extractPlayerAmbientColor(modalCoverImg);
+      } else if (typeof window.resetPlayerAmbientColor === 'function') {
+        window.resetPlayerAmbientColor();
+      }
     }
 
     function applyAccentColor(hexInput, persist = true) {
@@ -22696,7 +23223,7 @@ const GENRE_ARTISTS = {
         : '#1DB954';
       const { r, g, b } = hexToRgbTuple(hex);
       const isLight = document.body.classList.contains('light-theme');
-      const brightHex = isLight ? shadeHex(hex, -18) : shadeHex(hex, 22);
+      const brightHex = isLight ? shadeHex(hex, -30) : shadeHex(hex, 22);
       const darkHex = shadeHex(hex, -28);
       const onColor = getReadableOnColor(hex);
 
