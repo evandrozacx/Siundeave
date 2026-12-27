@@ -6882,12 +6882,12 @@
 
           <div style="margin-bottom:12px;">
             <label for="slskdAudioUrlInput" class="settings-input-label">URL Áudio Soulseek</label>
-            <input type="url" id="slskdAudioUrlInput" data-testid="slskd_audio_url_input" class="sheet-input" placeholder="https://soulseek.emdstecnologia.com.br" autocomplete="off" style="font-family:monospace;font-size:0.84rem;width:100%;box-sizing:border-box;">
+            <input type="url" id="slskdAudioUrlInput" data-testid="slskd_audio_url_input" class="sheet-input" placeholder="https://soulseek.emdstecnologia.com.br/audio" autocomplete="off" style="font-family:monospace;font-size:0.84rem;width:100%;box-sizing:border-box;">
           </div>
 
           <div id="soulseekSettingsStatus" style="font-size:0.75rem;line-height:1.5;color:var(--text-muted);background:rgba(255,255,255,0.03);border:1px solid var(--border-color);border-radius:10px;padding:9px 12px;margin-bottom:12px;">
             API ativa: <code>https://soulseek.emdstecnologia.com.br/api/v0</code><br>
-            Áudio ativo: <code>https://soulseek.emdstecnologia.com.br</code>
+            Áudio ativo: <code>https://soulseek.emdstecnologia.com.br/audio</code>
           </div>
 
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -12232,17 +12232,21 @@ const GENRE_ARTISTS = {
 
     // PROVEDOR INTEGRADO: Soulseek (slskd API) — Endereços HTTPS da VPS com suporte à aba Configurações
     const DEFAULT_SLSKD_API_URL = 'https://soulseek.emdstecnologia.com.br';
-    const DEFAULT_SLSKD_AUDIO_URL = 'https://soulseek.emdstecnologia.com.br';
+    const DEFAULT_SLSKD_AUDIO_URL = 'https://soulseek.emdstecnologia.com.br/audio';
     const SLSKD_API_URL_STORAGE_KEY = 'soundwave_slskd_api_url';
     const SLSKD_AUDIO_URL_STORAGE_KEY = 'soundwave_slskd_audio_url';
     const SLSKD_API_KEY = 'minha_chave_secreta_2026';
 
-    function normalizeSoulseekBaseUrl(rawUrl, fallbackUrl) {
+    function normalizeSoulseekBaseUrl(rawUrl, fallbackUrl, isAudio = false) {
       let clean = String(rawUrl || '').trim();
       if (!clean) clean = fallbackUrl;
       if (!/^https?:\/\//i.test(clean)) clean = `https://${clean}`;
       clean = clean.replace(/\/+$/, '');
       if (/^https?:\/\/emdstecnologia\.com\.br(?:\/api\/v0)?$/i.test(clean)) {
+        clean = isAudio ? DEFAULT_SLSKD_AUDIO_URL : DEFAULT_SLSKD_API_URL;
+      } else if (isAudio && /^https?:\/\/soulseek\.emdstecnologia\.com\.br(?:\/api\/v0)?$/i.test(clean)) {
+        clean = DEFAULT_SLSKD_AUDIO_URL;
+      } else if (!isAudio && /^https?:\/\/soulseek\.emdstecnologia\.com\.br\/audio$/i.test(clean)) {
         clean = DEFAULT_SLSKD_API_URL;
       }
       return clean;
@@ -12398,7 +12402,7 @@ const GENRE_ARTISTS = {
     function getSoulseekStaticFilesBaseUrl() {
       let stored = '';
       try { stored = localStorage.getItem(SLSKD_AUDIO_URL_STORAGE_KEY) || ''; } catch (_) {}
-      return normalizeSoulseekBaseUrl(stored, DEFAULT_SLSKD_AUDIO_URL);
+      return normalizeSoulseekBaseUrl(stored, DEFAULT_SLSKD_AUDIO_URL, true);
     }
 
     function updateSoulseekSettingsStatusUI() {
@@ -12412,16 +12416,14 @@ const GENRE_ARTISTS = {
     function loadSoulseekSettingsUI() {
       const apiInput = document.getElementById('slskdApiUrlInput');
       const audioInput = document.getElementById('slskdAudioUrlInput');
+      const resolvedApi = getSoulseekApiDisplayUrl();
+      const resolvedAudio = getSoulseekStaticFilesBaseUrl();
       try {
-        if (!localStorage.getItem(SLSKD_API_URL_STORAGE_KEY)) {
-          localStorage.setItem(SLSKD_API_URL_STORAGE_KEY, DEFAULT_SLSKD_API_URL);
-        }
-        if (!localStorage.getItem(SLSKD_AUDIO_URL_STORAGE_KEY)) {
-          localStorage.setItem(SLSKD_AUDIO_URL_STORAGE_KEY, DEFAULT_SLSKD_AUDIO_URL);
-        }
+        localStorage.setItem(SLSKD_API_URL_STORAGE_KEY, resolvedApi);
+        localStorage.setItem(SLSKD_AUDIO_URL_STORAGE_KEY, resolvedAudio);
       } catch (_) {}
-      if (apiInput) apiInput.value = getSoulseekApiDisplayUrl();
-      if (audioInput) audioInput.value = getSoulseekStaticFilesBaseUrl();
+      if (apiInput) apiInput.value = resolvedApi;
+      if (audioInput) audioInput.value = resolvedAudio;
       updateSoulseekSettingsStatusUI();
     }
 
@@ -12435,8 +12437,8 @@ const GENRE_ARTISTS = {
 
       if (saveBtn) {
         saveBtn.addEventListener('click', () => {
-          const newApiUrl = normalizeSoulseekBaseUrl(apiInput ? apiInput.value : '', DEFAULT_SLSKD_API_URL);
-          const newAudioUrl = normalizeSoulseekBaseUrl(audioInput ? audioInput.value : '', DEFAULT_SLSKD_AUDIO_URL);
+          const newApiUrl = normalizeSoulseekBaseUrl(apiInput ? apiInput.value : '', DEFAULT_SLSKD_API_URL, false);
+          const newAudioUrl = normalizeSoulseekBaseUrl(audioInput ? audioInput.value : '', DEFAULT_SLSKD_AUDIO_URL, true);
           try {
             localStorage.setItem(SLSKD_API_URL_STORAGE_KEY, newApiUrl);
             localStorage.setItem(SLSKD_AUDIO_URL_STORAGE_KEY, newAudioUrl);
@@ -13489,24 +13491,30 @@ const GENRE_ARTISTS = {
       const username = (track && track.slskUsername) ? String(track.slskUsername).trim() : '';
       const norm = track && track.slskFilename ? normalizeSlskPath(track.slskFilename).replace(/^@@[^/]+\//, '') : '';
 
-      // 1. Se tem username (organização padrão do slskd):
+      // 1. Raiz direta do servidor de áudio (/audio/{arquivo} — layout real da porta 5032 / proxy HTTPS)
+      addEntry(`${audioBaseUrl}/${encodeURIComponent(fallbackFileName)}`, fallbackFileName);
+      if (audioBaseUrl !== DEFAULT_SLSKD_AUDIO_URL) {
+        addEntry(`${DEFAULT_SLSKD_AUDIO_URL}/${encodeURIComponent(fallbackFileName)}`, fallbackFileName);
+      }
+      addEntry(`${audioBaseUrl}/complete/${encodeURIComponent(fallbackFileName)}`, fallbackFileName);
+
+      // 2. Se o servidor usar subpastas por pasta pai / usuário:
+      if (parentFolder) {
+        addEntry(`${audioBaseUrl}/${encodeURIComponent(parentFolder)}/${encodeURIComponent(fallbackFileName)}`, fallbackFileName);
+        addEntry(`${audioBaseUrl}/complete/${encodeURIComponent(parentFolder)}/${encodeURIComponent(fallbackFileName)}`, fallbackFileName);
+      }
+
       if (username) {
-        if (norm) {
-          addEntry(`${audioBaseUrl}/${encodeURIComponent(username)}/${encodeURI(norm)}`, fallbackFileName);
-          addEntry(`${audioBaseUrl}/complete/${encodeURIComponent(username)}/${encodeURI(norm)}`, fallbackFileName);
-        }
         addEntry(`${audioBaseUrl}/${encodeURIComponent(username)}/${encodeURIComponent(fallbackFileName)}`, fallbackFileName);
         addEntry(`${audioBaseUrl}/complete/${encodeURIComponent(username)}/${encodeURIComponent(fallbackFileName)}`, fallbackFileName);
         if (parentFolder) {
           addEntry(`${audioBaseUrl}/${encodeURIComponent(username)}/${encodeURIComponent(parentFolder)}/${encodeURIComponent(fallbackFileName)}`, fallbackFileName);
           addEntry(`${audioBaseUrl}/complete/${encodeURIComponent(username)}/${encodeURIComponent(parentFolder)}/${encodeURIComponent(fallbackFileName)}`, fallbackFileName);
         }
-      }
-
-      // 2. Caminhos diretos de pasta pai / completo
-      if (parentFolder) {
-        addEntry(`${audioBaseUrl}/${encodeURIComponent(parentFolder)}/${encodeURIComponent(fallbackFileName)}`, fallbackFileName);
-        addEntry(`${audioBaseUrl}/complete/${encodeURIComponent(parentFolder)}/${encodeURIComponent(fallbackFileName)}`, fallbackFileName);
+        if (norm) {
+          addEntry(`${audioBaseUrl}/${encodeURIComponent(username)}/${encodeURI(norm)}`, fallbackFileName);
+          addEntry(`${audioBaseUrl}/complete/${encodeURIComponent(username)}/${encodeURI(norm)}`, fallbackFileName);
+        }
       }
 
       if (norm && norm !== fallbackFileName) {
@@ -13514,21 +13522,23 @@ const GENRE_ARTISTS = {
         addEntry(`${audioBaseUrl}/complete/${encodeURI(norm)}`, fallbackFileName);
       }
 
-      // 3. Raiz direta do áudio
-      addEntry(`${audioBaseUrl}/${encodeURIComponent(fallbackFileName)}`, fallbackFileName);
-      addEntry(`${audioBaseUrl}/complete/${encodeURIComponent(fallbackFileName)}`, fallbackFileName);
-
       if (track && track.slskTransferMatched) {
         const mPath = normalizeSlskPath(track.slskTransferMatched.destination || track.slskTransferMatched.path || track.slskTransferMatched.filename || '').replace(/^@@[^/]+\//, '');
         if (mPath) {
-          addEntry(`${audioBaseUrl}/${encodeURI(mPath)}`, fallbackFileName);
-          addEntry(`${audioBaseUrl}/complete/${encodeURI(mPath)}`, fallbackFileName);
+          const mBase = mPath.split('/').pop() || fallbackFileName;
+          addEntry(`${audioBaseUrl}/${encodeURIComponent(mBase)}`, mBase);
+          addEntry(`${audioBaseUrl}/${encodeURI(mPath)}`, mBase);
+          addEntry(`${audioBaseUrl}/complete/${encodeURI(mPath)}`, mBase);
         }
       }
 
       const tryDownloadEntry = async (entry) => {
         try {
-          const res = await fetchViaLanAwareHttp(entry.url, { timeoutMs: 25000, apiKey: SLSKD_API_KEY });
+          const needsApiKey = /\/api\/v0/i.test(entry.url);
+          const res = await fetchViaLanAwareHttp(entry.url, {
+            timeoutMs: 60000,
+            apiKey: needsApiKey ? SLSKD_API_KEY : ''
+          });
           if (!res || !res.ok) return null;
 
           const rawBlob = await res.blob();
@@ -13565,6 +13575,20 @@ const GENRE_ARTISTS = {
         const res = await tryDownloadEntry(entry);
         if (res && res.blobUrl) return res;
       }
+
+      // Fallback: varre a listagem HTML do servidor de áudio (/audio/ ou :5032) com busca aproximada pelo nome
+      try {
+        const listedUrls = await discoverSoulseekPort5032UrlsFromListing(fallbackFileName, {
+          parentFolder,
+          grandParentFolder,
+          artist: track && track.artist,
+          title: track && track.title
+        });
+        for (const item of listedUrls) {
+          const res = await tryDownloadEntry(item);
+          if (res && res.blobUrl) return res;
+        }
+      } catch (_) {}
 
       // Consulta transferências do slskd
       try {

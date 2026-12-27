@@ -381,7 +381,7 @@ class MainActivity : ComponentActivity() {
   private val lanFetchHttpClient =
       okHttpClient.newBuilder()
           .connectTimeout(12, TimeUnit.SECONDS)
-          .readTimeout(30, TimeUnit.SECONDS)
+          .readTimeout(60, TimeUnit.SECONDS)
           .writeTimeout(15, TimeUnit.SECONDS)
           .followRedirects(true)
           .build()
