@@ -386,6 +386,27 @@ class MainActivity : ComponentActivity() {
           .followRedirects(true)
           .build()
 
+  private val slskdDispatcher =
+      Dispatcher().apply {
+        maxRequests = 32
+        maxRequestsPerHost = 16
+      }
+
+  private val slskdHttpClient =
+      OkHttpClient.Builder()
+          .dispatcher(slskdDispatcher)
+          .connectionPool(okhttp3.ConnectionPool(8, 20, TimeUnit.SECONDS))
+          .protocols(listOf(okhttp3.Protocol.HTTP_1_1))
+          .connectTimeout(6, TimeUnit.SECONDS)
+          .readTimeout(9, TimeUnit.SECONDS)
+          .writeTimeout(6, TimeUnit.SECONDS)
+          .callTimeout(10, TimeUnit.SECONDS)
+          .retryOnConnectionFailure(true)
+          .followRedirects(true)
+          .build()
+
+  @Volatile private var lastHttpDebugInfo: String = "idle"
+
   private fun isLanOrLocalUrl(url: String): Boolean {
     val lower = url.lowercase()
     return lower.contains("://192.168.") ||
@@ -2138,6 +2159,9 @@ class MainActivity : ComponentActivity() {
     }
 
     @JavascriptInterface
+    fun getLastHttpDebug(): String = lastHttpDebugInfo
+
+    @JavascriptInterface
     fun httpRequestNativeAsync(
         method: String,
         url: String,
@@ -2146,144 +2170,147 @@ class MainActivity : ComponentActivity() {
         timeoutMs: Int,
         callbackId: String
     ) {
-      lifecycleScope.launch(Dispatchers.IO) {
+      val startedAt = System.currentTimeMillis()
+      val cleanMethod = method.trim().uppercase().ifEmpty { "GET" }
+      val shortUrl = if (url.length > 72) url.take(72) + "..." else url
+      lastHttpDebugInfo = "queued $cleanMethod $shortUrl"
+
+      val t = Thread {
         val resultJson = JSONObject()
-        val cleanMethod = method.trim().uppercase().ifEmpty { "GET" }
         val allowedMethods = setOf("GET", "POST", "PUT", "DELETE", "HEAD", "OPTIONS", "PATCH")
+        var stage = "validate"
 
-        if ((!url.startsWith("https://") && !url.startsWith("http://")) || cleanMethod !in allowedMethods) {
-          resultJson.put("ok", false)
-          resultJson.put("status", 0)
-          resultJson.put("statusText", "")
-          resultJson.put("body", "")
-          resultJson.put("errorType", "INVALID_REQUEST")
-          resultJson.put("error", "URL ou método HTTP inválido")
-        } else {
-          val clampedTimeout = timeoutMs.coerceIn(4000, 35000).toLong()
-          val reqClient =
-              okHttpClient.newBuilder()
-                  .connectTimeout(clampedTimeout.coerceAtMost(15000L), TimeUnit.MILLISECONDS)
-                  .readTimeout(clampedTimeout, TimeUnit.MILLISECONDS)
-                  .writeTimeout(clampedTimeout.coerceAtMost(15000L), TimeUnit.MILLISECONDS)
-                  .callTimeout(clampedTimeout + 3000L, TimeUnit.MILLISECONDS)
-                  .followRedirects(true)
-                  .build()
-
-          var contentType = "application/json; charset=utf-8"
-          var hasUserAgent = false
-          val reqBuilder = Request.Builder().url(url)
-
-          try {
-            if (headersJson.isNotBlank()) {
-              val hObj = JSONObject(headersJson)
-              val keys = hObj.keys()
-              while (keys.hasNext()) {
-                val key = keys.next()
-                val lowerKey = key.lowercase()
-                if (lowerKey == "host" || lowerKey == "content-length" || lowerKey == "connection") continue
-                val valStr = hObj.optString(key, "")
-                if (valStr.isNotEmpty()) {
-                  reqBuilder.header(key, valStr)
-                  if (lowerKey == "content-type") contentType = valStr
-                  if (lowerKey == "user-agent") hasUserAgent = true
-                }
-              }
-            }
-          } catch (_: Exception) {}
-
-          if (!hasUserAgent) {
-            reqBuilder.header("User-Agent", "Mozilla/5.0 (Linux; Android 14) SoundWave/2.0")
-          }
-
-          val reqBody =
-              when (cleanMethod) {
-                "POST", "PUT", "PATCH" -> {
-                  val mediaType =
-                      try {
-                        contentType.toMediaType()
-                      } catch (_: Exception) {
-                        "application/json; charset=utf-8".toMediaType()
-                      }
-                  body.toRequestBody(mediaType)
-                }
-                else -> null
-              }
-          reqBuilder.method(cleanMethod, reqBody)
-          val okReq = reqBuilder.build()
-
-          val maxAttempts = if (cleanMethod == "DELETE" && clampedTimeout <= 6000L) 1 else 2
-          var lastError: Exception? = null
-          var completed = false
-
-          for (attempt in 1..maxAttempts) {
-            try {
-              reqClient.newCall(okReq).execute().use { resp ->
-                val respBody = if (cleanMethod == "HEAD") "" else (resp.body?.string() ?: "")
-                resultJson.put("ok", resp.isSuccessful)
-                resultJson.put("status", resp.code)
-                resultJson.put("statusText", resp.message)
-                resultJson.put("body", respBody)
-                resultJson.put("contentType", resp.header("Content-Type") ?: "")
-                resultJson.put("errorType", "")
-                resultJson.put("error", "")
-              }
-              completed = true
-              break
-            } catch (e: Exception) {
-              lastError = e
-              val isSslError = e is javax.net.ssl.SSLException
-              val isTransient =
-                  !isSslError &&
-                      (e is java.net.SocketTimeoutException ||
-                          e is java.net.ConnectException ||
-                          e is java.io.EOFException ||
-                          e is java.net.ProtocolException ||
-                          e.message?.contains("reset", ignoreCase = true) == true ||
-                          e.message?.contains("abort", ignoreCase = true) == true ||
-                          e.message?.contains("closed", ignoreCase = true) == true ||
-                          e.message?.contains("timeout", ignoreCase = true) == true)
-              Log.w("SoundWaveBridge", "httpRequestNativeAsync attempt $attempt/$maxAttempts error ($cleanMethod $url): ${e.javaClass.simpleName}: ${e.message}")
-              if (!isTransient || attempt >= maxAttempts) {
-                break
-              }
-              delay(350L)
-            }
-          }
-
-          if (!completed) {
-            val e = lastError
-            val errType =
-                when (e) {
-                  is java.net.SocketTimeoutException -> "TimeoutError"
-                  is javax.net.ssl.SSLException -> "SSLError"
-                  is java.net.UnknownHostException -> "DNSError"
-                  is java.net.ConnectException -> "ConnectionError"
-                  else -> e?.javaClass?.simpleName ?: "NetworkError"
-                }
-            val errMsg =
-                if (e != null) {
-                  "${e.javaClass.simpleName}: ${e.message ?: "falha de conexão"}"
-                } else {
-                  "Falha de rede desconhecida"
-                }
+        try {
+          if ((!url.startsWith("https://") && !url.startsWith("http://")) || cleanMethod !in allowedMethods) {
+            lastHttpDebugInfo = "invalid $cleanMethod $shortUrl"
             resultJson.put("ok", false)
             resultJson.put("status", 0)
             resultJson.put("statusText", "")
             resultJson.put("body", "")
             resultJson.put("contentType", "")
-            resultJson.put("errorType", errType)
-            resultJson.put("error", errMsg)
+            resultJson.put("errorType", "INVALID_REQUEST")
+            resultJson.put("error", "URL ou método HTTP inválido")
+          } else {
+            val clampedTimeout = timeoutMs.coerceIn(3500, 12000).toLong()
+            val reqClient =
+                slskdHttpClient.newBuilder()
+                    .connectTimeout(clampedTimeout.coerceAtMost(6000L), TimeUnit.MILLISECONDS)
+                    .readTimeout(clampedTimeout, TimeUnit.MILLISECONDS)
+                    .writeTimeout(clampedTimeout.coerceAtMost(6000L), TimeUnit.MILLISECONDS)
+                    .callTimeout(clampedTimeout + 1500L, TimeUnit.MILLISECONDS)
+                    .build()
+
+            stage = "build_req"
+            var contentType = "application/json; charset=utf-8"
+            var hasUserAgent = false
+            val reqBuilder = Request.Builder().url(url).header("Connection", "close")
+
+            try {
+              if (headersJson.isNotBlank()) {
+                val hObj = JSONObject(headersJson)
+                val keys = hObj.keys()
+                while (keys.hasNext()) {
+                  val key = keys.next()
+                  val lowerKey = key.lowercase()
+                  if (lowerKey == "host" || lowerKey == "content-length" || lowerKey == "connection") continue
+                  val valStr = hObj.optString(key, "")
+                  if (valStr.isNotEmpty()) {
+                    reqBuilder.header(key, valStr)
+                    if (lowerKey == "content-type") contentType = valStr
+                    if (lowerKey == "user-agent") hasUserAgent = true
+                  }
+                }
+              }
+            } catch (_: Exception) {}
+
+            if (!hasUserAgent) {
+              reqBuilder.header("User-Agent", "Mozilla/5.0 (Linux; Android 14) SoundWave/2.0")
+            }
+
+            val reqBody =
+                when (cleanMethod) {
+                  "POST", "PUT", "PATCH" -> {
+                    val mediaType =
+                        try {
+                          contentType.toMediaType()
+                        } catch (_: Exception) {
+                          "application/json; charset=utf-8".toMediaType()
+                        }
+                    body.toRequestBody(mediaType)
+                  }
+                  else -> null
+                }
+            reqBuilder.method(cleanMethod, reqBody)
+            val okReq = reqBuilder.build()
+
+            stage = "executing"
+            lastHttpDebugInfo = "exec $cleanMethod $shortUrl"
+            reqClient.newCall(okReq).execute().use { resp ->
+              stage = "read_body"
+              val code = resp.code
+              val msg = resp.message
+              val ct = resp.header("Content-Type") ?: ""
+              val respBody = if (cleanMethod == "HEAD") "" else (resp.body?.string() ?: "")
+              val elapsed = System.currentTimeMillis() - startedAt
+              lastHttpDebugInfo = "ok $code ${elapsed}ms $cleanMethod $shortUrl"
+              resultJson.put("ok", resp.isSuccessful)
+              resultJson.put("status", code)
+              resultJson.put("statusText", msg)
+              resultJson.put("body", respBody)
+              resultJson.put("contentType", ct)
+              resultJson.put("errorType", "")
+              resultJson.put("error", "")
+            }
           }
+        } catch (e: Throwable) {
+          val elapsed = System.currentTimeMillis() - startedAt
+          val errType =
+              when (e) {
+                is java.net.SocketTimeoutException -> "TimeoutError"
+                is javax.net.ssl.SSLException -> "SSLError"
+                is java.net.UnknownHostException -> "DNSError"
+                is java.net.ConnectException -> "ConnectionError"
+                else -> e.javaClass.simpleName
+              }
+          val detail = "${e.javaClass.simpleName}: ${e.message ?: "falha"} (stage=$stage, ${elapsed}ms)"
+          lastHttpDebugInfo = "err $errType $stage ${elapsed}ms $shortUrl: ${e.message ?: ""}"
+          Log.w("SoundWaveBridge", "httpRequestNativeAsync error ($cleanMethod $url): $detail")
+          resultJson.put("ok", false)
+          resultJson.put("status", 0)
+          resultJson.put("statusText", "")
+          resultJson.put("body", "")
+          resultJson.put("contentType", "")
+          resultJson.put("errorType", errType)
+          resultJson.put("error", detail)
         }
 
-        withContext(Dispatchers.Main) {
-          val quotedPayload = JSONObject.quote(resultJson.toString())
-          val quotedCb = JSONObject.quote(callbackId)
-          webView?.evaluateJavascript(
-              "if (window.onNativeHttpResponse) { window.onNativeHttpResponse($quotedCb, $quotedPayload); }",
-              null)
+        val payloadStr =
+            try {
+              resultJson.toString()
+            } catch (_: Throwable) {
+              "{\"ok\":false,\"status\":0,\"errorType\":\"SerializeError\",\"error\":\"Erro ao serializar resposta\"}"
+            }
+
+        runOnUiThread {
+          try {
+            val wv = webView
+            if (wv != null) {
+              val quotedPayload = JSONObject.quote(payloadStr)
+              val quotedCb = JSONObject.quote(callbackId)
+              wv.evaluateJavascript(
+                  "if (window.onNativeHttpResponse) { window.onNativeHttpResponse($quotedCb, $quotedPayload); }",
+                  null)
+            } else {
+              lastHttpDebugInfo = "webview_null $shortUrl"
+            }
+          } catch (uiErr: Throwable) {
+            lastHttpDebugInfo = "ui_err ${uiErr.javaClass.simpleName}: ${uiErr.message}"
+          }
         }
       }
+      t.isDaemon = true
+      t.name = "slskd-http-${System.nanoTime()}"
+      t.start()
     }
 
     private fun parseIso8601DurationToSeconds(iso: String?): Int {

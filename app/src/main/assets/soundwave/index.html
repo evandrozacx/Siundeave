@@ -12309,13 +12309,19 @@ const GENRE_ARTISTS = {
             settled = true;
             _pendingNativeHttpCallbacks.delete(cbId);
             if (signal) signal.removeEventListener('abort', onAbort);
+            let dbg = '';
+            try {
+              if (window.AndroidTorrentBridge && typeof window.AndroidTorrentBridge.getLastHttpDebug === 'function') {
+                dbg = window.AndroidTorrentBridge.getLastHttpDebug() || '';
+              }
+            } catch (_) {}
             resolve({
               ok: false,
               status: 0,
               errorType: 'TimeoutError',
-              error: `TimeoutError: Tempo esgotado (${timeoutMs}ms)`
+              error: `TimeoutError: Sem resposta nativa (${timeoutMs}ms)${dbg ? ' | dbg=' + dbg : ''}`
             });
-          }, timeoutMs + 5000);
+          }, timeoutMs + 10000);
 
           _pendingNativeHttpCallbacks.set(cbId, (res) => {
             if (settled) return;
@@ -12390,7 +12396,7 @@ const GENRE_ARTISTS = {
       const headers = (options && options.headers) ? options.headers : {};
       const body = (options && options.body != null) ? String(options.body) : '';
       const signal = (options && options.signal) ? options.signal : null;
-      const timeoutMs = Number((options && options.timeoutMs) || 12000);
+      const timeoutMs = Math.min(Number((options && options.timeoutMs) || 9000), 10000);
 
       try {
         return await _executeSingleSoulseekRequest(url, method, headers, body, signal, timeoutMs);
@@ -12404,6 +12410,9 @@ const GENRE_ARTISTS = {
             return await _executeSingleSoulseekRequest(fallbackUrl, method, headers, body, signal, timeoutMs);
           } catch (fbErr) {
             if (fbErr && fbErr.name === 'AbortError') throw fbErr;
+            const combined = new Error(`${primaryErr.message || primaryErr} | fallback(:5030): ${fbErr.message || fbErr}`);
+            combined.name = fbErr.name || primaryErr.name || 'NetworkError';
+            throw combined;
           }
         }
         throw primaryErr;
@@ -13059,7 +13068,7 @@ const GENRE_ARTISTS = {
           window.showAppAlert({
             title: 'Sem conexão com o Soulseek',
             message: `Não foi possível acessar ${getSoulseekApiDisplayUrl()}. Verifique se o servidor está online e acessível.`,
-            detail: `${currentEndpoint}\n${reason}\n[v1.4.2 | bridge=${hasNativeHttp ? 'ok' : 'no'}]`,
+            detail: `${currentEndpoint}\n${reason}\n[v1.4.3 | bridge=${hasNativeHttp ? 'ok' : 'no'}]`,
             tone: 'warning'
           });
         }
@@ -14842,7 +14851,7 @@ const GENRE_ARTISTS = {
             }).catch(() => {});
           }
           const hasNativeHttp = Boolean(window.AndroidTorrentBridge && typeof window.AndroidTorrentBridge.httpRequestNativeAsync === 'function');
-          const errMsg = `${err && err.message ? err.message : 'Erro de rede na porta 5032'} [v1.4.2 | bridge=${hasNativeHttp ? 'ok' : 'no'}]`;
+          const errMsg = `${err && err.message ? err.message : 'Erro de rede na porta 5032'} [v1.4.3 | bridge=${hasNativeHttp ? 'ok' : 'no'}]`;
           setSoulseekTransferError(`Não foi possível puxar "${termoLimpo}"`, errMsg);
           console.warn('Erro ao baixar música do YouTube via Soulseek:', err);
           showToast(`⚠️ ${errMsg}`);

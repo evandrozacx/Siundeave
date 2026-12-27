@@ -1,8 +1,8 @@
 {
-  "versionCode": 6,
-  "versionName": "1.4.2",
-  "releaseName": "SoundWave v1.4.2",
+  "versionCode": 7,
+  "versionName": "1.4.3",
+  "releaseName": "SoundWave v1.4.3",
   "releaseDate": "2026-12-27",
-  "changelog": "• Correção completa na busca e download do Soulseek com ponte nativa e fallback automático\n• Correção do endereço de áudio (/audio) e suporte a FLACs maiores\n• Novo recurso de Álbuns completos do YouTube Music",
+  "changelog": "• Correção de timeout na ponte nativa do Soulseek (cliente HTTP/1.1 isolado e thread dedicada)\n• Fallback automático rápido entre HTTPS e portas diretas :5030/:5032\n• Diagnóstico detalhado de etapa de conexão",
   "apkName": "soundwave-pwa/soundwave.apk"
 }
