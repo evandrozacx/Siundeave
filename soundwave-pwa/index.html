@@ -6877,17 +6877,17 @@
 
           <div style="margin-bottom:12px;">
             <label for="slskdApiUrlInput" class="settings-input-label">URL API Soulseek</label>
-            <input type="url" id="slskdApiUrlInput" data-testid="slskd_api_url_input" class="sheet-input" placeholder="https://emdstecnologia.com.br" autocomplete="off" style="font-family:monospace;font-size:0.84rem;width:100%;box-sizing:border-box;">
+            <input type="url" id="slskdApiUrlInput" data-testid="slskd_api_url_input" class="sheet-input" placeholder="https://soulseek.emdstecnologia.com.br" autocomplete="off" style="font-family:monospace;font-size:0.84rem;width:100%;box-sizing:border-box;">
           </div>
 
           <div style="margin-bottom:12px;">
             <label for="slskdAudioUrlInput" class="settings-input-label">URL Áudio Soulseek</label>
-            <input type="url" id="slskdAudioUrlInput" data-testid="slskd_audio_url_input" class="sheet-input" placeholder="https://emdstecnologia.com.br" autocomplete="off" style="font-family:monospace;font-size:0.84rem;width:100%;box-sizing:border-box;">
+            <input type="url" id="slskdAudioUrlInput" data-testid="slskd_audio_url_input" class="sheet-input" placeholder="https://soulseek.emdstecnologia.com.br" autocomplete="off" style="font-family:monospace;font-size:0.84rem;width:100%;box-sizing:border-box;">
           </div>
 
           <div id="soulseekSettingsStatus" style="font-size:0.75rem;line-height:1.5;color:var(--text-muted);background:rgba(255,255,255,0.03);border:1px solid var(--border-color);border-radius:10px;padding:9px 12px;margin-bottom:12px;">
-            API ativa: <code>https://emdstecnologia.com.br/api/v0</code><br>
-            Áudio ativo: <code>https://emdstecnologia.com.br</code>
+            API ativa: <code>https://soulseek.emdstecnologia.com.br/api/v0</code><br>
+            Áudio ativo: <code>https://soulseek.emdstecnologia.com.br</code>
           </div>
 
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -12231,8 +12231,8 @@ const GENRE_ARTISTS = {
     }
 
     // PROVEDOR INTEGRADO: Soulseek (slskd API) — Endereços HTTPS da VPS com suporte à aba Configurações
-    const DEFAULT_SLSKD_API_URL = 'https://emdstecnologia.com.br';
-    const DEFAULT_SLSKD_AUDIO_URL = 'https://emdstecnologia.com.br';
+    const DEFAULT_SLSKD_API_URL = 'https://soulseek.emdstecnologia.com.br';
+    const DEFAULT_SLSKD_AUDIO_URL = 'https://soulseek.emdstecnologia.com.br';
     const SLSKD_API_URL_STORAGE_KEY = 'soundwave_slskd_api_url';
     const SLSKD_AUDIO_URL_STORAGE_KEY = 'soundwave_slskd_audio_url';
     const SLSKD_API_KEY = 'minha_chave_secreta_2026';
@@ -12241,7 +12241,147 @@ const GENRE_ARTISTS = {
       let clean = String(rawUrl || '').trim();
       if (!clean) clean = fallbackUrl;
       if (!/^https?:\/\//i.test(clean)) clean = `https://${clean}`;
-      return clean.replace(/\/+$/, '');
+      clean = clean.replace(/\/+$/, '');
+      if (/^https?:\/\/emdstecnologia\.com\.br(?:\/api\/v0)?$/i.test(clean)) {
+        clean = DEFAULT_SLSKD_API_URL;
+      }
+      return clean;
+    }
+
+    const _pendingNativeHttpCallbacks = new Map();
+    let _nativeHttpSeq = 0;
+
+    window.onNativeHttpResponse = function(callbackId, jsonStr) {
+      const cb = _pendingNativeHttpCallbacks.get(callbackId);
+      if (!cb) return;
+      _pendingNativeHttpCallbacks.delete(callbackId);
+      try {
+        const parsed = JSON.parse(jsonStr || '{}');
+        cb(parsed);
+      } catch (_) {
+        cb({ ok: false, status: 0, errorType: 'ParseError', error: 'Resposta nativa inválida' });
+      }
+    };
+
+    function createNativeHttpResponseObject(payload) {
+      const bodyText = String((payload && payload.body) || '');
+      const status = Number((payload && payload.status) || 0);
+      const ok = Boolean(payload && payload.ok && status >= 200 && status < 300);
+      const contentType = String((payload && payload.contentType) || '');
+      return {
+        ok,
+        status,
+        statusText: String((payload && payload.statusText) || ''),
+        headers: {
+          get: (name) => (String(name || '').toLowerCase() === 'content-type' ? contentType : '')
+        },
+        text: async () => bodyText,
+        json: async () => (bodyText ? JSON.parse(bodyText) : null)
+      };
+    }
+
+    async function soulseekHttpFetch(url, options = {}) {
+      const method = String((options && options.method) || 'GET').toUpperCase();
+      const headers = (options && options.headers) ? options.headers : {};
+      const body = (options && options.body != null) ? String(options.body) : '';
+      const signal = (options && options.signal) ? options.signal : null;
+      const timeoutMs = Number((options && options.timeoutMs) || 12000);
+
+      if (signal && signal.aborted) {
+        throw new DOMException('Aborted', 'AbortError');
+      }
+
+      if (window.AndroidTorrentBridge && typeof window.AndroidTorrentBridge.httpRequestNativeAsync === 'function') {
+        const payload = await new Promise((resolve, reject) => {
+          const cbId = `slsk_http_${++_nativeHttpSeq}_${Date.now()}`;
+          let settled = false;
+
+          const onAbort = () => {
+            if (settled) return;
+            settled = true;
+            _pendingNativeHttpCallbacks.delete(cbId);
+            reject(new DOMException('Aborted', 'AbortError'));
+          };
+
+          const safetyTimer = setTimeout(() => {
+            if (settled) return;
+            settled = true;
+            _pendingNativeHttpCallbacks.delete(cbId);
+            if (signal) signal.removeEventListener('abort', onAbort);
+            resolve({
+              ok: false,
+              status: 0,
+              errorType: 'TimeoutError',
+              error: `TimeoutError: Tempo esgotado (${timeoutMs}ms)`
+            });
+          }, timeoutMs + 5000);
+
+          _pendingNativeHttpCallbacks.set(cbId, (res) => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(safetyTimer);
+            if (signal) signal.removeEventListener('abort', onAbort);
+            resolve(res);
+          });
+
+          if (signal) {
+            signal.addEventListener('abort', onAbort, { once: true });
+          }
+
+          try {
+            window.AndroidTorrentBridge.httpRequestNativeAsync(
+              method,
+              String(url),
+              JSON.stringify(headers || {}),
+              body,
+              timeoutMs,
+              cbId
+            );
+          } catch (bridgeErr) {
+            if (settled) return;
+            settled = true;
+            clearTimeout(safetyTimer);
+            _pendingNativeHttpCallbacks.delete(cbId);
+            if (signal) signal.removeEventListener('abort', onAbort);
+            reject(bridgeErr);
+          }
+        });
+
+        if (signal && signal.aborted) {
+          throw new DOMException('Aborted', 'AbortError');
+        }
+
+        if (!payload || Number(payload.status || 0) === 0) {
+          const err = new Error((payload && payload.error) || 'Falha de rede ao acessar servidor Soulseek');
+          err.name = (payload && payload.errorType) || 'NetworkError';
+          throw err;
+        }
+        return createNativeHttpResponseObject(payload);
+      }
+
+      // Fallback para navegador web: tenta 2x em caso de falha transitória de rede
+      let lastErr = null;
+      const maxAttempts = method === 'DELETE' ? 1 : 2;
+      for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+        if (signal && signal.aborted) {
+          throw new DOMException('Aborted', 'AbortError');
+        }
+        const fetchInit = { method, headers };
+        if (method !== 'GET' && method !== 'HEAD' && body) {
+          fetchInit.body = body;
+        }
+        if (signal) fetchInit.signal = signal;
+        try {
+          return await fetch(url, fetchInit);
+        } catch (err) {
+          if (err && err.name === 'AbortError') throw err;
+          lastErr = err;
+          if (attempt < maxAttempts) {
+            await waitAbortableMs(350, signal);
+          }
+        }
+      }
+      throw lastErr || new Error('Failed to fetch');
     }
 
     function getSoulseekApiDisplayUrl() {
@@ -12656,9 +12796,10 @@ const GENRE_ARTISTS = {
       updateSoulseekStatusBanner('searching', 'Buscando no Soulseek...');
       try {
         // 1. Inicia busca com timeout de 6s para capturar respostas rápidas em tempo real
-        const postRes = await fetch(currentEndpoint, {
+        const postRes = await soulseekHttpFetch(currentEndpoint, {
           method: 'POST',
           headers: headers,
+          timeoutMs: 12000,
           body: JSON.stringify({
             searchText: termo,
             fileLimit: 60,
@@ -12713,9 +12854,10 @@ const GENRE_ARTISTS = {
           await waitAbortableMs(Math.min(SLSKD_POLL_INTERVAL_MS, remainingMs), signal);
           if (signal && signal.aborted) break;
 
-          const getRes = await fetch(currentEndpoint, {
+          const getRes = await soulseekHttpFetch(currentEndpoint, {
             method: 'GET',
             headers: headers,
+            timeoutMs: 10000,
             signal: signal
           });
           if (!getRes.ok) {
@@ -12770,8 +12912,9 @@ const GENRE_ARTISTS = {
 
         // 3. Encerra a busca no servidor em segundo plano (DELETE) para liberar a conexão
         if (searchId) {
-          fetch(`${getSoulseekApiBaseUrl()}/searches/${encodeURIComponent(searchId)}`, {
+          soulseekHttpFetch(`${getSoulseekApiBaseUrl()}/searches/${encodeURIComponent(searchId)}`, {
             method: 'DELETE',
+            timeoutMs: 5000,
             headers: {
               'X-API-Key': SLSKD_API_KEY
             }
@@ -12787,9 +12930,10 @@ const GENRE_ARTISTS = {
             updateSoulseekStatusBanner('searching', `Tentando alternativa no Soulseek: "${fallbackTerm}"...`);
             let fbSearchId = null;
             try {
-              const fbPostRes = await fetch(`${getSoulseekApiBaseUrl()}/searches`, {
+              const fbPostRes = await soulseekHttpFetch(`${getSoulseekApiBaseUrl()}/searches`, {
                 method: 'POST',
                 headers: headers,
+                timeoutMs: 12000,
                 body: JSON.stringify({
                   searchText: fallbackTerm,
                   fileLimit: 60,
@@ -12810,9 +12954,10 @@ const GENRE_ARTISTS = {
                 if (fbRem <= 0) break;
                 await waitAbortableMs(Math.min(SLSKD_POLL_INTERVAL_MS, fbRem), signal);
                 if (signal && signal.aborted) break;
-                const fbGetRes = await fetch(fbEndpoint, {
+                const fbGetRes = await soulseekHttpFetch(fbEndpoint, {
                   method: 'GET',
                   headers: headers,
+                  timeoutMs: 10000,
                   signal: signal
                 });
                 if (fbGetRes.ok) {
@@ -12842,8 +12987,9 @@ const GENRE_ARTISTS = {
               if (fbErr && fbErr.name === 'AbortError') throw fbErr;
             } finally {
               if (fbSearchId) {
-                fetch(`${getSoulseekApiBaseUrl()}/searches/${encodeURIComponent(fbSearchId)}`, {
+                soulseekHttpFetch(`${getSoulseekApiBaseUrl()}/searches/${encodeURIComponent(fbSearchId)}`, {
                   method: 'DELETE',
+                  timeoutMs: 5000,
                   headers: headers
                 }).catch(() => {});
                 fbSearchId = null;
@@ -12871,8 +13017,9 @@ const GENRE_ARTISTS = {
         return finalResults;
       } catch (e) {
         if (searchId) {
-          fetch(`${getSoulseekApiBaseUrl()}/searches/${encodeURIComponent(searchId)}`, {
+          soulseekHttpFetch(`${getSoulseekApiBaseUrl()}/searches/${encodeURIComponent(searchId)}`, {
             method: 'DELETE',
+            timeoutMs: 5000,
             headers: {
               'X-API-Key': SLSKD_API_KEY
             }
@@ -13038,11 +13185,15 @@ const GENRE_ARTISTS = {
     }
 
     async function fetchViaLanAwareHttp(targetUrl, options = {}) {
-      const timeoutMs = Number(options.timeoutMs) || 12000;
+      const timeoutMs = Number(options.timeoutMs) || 15000;
       const apiKey = options.apiKey || '';
       const useNativeProxy = Boolean(
         window.AndroidTorrentBridge &&
-        /^http:\/\/(?:192\.168\.|10\.|172\.(?:1[6-9]|2\d|3[01])\.|127\.0\.0\.1|localhost)/i.test(targetUrl)
+        (
+          /^http:\/\/(?:192\.168\.|10\.|172\.(?:1[6-9]|2\d|3[01])\.|127\.0\.0\.1|localhost)/i.test(targetUrl) ||
+          /emdstecnologia\.com\.br/i.test(targetUrl) ||
+          Boolean(apiKey)
+        )
       );
 
       let fetchUrl = targetUrl;
@@ -13055,15 +13206,28 @@ const GENRE_ARTISTS = {
         fetchInit.headers = { 'X-API-Key': apiKey };
       }
 
-      const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-      const timerId = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
-      if (controller) fetchInit.signal = controller.signal;
-
-      try {
-        return await fetch(fetchUrl, fetchInit);
-      } finally {
-        if (timerId) clearTimeout(timerId);
+      let lastErr = null;
+      for (let attempt = 1; attempt <= 2; attempt++) {
+        const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const timerId = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+        const attemptInit = controller ? { ...fetchInit, signal: controller.signal } : fetchInit;
+        try {
+          const resp = await fetch(fetchUrl, attemptInit);
+          if (resp && resp.status === 504 && attempt === 1) {
+            await waitAbortableMs(350, null);
+            continue;
+          }
+          return resp;
+        } catch (err) {
+          lastErr = err;
+          if (attempt < 2) {
+            await waitAbortableMs(350, null);
+          }
+        } finally {
+          if (timerId) clearTimeout(timerId);
+        }
       }
+      throw lastErr || new Error('Failed to fetch');
     }
 
     function normalizeFuzzyAudioName(str) {
@@ -13950,8 +14114,9 @@ const GENRE_ARTISTS = {
 
         try {
           // 1. Dispara POST no servidor slskd em segundo plano
-          const postRes = await fetch(endpoint, {
+          const postRes = await soulseekHttpFetch(endpoint, {
             method: 'POST',
+            timeoutMs: 12000,
             headers: {
               'Content-Type': 'application/json',
               'X-API-Key': SLSKD_API_KEY
@@ -13975,8 +14140,9 @@ const GENRE_ARTISTS = {
           for (let attempt = 1; attempt <= maxPollAttempts; attempt++) {
             await new Promise(resolve => setTimeout(resolve, 1500));
 
-            const statusRes = await fetch(endpoint, {
+            const statusRes = await soulseekHttpFetch(endpoint, {
               method: 'GET',
+              timeoutMs: 10000,
               headers: { 'X-API-Key': SLSKD_API_KEY }
             });
             if (!statusRes.ok) {
@@ -14366,8 +14532,9 @@ const GENRE_ARTISTS = {
           setSoulseekTransferStatus(true, toastMsg, '');
 
           async function executeSlskSearch(queryToSearch) {
-            const postSearchRes = await fetch(`${getSoulseekApiBaseUrl()}/searches`, {
+            const postSearchRes = await soulseekHttpFetch(`${getSoulseekApiBaseUrl()}/searches`, {
               method: 'POST',
+              timeoutMs: 12000,
               headers: headers,
               body: JSON.stringify({
                 searchText: queryToSearch,
@@ -14386,8 +14553,9 @@ const GENRE_ARTISTS = {
             const maxAttempts = 4;
             for (let attempt = 1; attempt <= maxAttempts; attempt++) {
               await waitAbortableMs(1500, null);
-              const getSearchRes = await fetch(`${getSoulseekApiBaseUrl()}/searches/${encodeURIComponent(sId)}?includeResponses=true`, {
+              const getSearchRes = await soulseekHttpFetch(`${getSoulseekApiBaseUrl()}/searches/${encodeURIComponent(sId)}?includeResponses=true`, {
                 method: 'GET',
+                timeoutMs: 10000,
                 headers: { 'X-API-Key': SLSKD_API_KEY }
               });
               if (getSearchRes.ok) {
@@ -14402,8 +14570,9 @@ const GENRE_ARTISTS = {
               }
             }
 
-            fetch(`${getSoulseekApiBaseUrl()}/searches/${encodeURIComponent(sId)}`, {
+            soulseekHttpFetch(`${getSoulseekApiBaseUrl()}/searches/${encodeURIComponent(sId)}`, {
               method: 'DELETE',
+              timeoutMs: 5000,
               headers: { 'X-API-Key': SLSKD_API_KEY }
             }).catch(() => {});
 
@@ -14471,8 +14640,9 @@ const GENRE_ARTISTS = {
 
               let postTransferRes = null;
               try {
-                postTransferRes = await fetch(transferEndpoint, {
+                postTransferRes = await soulseekHttpFetch(transferEndpoint, {
                   method: 'POST',
+                  timeoutMs: 12000,
                   headers: headers,
                   body: JSON.stringify([{ filename: cand.slskFilename, size: cand.slskSize || 0 }])
                 });
@@ -14497,8 +14667,9 @@ const GENRE_ARTISTS = {
                 await waitAbortableMs(1500, null);
                 let statusRes = null;
                 try {
-                  statusRes = await fetch(transferEndpoint, {
+                  statusRes = await soulseekHttpFetch(transferEndpoint, {
                     method: 'GET',
+                    timeoutMs: 10000,
                     headers: { 'X-API-Key': SLSKD_API_KEY }
                   });
                 } catch (_) {
@@ -14551,8 +14722,9 @@ const GENRE_ARTISTS = {
                   if (hasMoreCandidates && zeroByteTicks >= 15) {
                     candidateFailedReason = 'Peer em fila longa (trocando para outro usuário)';
                     if (matchedId) {
-                      fetch(`${transferEndpoint}/${encodeURIComponent(matchedId)}`, {
+                      soulseekHttpFetch(`${transferEndpoint}/${encodeURIComponent(matchedId)}`, {
                         method: 'DELETE',
+                        timeoutMs: 5000,
                         headers: { 'X-API-Key': SLSKD_API_KEY }
                       }).catch(() => {});
                     }
@@ -14599,8 +14771,9 @@ const GENRE_ARTISTS = {
           return outcome.savedTrack;
         } catch (err) {
           if (searchId) {
-            fetch(`${getSoulseekApiBaseUrl()}/searches/${encodeURIComponent(searchId)}`, {
+            soulseekHttpFetch(`${getSoulseekApiBaseUrl()}/searches/${encodeURIComponent(searchId)}`, {
               method: 'DELETE',
+              timeoutMs: 5000,
               headers: { 'X-API-Key': SLSKD_API_KEY }
             }).catch(() => {});
           }
