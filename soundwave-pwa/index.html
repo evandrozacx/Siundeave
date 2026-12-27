@@ -5764,6 +5764,460 @@
       border-color: rgba(15, 23, 42, 0.16) !important;
       color: #0F172A !important;
     }
+
+    /* =====================================================================
+       ÁLBUNS (TOP ÁLBUNS, BUSCA E TELA COMPLETA DO ÁLBUM)
+       ===================================================================== */
+    .albums-see-all-btn {
+      background: transparent;
+      border: none;
+      color: var(--accent-cyan);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      min-height: 36px;
+      display: inline-flex;
+      align-items: center;
+    }
+    .albums-see-all-btn:active {
+      background: var(--accent-soft);
+    }
+
+    .albums-horizontal-strip {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      padding: 2px 2px 8px 2px;
+      scroll-snap-type: x proximity;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .albums-horizontal-strip::-webkit-scrollbar {
+      display: none;
+    }
+
+    .album-strip-card {
+      flex: 0 0 132px;
+      width: 132px;
+      scroll-snap-align: start;
+      cursor: pointer;
+      transition: transform 0.16s ease, opacity 0.16s ease;
+    }
+    .album-strip-card:active {
+      transform: scale(0.96);
+    }
+    .album-strip-cover-wrap {
+      position: relative;
+      width: 132px;
+      height: 132px;
+      border-radius: 12px;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+      margin-bottom: 7px;
+    }
+    .album-strip-cover-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .album-rank-pill {
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      background: rgba(9, 9, 11, 0.82);
+      backdrop-filter: blur(8px);
+      color: #FFFFFF;
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+    .album-strip-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #FFFFFF;
+      line-height: 1.25;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .album-strip-artist {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
+    }
+
+    .album-list-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.12s ease;
+      min-height: 68px;
+    }
+    .album-list-row:active {
+      transform: scale(0.985);
+      background: rgba(255, 255, 255, 0.08);
+    }
+    .album-list-rank {
+      width: 24px;
+      text-align: center;
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--text-dim);
+      flex-shrink: 0;
+    }
+    .album-list-rank.top-3 {
+      color: var(--accent-cyan);
+    }
+    .album-list-cover {
+      width: 54px;
+      height: 54px;
+      border-radius: 10px;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.08);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .album-list-cover img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .album-list-meta {
+      flex: 1;
+      min-width: 0;
+    }
+    .album-list-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #FFFFFF;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .album-list-sub {
+      font-size: 0.77rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
+    }
+
+    #topAlbumsModal {
+      z-index: 995;
+      padding: 0 0 calc(130px + var(--safe-bottom)) 0;
+    }
+    #albumDetailModal {
+      z-index: 998;
+      padding: 0 0 calc(130px + var(--safe-bottom)) 0;
+      background: #0B0B0F;
+    }
+    .album-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 10px 16px;
+      background: transparent;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+    .album-topbar.scrolled {
+      background: rgba(11, 11, 15, 0.94);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .album-icon-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255, 255, 255, 0.08);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .album-icon-btn:active {
+      transform: scale(0.94);
+    }
+    .album-topbar-title {
+      flex: 1;
+      min-width: 0;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #FFFFFF;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .album-hero-wrap {
+      position: relative;
+      padding: 6px 20px 18px 20px;
+      text-align: center;
+      background: radial-gradient(ellipse 100% 80% at 50% 10%, rgba(var(--album-ambient-r, 29), var(--album-ambient-g, 185), var(--album-ambient-b, 84), 0.36) 0%, rgba(11, 11, 15, 0) 75%);
+    }
+    .album-hero-cover {
+      width: 176px;
+      height: 176px;
+      margin: 0 auto 14px auto;
+      border-radius: 16px;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.08);
+      box-shadow: 0 18px 38px rgba(0, 0, 0, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .album-hero-cover img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .album-hero-title {
+      font-size: 1.32rem;
+      font-weight: 800;
+      color: #FFFFFF;
+      letter-spacing: -0.02em;
+      line-height: 1.22;
+      margin: 0 0 6px 0;
+    }
+    .album-hero-subtitle {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.72);
+      margin: 0 0 4px 0;
+    }
+    .album-hero-stats {
+      font-size: 0.76rem;
+      color: var(--text-dim);
+      margin: 0 0 16px 0;
+    }
+    .album-primary-actions {
+      display: flex;
+      gap: 12px;
+      max-width: 440px;
+      margin: 0 auto 16px auto;
+    }
+    .album-btn-play {
+      flex: 1;
+      min-height: 48px;
+      border-radius: 999px;
+      border: none;
+      background: var(--accent-blue);
+      color: var(--accent-on);
+      font-size: 0.92rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(var(--accent-rgb), 0.34);
+    }
+    .album-btn-shuffle {
+      flex: 1;
+      min-height: 48px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.10);
+      color: #FFFFFF;
+      font-size: 0.92rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+    .album-secondary-actions {
+      display: flex;
+      justify-content: space-around;
+      max-width: 420px;
+      margin: 0 auto;
+      padding-top: 2px;
+    }
+    .album-sec-action-btn {
+      background: transparent;
+      border: none;
+      color: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-width: 76px;
+      min-height: 54px;
+      padding: 6px 8px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+    .album-sec-action-btn:active {
+      background: rgba(255, 255, 255, 0.08);
+    }
+    .album-sec-action-btn.active {
+      color: var(--accent-cyan);
+    }
+    .album-tracks-wrap {
+      padding: 4px 12px 16px 12px;
+      max-width: 660px;
+      margin: 0 auto;
+    }
+    .album-track-row {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 4px 8px 10px;
+      border-radius: 12px;
+      cursor: pointer;
+      min-height: 60px;
+      transition: background 0.14s ease;
+    }
+    .album-track-row:active {
+      background: rgba(255, 255, 255, 0.06);
+    }
+    .album-track-row.menu-open {
+      z-index: 65;
+    }
+    .album-track-row.now-playing {
+      background: var(--accent-soft);
+    }
+    .album-track-num {
+      width: 28px;
+      text-align: center;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-dim);
+      flex-shrink: 0;
+    }
+    .album-track-row.now-playing .album-track-num,
+    .album-track-row.now-playing .album-track-title {
+      color: var(--accent-cyan);
+    }
+    .album-track-meta {
+      flex: 1;
+      min-width: 0;
+    }
+    .album-track-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #FFFFFF;
+      line-height: 1.25;
+      display: -webkit-box;
+      -webkit-line-clamp: 1;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .album-track-sub {
+      font-size: 0.77rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
+    }
+
+    /* Light Theme overrides for Albums */
+    body.light-theme .album-strip-cover-wrap {
+      background: #E2E8F0;
+      border-color: rgba(15, 23, 42, 0.10);
+      box-shadow: 0 6px 14px rgba(15, 23, 42, 0.10);
+    }
+    body.light-theme .album-strip-title,
+    body.light-theme .album-list-title,
+    body.light-theme .album-hero-title,
+    body.light-theme .album-track-title,
+    body.light-theme .album-topbar-title {
+      color: #0F172A !important;
+    }
+    body.light-theme .album-track-row.now-playing .album-track-title,
+    body.light-theme .album-track-row.now-playing .album-track-num {
+      color: var(--accent-blue) !important;
+    }
+    body.light-theme .album-list-row {
+      background: #FFFFFF;
+      border-color: rgba(15, 23, 42, 0.08);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    body.light-theme .album-list-row:active {
+      background: #F1F5F9;
+    }
+    body.light-theme .album-list-cover {
+      background: #E2E8F0;
+    }
+    body.light-theme #albumDetailModal {
+      background: #FFFFFF !important;
+    }
+    body.light-theme .album-topbar.scrolled {
+      background: rgba(255, 255, 255, 0.95) !important;
+      border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+    }
+    body.light-theme .album-icon-btn {
+      background: rgba(15, 23, 42, 0.07);
+      color: #0F172A;
+    }
+    body.light-theme .album-hero-wrap {
+      background: radial-gradient(ellipse 100% 80% at 50% 10%, rgba(var(--album-ambient-r, 29), var(--album-ambient-g, 185), var(--album-ambient-b, 84), 0.24) 0%, rgba(255, 255, 255, 0) 76%);
+    }
+    body.light-theme .album-hero-cover {
+      box-shadow: 0 14px 30px rgba(15, 23, 42, 0.18);
+      border-color: rgba(15, 23, 42, 0.08);
+    }
+    body.light-theme .album-hero-subtitle {
+      color: #475569 !important;
+    }
+    body.light-theme .album-btn-shuffle {
+      background: #F1F5F9;
+      border-color: rgba(15, 23, 42, 0.12);
+      color: #0F172A;
+    }
+    body.light-theme .album-sec-action-btn {
+      color: #1E293B;
+    }
+    body.light-theme .album-sec-action-btn:active {
+      background: rgba(15, 23, 42, 0.06);
+    }
+    body.light-theme .album-track-row:active {
+      background: rgba(15, 23, 42, 0.05);
+    }
+    body.light-theme #albumTrackFilterInput {
+      background: #F1F5F9 !important;
+      color: #0F172A !important;
+      border-color: rgba(15, 23, 42, 0.14) !important;
+    }
+    body.light-theme #topAlbumsModalLoading .spinner,
+    body.light-theme #albumDetailLoading .spinner {
+      border-color: rgba(15, 23, 42, 0.12) !important;
+      border-top-color: var(--accent-blue) !important;
+    }
   </style>
 </head>
 <body>
@@ -5921,6 +6375,17 @@
             </div>
           </div>
           <svg style="width:20px;height:20px;fill:var(--text-muted);" viewBox="0 0 24 24"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/></svg>
+        </div>
+
+        <!-- TOP ÁLBUNS (YOUTUBE MUSIC) -->
+        <div id="discoverTopAlbumsSection" style="margin-top:20px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+            <div class="discover-section-eyebrow" style="margin-bottom:0;">Top Álbuns</div>
+            <button type="button" id="seeAllTopAlbumsBtn" data-testid="see_all_top_albums_btn" class="albums-see-all-btn">Ver todos</button>
+          </div>
+          <div id="discoverTopAlbumsRow" class="albums-horizontal-strip">
+            <div style="font-size:0.78rem;color:var(--text-dim);padding:12px 0;">Carregando Top Álbuns...</div>
+          </div>
         </div>
 
       <!-- MODAL / PAINEL DE OPÇÕES DE MEU MOMENTO -->
@@ -6183,17 +6648,29 @@
           </div>
         </form>
 
-        <!-- Botões Discretos: YouTube e Soulseek -->
-        <div id="multiSearchFilterBar" style="display:flex;align-items:center;gap:8px;margin-top:10px;">
+        <!-- Botões Discretos: YouTube, Álbuns e Soulseek -->
+        <div id="multiSearchFilterBar" style="display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap;">
           <button type="button" class="discreet-filter-btn multi-filter-chip" data-msfilter="youtube" title="Filtrar faixas do YouTube">
             <svg viewBox="0 0 24 24" style="width:14px;height:14px;fill:currentColor;"><path d="M10 15l5.19-3L10 9v6m11.56-7.83c.13.47.22 1.1.28 1.9.07.8.1 1.49.1 2.09L22 12c0 2.19-.16 3.8-.44 4.83-.25.9-.83 1.48-1.73 1.73-.47.13-1.33.22-2.65.28-1.3.07-2.49.1-3.59.1L12 19c-4.19 0-6.8-.16-7.83-.44-.9-.25-1.48-.83-1.73-1.73-.13-.47-.22-1.1-.28-1.9-.07-.8-.1-1.49-.1-2.09L2 12c0-2.19.16-3.8.44-4.83.25-.9.83-1.48 1.73-1.73.47-.13 1.33-.22 2.65-.28 1.3-.07 2.49-.1 3.59-.1L12 5c4.19 0 6.8.16 7.83.44.9.25 1.48.83 1.73 1.73z"/></svg>
             <span>YouTube</span>
+          </button>
+          <button type="button" class="discreet-filter-btn multi-filter-chip" data-msfilter="albums" data-testid="search_albums_filter_btn" title="Mostrar apenas álbuns completos">
+            <svg viewBox="0 0 24 24" style="width:14px;height:14px;fill:currentColor;"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 14.5c-2.49 0-4.5-2.01-4.5-4.5S9.51 7.5 12 7.5s4.5 2.01 4.5 4.5-2.01 4.5-4.5 4.5zm0-5.5c-.55 0-1 .45-1 1s.45 1 1 1 1-.45 1-1-.45-1-1-1z"/></svg>
+            <span>Álbuns</span>
           </button>
           <button type="button" class="discreet-filter-btn multi-filter-chip" data-msfilter="soulseek" title="Filtrar faixas do Soulseek">
             <svg viewBox="0 0 24 24" style="width:14px;height:14px;fill:currentColor;"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>
             <span>Soulseek</span>
           </button>
         </div>
+      </div>
+
+      <div id="searchAlbumsShelf" style="display:none;margin-bottom:14px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+          <div class="discover-section-eyebrow" style="margin-bottom:0;">Álbuns</div>
+          <button type="button" id="searchSeeAllAlbumsBtn" class="albums-see-all-btn">Ver álbuns</button>
+        </div>
+        <div id="searchAlbumsShelfRow" class="albums-horizontal-strip"></div>
       </div>
 
       <div class="section-title-row" id="searchTitleRow" style="display:none;">
@@ -6455,6 +6932,88 @@
       </div>
     </section>
   </main>
+
+  <!-- MODAL TOP ÁLBUNS (RANKING COMPLETO) -->
+  <div id="topAlbumsModal" class="modal-fullscreen-slide">
+    <div class="album-topbar scrolled" style="justify-content:space-between;">
+      <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;">
+        <button type="button" id="closeTopAlbumsModalBtn" data-testid="close_top_albums_btn" class="album-icon-btn" aria-label="Voltar">
+          <svg style="width:22px;height:22px;fill:currentColor;" viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+        </button>
+        <h2 class="album-topbar-title" style="font-size:1.25rem;margin:0;">Top álbuns</h2>
+      </div>
+      <button type="button" id="refreshTopAlbumsBtn" data-testid="refresh_top_albums_btn" class="album-icon-btn" aria-label="Atualizar Top álbuns" title="Atualizar lista">
+        <svg style="width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+      </button>
+    </div>
+    <div style="max-width:640px;margin:0 auto;padding:12px 16px;">
+      <div id="topAlbumsModalLoading" style="display:none;text-align:center;padding:42px 20px;">
+        <div class="spinner" style="margin:0 auto 12px auto;width:32px;height:32px;border:3px solid rgba(255,255,255,0.12);border-top-color:var(--accent-cyan);border-radius:50%;animation:spin 0.8s linear infinite;"></div>
+        <p style="font-size:0.84rem;color:var(--text-muted);margin:0;">Carregando Top álbuns...</p>
+      </div>
+      <div id="topAlbumsModalList" style="display:flex;flex-direction:column;gap:8px;"></div>
+    </div>
+  </div>
+
+  <!-- MODAL DETALHES DO ÁLBUM COMPLETO -->
+  <div id="albumDetailModal" class="modal-fullscreen-slide">
+    <div class="album-topbar" id="albumDetailTopBar">
+      <button type="button" id="closeAlbumDetailBtn" data-testid="close_album_detail_btn" class="album-icon-btn" aria-label="Voltar">
+        <svg style="width:22px;height:22px;fill:currentColor;" viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+      </button>
+      <div class="album-topbar-title" id="albumStickyTitle" style="opacity:0;transition:opacity 0.18s ease;">Álbum</div>
+      <button type="button" id="toggleAlbumFilterBtn" data-testid="toggle_album_filter_btn" class="album-icon-btn" aria-label="Buscar no álbum" title="Buscar música no álbum">
+        <svg style="width:20px;height:20px;fill:currentColor;" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+      </button>
+    </div>
+
+    <div id="albumTrackFilterWrap" style="display:none;max-width:640px;margin:0 auto;padding:0 16px 8px 16px;">
+      <input type="search" id="albumTrackFilterInput" placeholder="Filtrar música neste álbum..." autocomplete="off" style="width:100%;padding:11px 14px;border-radius:12px;border:1px solid rgba(255,255,255,0.14);background:rgba(255,255,255,0.08);color:#FFFFFF;font-size:0.88rem;outline:none;box-sizing:border-box;">
+    </div>
+
+    <div class="album-hero-wrap" id="albumHeroWrap">
+      <div class="album-hero-cover" id="albumHeroCover">
+        <img id="albumHeroCoverImg" src="" alt="Capa do Álbum" style="display:none;">
+        <svg id="albumHeroCoverPlaceholder" class="ui-ico-lg" style="width:48px;height:48px;opacity:0.45;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/></svg>
+      </div>
+      <h1 class="album-hero-title" id="albumHeroTitle">Carregando álbum...</h1>
+      <p class="album-hero-subtitle" id="albumHeroSubtitle"></p>
+      <p class="album-hero-stats" id="albumHeroStats"></p>
+
+      <div class="album-primary-actions">
+        <button type="button" id="albumPlayAllBtn" data-testid="album_play_all_btn" class="album-btn-play">
+          <svg style="width:18px;height:18px;fill:currentColor;" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          <span>Reproduzir</span>
+        </button>
+        <button type="button" id="albumShuffleBtn" data-testid="album_shuffle_btn" class="album-btn-shuffle">
+          <svg style="width:18px;height:18px;fill:var(--accent-cyan);" viewBox="0 0 24 24"><path d="M10.59 9.17L5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41l-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z"/></svg>
+          <span>Aleatório</span>
+        </button>
+      </div>
+
+      <div class="album-secondary-actions">
+        <button type="button" id="albumFavAllBtn" data-testid="album_fav_all_btn" class="album-sec-action-btn">
+          <svg id="albumFavAllIcon" style="width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          <span id="albumFavAllLabel">Favoritar</span>
+        </button>
+        <button type="button" id="albumSavePlaylistBtn" data-testid="album_save_playlist_btn" class="album-sec-action-btn">
+          <svg style="width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+          <span>Salvar Playlist</span>
+        </button>
+        <button type="button" id="albumShareBtn" data-testid="album_share_btn" class="album-sec-action-btn">
+          <svg style="width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+          <span>Compartilhar</span>
+        </button>
+      </div>
+    </div>
+
+    <div id="albumDetailLoading" style="display:none;text-align:center;padding:36px 20px;">
+      <div class="spinner" style="margin:0 auto 12px auto;width:32px;height:32px;border:3px solid rgba(255,255,255,0.12);border-top-color:var(--accent-cyan);border-radius:50%;animation:spin 0.8s linear infinite;"></div>
+      <p style="font-size:0.84rem;color:var(--text-muted);margin:0;">Carregando faixas do álbum...</p>
+    </div>
+
+    <div class="album-tracks-wrap" id="albumTracksList"></div>
+  </div>
 
   <!-- FLOATING GLASSMORPHIC MINI PLAYER -->
   <aside class="bottom-player" id="bottomPlayer">
@@ -7542,6 +8101,10 @@ const GENRE_ARTISTS = {
       ytAudioOnlyMode: true, // Default to true (Modo Som / Economia de Dados)
       batterySaverMode: true, // Default to true (Modo Economia de Bateria)
       searchResults: [],
+      searchAlbumResults: [],
+      topAlbums: [],
+      currentAlbumDetail: null,
+      currentAlbumTracks: [],
       library: [],
       favorites: [],
       playlists: [],
@@ -8197,6 +8760,11 @@ const GENRE_ARTISTS = {
       setupAppUpdateSystem();
       setupSoulseekSettings();
       setupSpotifyStyleDiscoverGrid();
+      setTimeout(() => {
+        if (typeof window.loadDiscoverTopAlbums === 'function') {
+          window.loadDiscoverTopAlbums(false);
+        }
+      }, 350);
       if (typeof initAppearanceSettings === 'function') {
         initAppearanceSettings();
       }
@@ -10299,6 +10867,10 @@ const GENRE_ARTISTS = {
         const aiCurModal = document.getElementById('aiCuratorModal');
         const wasAiOpen = Boolean(aiCurModal && aiCurModal.classList.contains('open'));
         if (aiCurModal) aiCurModal.classList.remove('open');
+        const topAlbModal = document.getElementById('topAlbumsModal');
+        if (topAlbModal) topAlbModal.classList.remove('open');
+        const albDetModal = document.getElementById('albumDetailModal');
+        if (albDetModal) albDetModal.classList.remove('open');
         if (typeof window.closeLyricsOverlay === 'function') window.closeLyricsOverlay();
         if (typeof window.closeQueueOverlay === 'function') window.closeQueueOverlay();
 
@@ -10847,6 +11419,148 @@ const GENRE_ARTISTS = {
         resolve(dataStr || '[]');
       }
     };
+
+    window._ytTopAlbumsCallbacks = {};
+    window.onYouTubeTopAlbumsLoaded = function(callbackId, dataStr) {
+      if (callbackId && window._ytTopAlbumsCallbacks && window._ytTopAlbumsCallbacks[callbackId]) {
+        const resolve = window._ytTopAlbumsCallbacks[callbackId];
+        delete window._ytTopAlbumsCallbacks[callbackId];
+        resolve(dataStr || '[]');
+      }
+    };
+
+    window._ytAlbumSearchCallbacks = {};
+    window.onYouTubeAlbumsSearchLoaded = function(callbackId, dataStr) {
+      if (callbackId && window._ytAlbumSearchCallbacks && window._ytAlbumSearchCallbacks[callbackId]) {
+        const resolve = window._ytAlbumSearchCallbacks[callbackId];
+        delete window._ytAlbumSearchCallbacks[callbackId];
+        resolve(dataStr || '[]');
+      }
+    };
+
+    window._ytAlbumDetailCallbacks = {};
+    window.onYouTubeAlbumDetailLoaded = function(callbackId, dataStr) {
+      if (callbackId && window._ytAlbumDetailCallbacks && window._ytAlbumDetailCallbacks[callbackId]) {
+        const resolve = window._ytAlbumDetailCallbacks[callbackId];
+        delete window._ytAlbumDetailCallbacks[callbackId];
+        resolve(dataStr || '{}');
+      }
+    };
+
+    function fetchTopAlbumsViaBridge(timeoutMs = 8000) {
+      return new Promise((resolve) => {
+        if (!window.AndroidTorrentBridge || typeof window.AndroidTorrentBridge.fetchTopAlbumsAsync !== 'function') {
+          resolve([]);
+          return;
+        }
+        const cbId = 'yt_topalb_' + Date.now() + '_' + Math.random().toString(36).substr(2, 6);
+        let settled = false;
+        const timer = setTimeout(() => {
+          if (settled) return;
+          settled = true;
+          delete window._ytTopAlbumsCallbacks[cbId];
+          resolve([]);
+        }, timeoutMs);
+        window._ytTopAlbumsCallbacks[cbId] = (dataStr) => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          try {
+            const parsed = JSON.parse(dataStr);
+            resolve(Array.isArray(parsed) ? parsed : []);
+          } catch (_) {
+            resolve([]);
+          }
+        };
+        try {
+          window.AndroidTorrentBridge.fetchTopAlbumsAsync(cbId);
+        } catch (_) {
+          if (!settled) {
+            settled = true;
+            clearTimeout(timer);
+            delete window._ytTopAlbumsCallbacks[cbId];
+            resolve([]);
+          }
+        }
+      });
+    }
+
+    function fetchYouTubeAlbumsSearchViaBridge(query, signal = null, timeoutMs = 6000) {
+      return new Promise((resolve) => {
+        if (!window.AndroidTorrentBridge || typeof window.AndroidTorrentBridge.searchYouTubeAlbumsAsync !== 'function') {
+          resolve([]);
+          return;
+        }
+        if (signal && signal.aborted) {
+          resolve([]);
+          return;
+        }
+        const cbId = 'yt_albsearch_' + Date.now() + '_' + Math.random().toString(36).substr(2, 6);
+        let settled = false;
+        const finish = (val) => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          if (signal) signal.removeEventListener('abort', onAbort);
+          delete window._ytAlbumSearchCallbacks[cbId];
+          resolve(val);
+        };
+        const onAbort = () => finish([]);
+        const timer = setTimeout(() => finish([]), timeoutMs);
+        if (signal) signal.addEventListener('abort', onAbort, { once: true });
+        window._ytAlbumSearchCallbacks[cbId] = (dataStr) => {
+          try {
+            const parsed = JSON.parse(dataStr);
+            finish(Array.isArray(parsed) ? parsed : []);
+          } catch (_) {
+            finish([]);
+          }
+        };
+        try {
+          window.AndroidTorrentBridge.searchYouTubeAlbumsAsync(query, cbId);
+        } catch (_) {
+          finish([]);
+        }
+      });
+    }
+
+    function fetchYouTubeAlbumDetailViaBridge(browseId, timeoutMs = 8500) {
+      return new Promise((resolve) => {
+        if (!window.AndroidTorrentBridge || typeof window.AndroidTorrentBridge.fetchYouTubeAlbumDetailAsync !== 'function') {
+          resolve(null);
+          return;
+        }
+        const cbId = 'yt_albdet_' + Date.now() + '_' + Math.random().toString(36).substr(2, 6);
+        let settled = false;
+        const timer = setTimeout(() => {
+          if (settled) return;
+          settled = true;
+          delete window._ytAlbumDetailCallbacks[cbId];
+          resolve(null);
+        }, timeoutMs);
+        window._ytAlbumDetailCallbacks[cbId] = (dataStr) => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          try {
+            const parsed = JSON.parse(dataStr);
+            resolve(parsed && typeof parsed === 'object' ? parsed : null);
+          } catch (_) {
+            resolve(null);
+          }
+        };
+        try {
+          window.AndroidTorrentBridge.fetchYouTubeAlbumDetailAsync(browseId, cbId);
+        } catch (_) {
+          if (!settled) {
+            settled = true;
+            clearTimeout(timer);
+            delete window._ytAlbumDetailCallbacks[cbId];
+            resolve(null);
+          }
+        }
+      });
+    }
 
     window._nativeUrlCallbacks = {};
     window.onNativeUrlFetched = function(callbackId, bodyStr) {
@@ -14066,6 +14780,7 @@ const GENRE_ARTISTS = {
           if (activeSearchController) activeSearchController.abort();
           currentSearchSessionId++;
           AppState.searchResults = [];
+          AppState.searchAlbumResults = [];
           updateMultiSearchCountsAndFilterBar([]);
           renderProviderStatusPills({});
           updateSoulseekStatusBanner('hidden');
@@ -14076,7 +14791,7 @@ const GENRE_ARTISTS = {
       }
 
       try { searchInput.blur(); } catch (_) {}
-      // Aciona YouTube e Soulseek juntos ao pressionar Enter
+      // Aciona YouTube, Álbuns e Soulseek juntos ao pressionar Enter
       performRealSearch(cleanQuery, { includeSoulseek: true, forceFresh: true });
     }
 
@@ -14104,6 +14819,7 @@ const GENRE_ARTISTS = {
         if (activeSearchController) activeSearchController.abort();
         currentSearchSessionId++;
         AppState.searchResults = [];
+        AppState.searchAlbumResults = [];
         updateMultiSearchCountsAndFilterBar([]);
         renderProviderStatusPills({});
         updateSoulseekStatusBanner('hidden');
@@ -14121,6 +14837,7 @@ const GENRE_ARTISTS = {
       searchInput.value = '';
       searchClearBtn.style.display = 'none';
       AppState.searchResults = [];
+      AppState.searchAlbumResults = [];
       updateMultiSearchCountsAndFilterBar([]);
       renderProviderStatusPills({});
       updateSoulseekStatusBanner('hidden');
@@ -14128,7 +14845,17 @@ const GENRE_ARTISTS = {
       renderSearchResults(AppState.searchResults);
     });
 
-    /* Executa Busca Musical Integrada Assíncrona (YouTube + Soulseek) */
+    const searchSeeAllAlbumsBtn = document.getElementById('searchSeeAllAlbumsBtn');
+    if (searchSeeAllAlbumsBtn) {
+      searchSeeAllAlbumsBtn.addEventListener('click', () => {
+        const albumChip = document.querySelector('.multi-filter-chip[data-msfilter="albums"]');
+        if (albumChip && AppState.activeMultiSearchFilter !== 'albums') {
+          albumChip.click();
+        }
+      });
+    }
+
+    /* Executa Busca Musical Integrada Assíncrona (YouTube + Álbuns + Soulseek) */
     async function performRealSearch(query, options = {}) {
       const includeSoulseek = (options && options.includeSoulseek !== undefined) ? Boolean(options.includeSoulseek) : true;
       const forceFresh = Boolean(options && options.forceFresh);
@@ -14137,6 +14864,7 @@ const GENRE_ARTISTS = {
         if (activeSearchController) activeSearchController.abort();
         searchLoading.style.display = 'none';
         AppState.searchResults = [];
+        AppState.searchAlbumResults = [];
         updateMultiSearchCountsAndFilterBar([]);
         renderProviderStatusPills({});
         updateSoulseekStatusBanner('hidden');
@@ -14167,6 +14895,7 @@ const GENRE_ARTISTS = {
         (!shouldRunSoulseek || cachedEntry.includedSoulseek)
       ) {
         AppState.searchResults = cachedEntry.results;
+        AppState.searchAlbumResults = Array.isArray(cachedEntry.albums) ? cachedEntry.albums : [];
         updateMultiSearchCountsAndFilterBar(AppState.searchResults);
         renderProviderStatusPills(cachedEntry.statusMap || {});
         if (shouldRunSoulseek) {
@@ -14181,6 +14910,9 @@ const GENRE_ARTISTS = {
 
       searchLoading.style.display = 'block';
       searchResultsList.innerHTML = '';
+      AppState.searchAlbumResults = [];
+      const albumsShelfReset = document.getElementById('searchAlbumsShelf');
+      if (albumsShelfReset) albumsShelfReset.style.display = 'none';
       const searchTitleRow = document.getElementById('searchTitleRow');
       if (searchTitleRow) searchTitleRow.style.display = 'none';
 
@@ -14243,8 +14975,22 @@ const GENRE_ARTISTS = {
         }
       };
 
+      const albumSearchPromise = fetchYouTubeAlbumsSearchViaBridge(cleanQuery, signal)
+        .then((albums) => {
+          if (sessionId !== currentSearchSessionId || signal.aborted) return [];
+          AppState.searchAlbumResults = Array.isArray(albums) ? albums : [];
+          if (AppState.searchAlbumResults.length > 0) {
+            searchLoading.style.display = 'none';
+            searchResultTitle.textContent = `Resultados para "${cleanQuery}"`;
+            renderSearchResults(AppState.searchResults);
+          }
+          return AppState.searchAlbumResults;
+        })
+        .catch(() => []);
+
       const providerPromises = [
-        wrapProvider('youtube', () => searchProviderYouTube(cleanQuery, signal))
+        wrapProvider('youtube', () => searchProviderYouTube(cleanQuery, signal)),
+        albumSearchPromise
       ];
       if (shouldRunSoulseek) {
         providerPromises.push(
@@ -14256,7 +15002,7 @@ const GENRE_ARTISTS = {
         );
       }
 
-      // Dispara YouTube e Soulseek simultaneamente de forma isolada
+      // Dispara YouTube, Álbuns e Soulseek simultaneamente de forma isolada
       await Promise.allSettled(providerPromises);
 
       if (sessionId !== currentSearchSessionId || signal.aborted) return;
@@ -14267,10 +15013,11 @@ const GENRE_ARTISTS = {
       );
       updateMultiSearchCountsAndFilterBar(AppState.searchResults);
 
-      if (AppState.searchResults.length > 0) {
+      if (AppState.searchResults.length > 0 || AppState.searchAlbumResults.length > 0) {
         multiSearchCache.set(cacheKey, {
           timestamp: Date.now(),
           results: AppState.searchResults,
+          albums: AppState.searchAlbumResults,
           statusMap: JSON.parse(JSON.stringify(statusMap)),
           includedSoulseek: shouldRunSoulseek
         });
@@ -14301,17 +15048,64 @@ const GENRE_ARTISTS = {
     }
 
     /* =====================================================================
-       Render Song & Integrated Source Cards (YouTube + Soulseek)
+       Render Song & Integrated Source Cards (YouTube + Álbuns + Soulseek)
        ===================================================================== */
     function renderSearchResults(tracks) {
       const searchTitleRow = document.getElementById('searchTitleRow');
+      const albumsShelf = document.getElementById('searchAlbumsShelf');
+      const albumsShelfRow = document.getElementById('searchAlbumsShelfRow');
       const query = (searchInput.value || '').trim();
+      const foundAlbums = Array.isArray(AppState.searchAlbumResults) ? AppState.searchAlbumResults : [];
 
       if (!query || query.length < 2 || query.toLowerCase() === 'null') {
         if (searchTitleRow) searchTitleRow.style.display = 'none';
+        if (albumsShelf) albumsShelf.style.display = 'none';
+        if (albumsShelfRow) albumsShelfRow.innerHTML = '';
         resultsCount.textContent = '0 faixas';
         searchResultsList.innerHTML = '';
         return;
+      }
+
+      if (AppState.activeMultiSearchFilter === 'albums') {
+        if (albumsShelf) albumsShelf.style.display = 'none';
+        if (searchTitleRow) searchTitleRow.style.display = 'flex';
+        resultsCount.textContent = `${foundAlbums.length} ${foundAlbums.length === 1 ? 'álbum' : 'álbuns'}`;
+        searchResultsList.innerHTML = '';
+
+        if (foundAlbums.length === 0) {
+          searchResultsList.innerHTML = `
+            <div class="empty-state" style="padding:36px 20px;text-align:center;">
+              <p class="empty-state-text" style="font-size:0.98rem;font-weight:700;color:var(--text-muted);margin-bottom:6px;">
+                Nenhum álbum completo encontrado.
+              </p>
+              <p style="font-size:0.83rem;color:var(--text-dim);">
+                Tente buscar pelo nome do artista ou do disco, ou toque em "Álbuns" novamente para ver todas as músicas.
+              </p>
+            </div>
+          `;
+          return;
+        }
+
+        foundAlbums.forEach((alb) => {
+          if (typeof window.createAlbumRowElement === 'function') {
+            searchResultsList.appendChild(window.createAlbumRowElement(alb, false));
+          }
+        });
+        return;
+      }
+
+      if (albumsShelf && albumsShelfRow) {
+        if (AppState.activeMultiSearchFilter === 'all' && foundAlbums.length > 0) {
+          albumsShelf.style.display = 'block';
+          albumsShelfRow.innerHTML = '';
+          foundAlbums.slice(0, 12).forEach((alb) => {
+            if (typeof window.createAlbumStripCardElement === 'function') {
+              albumsShelfRow.appendChild(window.createAlbumStripCardElement(alb, false));
+            }
+          });
+        } else {
+          albumsShelf.style.display = 'none';
+        }
       }
 
       const filteredTracks = filterMultiSearchTracks(tracks, AppState.activeMultiSearchFilter);
@@ -14736,6 +15530,7 @@ const GENRE_ARTISTS = {
     function closeAllDropdowns() {
       document.querySelectorAll('.card-dropdown-menu.open').forEach(m => m.classList.remove('open'));
       document.querySelectorAll('.song-card.menu-open').forEach(c => c.classList.remove('menu-open'));
+      document.querySelectorAll('.album-track-row.menu-open').forEach(c => c.classList.remove('menu-open'));
       document.querySelectorAll('.card-more-wrapper.menu-open').forEach(w => w.classList.remove('menu-open'));
     }
 
@@ -17110,6 +17905,15 @@ const GENRE_ARTISTS = {
           }
         }
       });
+      document.querySelectorAll('.album-track-row').forEach(row => {
+        const rVid = row.getAttribute('data-videoid');
+        const rId = row.getAttribute('data-id');
+        const isCurrent = Boolean(AppState.currentTrack && (
+          (rVid && AppState.currentTrack.videoId && rVid === AppState.currentTrack.videoId) ||
+          (rId && rId === AppState.currentTrack.id)
+        ));
+        row.classList.toggle('now-playing', isCurrent);
+      });
       requestAnimationFrame(() => {
         refreshSelectedCardMarquees();
       });
@@ -17133,6 +17937,19 @@ const GENRE_ARTISTS = {
       if (openMenus.length > 0) {
         closeAllDropdowns();
         if (typeof window.restoreTvFocusAfterDropdown === 'function') window.restoreTvFocusAfterDropdown();
+        return true;
+      }
+      const albDetModal = document.getElementById('albumDetailModal');
+      if (albDetModal && albDetModal.classList.contains('open')) {
+        if (typeof window.closeAlbumDetailModal === 'function') window.closeAlbumDetailModal();
+        else albDetModal.classList.remove('open');
+        if (typeof window.scheduleTvFocusRefresh === 'function') window.scheduleTvFocusRefresh();
+        return true;
+      }
+      const topAlbModal = document.getElementById('topAlbumsModal');
+      if (topAlbModal && topAlbModal.classList.contains('open')) {
+        topAlbModal.classList.remove('open');
+        if (typeof window.scheduleTvFocusRefresh === 'function') window.scheduleTvFocusRefresh();
         return true;
       }
       const genreModal = document.getElementById('genreDetailModal');
@@ -21816,7 +22633,710 @@ const GENRE_ARTISTS = {
           }
         });
       }
+
+      if (typeof window.initAlbumFeatures === 'function') {
+        window.initAlbumFeatures();
+      }
     }
+
+    /* =====================================================================
+       TOP ÁLBUNS, BUSCA DE ÁLBUNS E TELA COMPLETA DO ÁLBUM
+       ===================================================================== */
+    window.initAlbumFeatures = function() {
+      if (window._albumFeaturesInitialized) return;
+      window._albumFeaturesInitialized = true;
+
+      const TOP_ALBUMS_CACHE_KEY = 'soundwave_top_albums_br_v1';
+      const TOP_ALBUMS_TTL_MS = 4 * 60 * 60 * 1000;
+
+      const topAlbumsRow = document.getElementById('discoverTopAlbumsRow');
+      const seeAllTopBtn = document.getElementById('seeAllTopAlbumsBtn');
+      const topAlbumsModal = document.getElementById('topAlbumsModal');
+      const closeTopAlbumsBtn = document.getElementById('closeTopAlbumsModalBtn');
+      const refreshTopAlbumsBtn = document.getElementById('refreshTopAlbumsBtn');
+      const topAlbumsModalLoading = document.getElementById('topAlbumsModalLoading');
+      const topAlbumsModalList = document.getElementById('topAlbumsModalList');
+
+      const albumModal = document.getElementById('albumDetailModal');
+      const albumTopBar = document.getElementById('albumDetailTopBar');
+      const albumStickyTitle = document.getElementById('albumStickyTitle');
+      const closeAlbumBtn = document.getElementById('closeAlbumDetailBtn');
+      const toggleAlbumFilterBtn = document.getElementById('toggleAlbumFilterBtn');
+      const albumFilterWrap = document.getElementById('albumTrackFilterWrap');
+      const albumFilterInput = document.getElementById('albumTrackFilterInput');
+      const albumHeroWrap = document.getElementById('albumHeroWrap');
+      const albumHeroCoverImg = document.getElementById('albumHeroCoverImg');
+      const albumHeroCoverPlaceholder = document.getElementById('albumHeroCoverPlaceholder');
+      const albumHeroTitle = document.getElementById('albumHeroTitle');
+      const albumHeroSubtitle = document.getElementById('albumHeroSubtitle');
+      const albumHeroStats = document.getElementById('albumHeroStats');
+      const albumPlayAllBtn = document.getElementById('albumPlayAllBtn');
+      const albumShuffleBtn = document.getElementById('albumShuffleBtn');
+      const albumFavAllBtn = document.getElementById('albumFavAllBtn');
+      const albumFavAllIcon = document.getElementById('albumFavAllIcon');
+      const albumFavAllLabel = document.getElementById('albumFavAllLabel');
+      const albumSavePlaylistBtn = document.getElementById('albumSavePlaylistBtn');
+      const albumShareBtn = document.getElementById('albumShareBtn');
+      const albumDetailLoading = document.getElementById('albumDetailLoading');
+      const albumTracksList = document.getElementById('albumTracksList');
+
+      let activeAlbumRequestToken = 0;
+
+      function extractAlbumAmbientColor(imgUrl) {
+        if (!albumHeroWrap) return;
+        const resetDefault = () => {
+          albumHeroWrap.style.removeProperty('--album-ambient-r');
+          albumHeroWrap.style.removeProperty('--album-ambient-g');
+          albumHeroWrap.style.removeProperty('--album-ambient-b');
+        };
+        if (!imgUrl) {
+          resetDefault();
+          return;
+        }
+        try {
+          const probe = new Image();
+          probe.crossOrigin = 'anonymous';
+          probe.onload = () => {
+            try {
+              const cv = document.createElement('canvas');
+              cv.width = 8;
+              cv.height = 8;
+              const ctx = cv.getContext('2d');
+              if (!ctx) { resetDefault(); return; }
+              ctx.drawImage(probe, 0, 0, 8, 8);
+              const d = ctx.getImageData(0, 0, 8, 8).data;
+              let rSum = 0, gSum = 0, bSum = 0, count = 0;
+              for (let i = 0; i < d.length; i += 4) {
+                if (d[i + 3] < 128) continue;
+                rSum += d[i];
+                gSum += d[i + 1];
+                bSum += d[i + 2];
+                count++;
+              }
+              if (count > 0) {
+                const r = Math.round(rSum / count);
+                const g = Math.round(gSum / count);
+                const b = Math.round(bSum / count);
+                albumHeroWrap.style.setProperty('--album-ambient-r', String(r));
+                albumHeroWrap.style.setProperty('--album-ambient-g', String(g));
+                albumHeroWrap.style.setProperty('--album-ambient-b', String(b));
+              }
+            } catch (_) {
+              resetDefault();
+            }
+          };
+          probe.onerror = resetDefault;
+          probe.src = imgUrl;
+        } catch (_) {
+          resetDefault();
+        }
+      }
+
+      window.createAlbumStripCardElement = function(album, showRank = true) {
+        const card = document.createElement('div');
+        card.className = 'album-strip-card';
+        card.setAttribute('data-browseid', album.browseId || '');
+        const rankHtml = (showRank && album.rank)
+          ? `<span class="album-rank-pill">#${album.rank}</span>`
+          : '';
+        card.innerHTML = `
+          <div class="album-strip-cover-wrap">
+            ${album.coverUrl
+              ? `<img src="${escapeHtml(album.coverUrl)}" alt="${escapeHtml(album.title || 'Álbum')}" loading="lazy" onerror="this.style.display='none';">`
+              : ''}
+            ${rankHtml}
+          </div>
+          <div class="album-strip-title">${escapeHtml(album.title || 'Álbum')}</div>
+          <div class="album-strip-artist">${escapeHtml(album.artist || 'Artista')}</div>
+        `;
+        card.addEventListener('click', () => {
+          window.openAlbumDetailModal(album);
+        });
+        return card;
+      };
+
+      window.createAlbumRowElement = function(album, showRank = true) {
+        const row = document.createElement('div');
+        row.className = 'album-list-row';
+        row.setAttribute('data-browseid', album.browseId || '');
+        const rankHtml = (showRank && album.rank)
+          ? `<div class="album-list-rank ${album.rank <= 3 ? 'top-3' : ''}">${album.rank}</div>`
+          : '';
+        const subText = album.subtitle || [album.artist, album.albumType || 'Álbum', album.year].filter(Boolean).join(' • ');
+        row.innerHTML = `
+          ${rankHtml}
+          <div class="album-list-cover">
+            ${album.coverUrl
+              ? `<img src="${escapeHtml(album.coverUrl)}" alt="${escapeHtml(album.title || 'Álbum')}" loading="lazy" onerror="this.style.display='none';">`
+              : '<svg class="ui-ico" style="opacity:0.45;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/></svg>'}
+          </div>
+          <div class="album-list-meta">
+            <div class="album-list-title">${escapeHtml(album.title || 'Álbum')}</div>
+            <div class="album-list-sub">${escapeHtml(subText || album.artist || 'Artista')}</div>
+          </div>
+          <svg style="width:18px;height:18px;fill:var(--text-dim);flex-shrink:0;" viewBox="0 0 24 24"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/></svg>
+        `;
+        row.addEventListener('click', () => {
+          window.openAlbumDetailModal(album);
+        });
+        return row;
+      };
+
+      function renderTopAlbumsViews(albums) {
+        const list = Array.isArray(albums) ? albums : [];
+        if (topAlbumsRow) {
+          topAlbumsRow.innerHTML = '';
+          if (list.length === 0) {
+            const msg = document.createElement('div');
+            msg.style.cssText = 'font-size:0.78rem;color:var(--text-dim);padding:10px 0;display:flex;align-items:center;gap:10px;';
+            msg.innerHTML = '<span>Não foi possível carregar Top Álbuns agora.</span>';
+            const retryBtn = document.createElement('button');
+            retryBtn.type = 'button';
+            retryBtn.className = 'albums-see-all-btn';
+            retryBtn.textContent = 'Tentar novamente';
+            retryBtn.addEventListener('click', () => window.loadDiscoverTopAlbums(true));
+            msg.appendChild(retryBtn);
+            topAlbumsRow.appendChild(msg);
+          } else {
+            list.slice(0, 15).forEach((alb, idx) => {
+              const item = { ...alb, rank: alb.rank || (idx + 1) };
+              topAlbumsRow.appendChild(window.createAlbumStripCardElement(item, true));
+            });
+          }
+        }
+        if (topAlbumsModalList) {
+          topAlbumsModalList.innerHTML = '';
+          if (list.length === 0) {
+            topAlbumsModalList.innerHTML = '<p style="font-size:0.84rem;color:var(--text-muted);text-align:center;padding:28px 12px;">Nenhum álbum disponível no momento. Toque em atualizar acima.</p>';
+          } else {
+            list.forEach((alb, idx) => {
+              const item = { ...alb, rank: alb.rank || (idx + 1) };
+              topAlbumsModalList.appendChild(window.createAlbumRowElement(item, true));
+            });
+          }
+        }
+      }
+
+      window.loadDiscoverTopAlbums = async function(forceRefresh = false) {
+        if (!forceRefresh) {
+          try {
+            const raw = localStorage.getItem(TOP_ALBUMS_CACHE_KEY);
+            if (raw) {
+              const parsed = JSON.parse(raw);
+              if (parsed && Array.isArray(parsed.items) && parsed.items.length > 0 && (Date.now() - (parsed.ts || 0)) < TOP_ALBUMS_TTL_MS) {
+                AppState.topAlbums = parsed.items;
+                renderTopAlbumsViews(parsed.items);
+                return parsed.items;
+              }
+            }
+          } catch (_) {}
+        }
+
+        if (topAlbumsModal && topAlbumsModal.classList.contains('open') && topAlbumsModalLoading) {
+          topAlbumsModalLoading.style.display = 'block';
+        }
+        const albums = await fetchTopAlbumsViaBridge(9000);
+        if (topAlbumsModalLoading) topAlbumsModalLoading.style.display = 'none';
+
+        if (Array.isArray(albums) && albums.length > 0) {
+          AppState.topAlbums = albums;
+          try {
+            localStorage.setItem(TOP_ALBUMS_CACHE_KEY, JSON.stringify({ ts: Date.now(), items: albums }));
+          } catch (_) {}
+          renderTopAlbumsViews(albums);
+          if (typeof window.scheduleTvFocusRefresh === 'function') window.scheduleTvFocusRefresh();
+          return albums;
+        } else {
+          if (!Array.isArray(AppState.topAlbums) || AppState.topAlbums.length === 0) {
+            renderTopAlbumsViews([]);
+          }
+          return AppState.topAlbums || [];
+        }
+      };
+
+      window.openTopAlbumsModal = function() {
+        if (!topAlbumsModal) return;
+        topAlbumsModal.classList.add('open');
+        topAlbumsModal.scrollTop = 0;
+        if (Array.isArray(AppState.topAlbums) && AppState.topAlbums.length > 0) {
+          renderTopAlbumsViews(AppState.topAlbums);
+        } else {
+          window.loadDiscoverTopAlbums(false);
+        }
+        if (typeof window.scheduleTvFocusRefresh === 'function') window.scheduleTvFocusRefresh();
+      };
+
+      if (seeAllTopBtn) {
+        seeAllTopBtn.addEventListener('click', () => window.openTopAlbumsModal());
+      }
+      if (closeTopAlbumsBtn && topAlbumsModal) {
+        closeTopAlbumsBtn.addEventListener('click', () => {
+          topAlbumsModal.classList.remove('open');
+          if (typeof window.scheduleTvFocusRefresh === 'function') window.scheduleTvFocusRefresh();
+        });
+      }
+      if (refreshTopAlbumsBtn) {
+        refreshTopAlbumsBtn.addEventListener('click', async () => {
+          showToast('🔄 Atualizando Top Álbuns...');
+          await window.loadDiscoverTopAlbums(true);
+        });
+      }
+
+      window.closeAlbumDetailModal = function() {
+        activeAlbumRequestToken++;
+        closeAllDropdowns();
+        if (albumModal) albumModal.classList.remove('open');
+        if (typeof window.scheduleTvFocusRefresh === 'function') window.scheduleTvFocusRefresh();
+      };
+
+      if (closeAlbumBtn) {
+        closeAlbumBtn.addEventListener('click', () => window.closeAlbumDetailModal());
+      }
+
+      if (albumModal && albumTopBar && albumStickyTitle) {
+        albumModal.addEventListener('scroll', () => {
+          const scrolled = albumModal.scrollTop > 180;
+          albumTopBar.classList.toggle('scrolled', scrolled);
+          albumStickyTitle.style.opacity = scrolled ? '1' : '0';
+        });
+      }
+
+      if (toggleAlbumFilterBtn && albumFilterWrap && albumFilterInput) {
+        toggleAlbumFilterBtn.addEventListener('click', () => {
+          const showing = albumFilterWrap.style.display === 'block';
+          if (showing) {
+            albumFilterWrap.style.display = 'none';
+            albumFilterInput.value = '';
+            renderAlbumTracklist('');
+          } else {
+            albumFilterWrap.style.display = 'block';
+            setTimeout(() => { try { albumFilterInput.focus(); } catch (_) {} }, 60);
+          }
+        });
+        albumFilterInput.addEventListener('input', () => {
+          renderAlbumTracklist(albumFilterInput.value || '');
+        });
+      }
+
+      function formatAlbumDurationStats(tracks, fallbackText = '') {
+        const list = Array.isArray(tracks) ? tracks : [];
+        if (fallbackText && fallbackText.trim().length > 0) return fallbackText.trim();
+        if (list.length === 0) return '';
+        const totalSecs = list.reduce((sum, t) => sum + (Number(t.duration) || 0), 0);
+        const countLabel = `${list.length} ${list.length === 1 ? 'música' : 'músicas'}`;
+        if (totalSecs <= 0) return countLabel;
+        const hrs = Math.floor(totalSecs / 3600);
+        const mins = Math.floor((totalSecs % 3600) / 60);
+        const durLabel = hrs > 0 ? `${hrs}h ${mins}min` : `${mins} min`;
+        return `${countLabel} • ${durLabel}`;
+      }
+
+      function updateAlbumFavButtonState() {
+        const tracks = AppState.currentAlbumTracks || [];
+        const allFav = tracks.length > 0 && tracks.every(t => isTrackFavorite(t));
+        if (albumFavAllBtn) albumFavAllBtn.classList.toggle('active', allFav);
+        if (albumFavAllIcon) {
+          albumFavAllIcon.style.fill = allFav ? 'currentColor' : 'none';
+        }
+        if (albumFavAllLabel) {
+          albumFavAllLabel.textContent = allFav ? 'Favoritado' : 'Favoritar';
+        }
+      }
+
+      function buildAlbumTrackRow(track, albumContext) {
+        const row = document.createElement('div');
+        const isCurrent = Boolean(
+          AppState.currentTrack &&
+          ((track.videoId && AppState.currentTrack.videoId && track.videoId === AppState.currentTrack.videoId) ||
+           track.id === AppState.currentTrack.id)
+        );
+        row.className = `album-track-row${isCurrent ? ' now-playing' : ''}`;
+        row.setAttribute('data-id', track.id);
+        row.setAttribute('data-videoid', track.videoId || '');
+
+        const isSaved = isTrackFavorite(track);
+        const durPart = track.durationText ? ` • ${track.durationText}` : (track.duration > 0 ? ` • ${formatTime(track.duration)}` : '');
+
+        row.innerHTML = `
+          <div class="album-track-num">${track.trackNumber || ''}</div>
+          <div class="album-track-meta">
+            <div class="album-track-title">${escapeHtml(track.title)}</div>
+            <div class="album-track-sub">${escapeHtml(track.artist || 'Artista')}${escapeHtml(durPart)}</div>
+          </div>
+          <div class="card-more-wrapper">
+            <button type="button" class="card-more-btn" title="Opções da faixa" aria-label="Opções de ${escapeHtml(track.title)}" style="width:48px;height:48px;min-width:48px;min-height:48px;display:flex;align-items:center;justify-content:center;">
+              <svg viewBox="0 0 24 24"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>
+            </button>
+            <div class="card-dropdown-menu">
+              <button type="button" class="card-dropdown-item menu-download-btn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--accent-blue);"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                <span>Baixar áudio (Soulseek)</span>
+              </button>
+              <button type="button" class="card-dropdown-item menu-play-next-btn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" style="color:var(--accent-blue);"><polygon points="6 5 14 12 6 19 6 5" fill="currentColor" stroke="none"/><line x1="17" y1="5" x2="17" y2="19"/></svg>
+                <span>Tocar a seguir</span>
+              </button>
+              <button type="button" class="card-dropdown-item menu-add-queue-btn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" style="color:#38BDF8;"><rect x="3" y="4.5" width="18" height="4.5" rx="2.25"/><line x1="3.5" y1="13.5" x2="20.5" y2="13.5"/><line x1="3.5" y1="18.5" x2="20.5" y2="18.5"/></svg>
+                <span>Adicionar à fila</span>
+              </button>
+              <button type="button" class="card-dropdown-item menu-add-playlist-btn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" style="color:#A78BFA;"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+                <span>Adicionar à playlist</span>
+              </button>
+              <button type="button" class="card-dropdown-item save-btn ${isSaved ? 'saved' : ''}">
+                <svg viewBox="0 0 24 24" style="color:${isSaved ? 'var(--accent-blue)' : '#9CA3AF'};"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                <span>${isSaved ? 'Nos Favoritos' : 'Favoritar'}</span>
+              </button>
+            </div>
+          </div>
+        `;
+
+        row.addEventListener('click', (e) => {
+          if (e && e.target && e.target.closest('.card-more-wrapper')) return;
+          if (e) e.stopPropagation();
+          playTrack(track, albumContext);
+        });
+
+        const moreBtn = row.querySelector('.card-more-btn');
+        const dropdownMenu = row.querySelector('.card-dropdown-menu');
+        if (moreBtn && dropdownMenu) {
+          moreBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const wasOpen = dropdownMenu.classList.contains('open');
+            closeAllDropdowns();
+            if (!wasOpen) {
+              const rect = moreBtn.getBoundingClientRect();
+              const spaceBelow = window.innerHeight - rect.bottom;
+              if (spaceBelow < 230 && rect.top > 230) {
+                dropdownMenu.style.top = 'auto';
+                dropdownMenu.style.bottom = 'calc(100% + 4px)';
+              } else {
+                dropdownMenu.style.top = 'calc(100% + 4px)';
+                dropdownMenu.style.bottom = 'auto';
+              }
+              row.classList.add('menu-open');
+              if (moreBtn.parentElement) moreBtn.parentElement.classList.add('menu-open');
+              dropdownMenu.classList.add('open');
+            }
+          });
+        }
+
+        row.querySelector('.menu-download-btn')?.addEventListener('click', (e) => {
+          e.stopPropagation();
+          closeAllDropdowns();
+          downloadYouTubeTrackViaSoulseek(track);
+        });
+        row.querySelector('.menu-play-next-btn')?.addEventListener('click', (e) => {
+          e.stopPropagation();
+          closeAllDropdowns();
+          if (typeof window.playTrackNextInQueue === 'function') window.playTrackNextInQueue(track);
+        });
+        row.querySelector('.menu-add-queue-btn')?.addEventListener('click', (e) => {
+          e.stopPropagation();
+          closeAllDropdowns();
+          if (typeof window.addTrackToQueue === 'function') window.addTrackToQueue(track);
+        });
+        row.querySelector('.menu-add-playlist-btn')?.addEventListener('click', (e) => {
+          e.stopPropagation();
+          closeAllDropdowns();
+          if (typeof window.openAddToPlaylistModal === 'function') window.openAddToPlaylistModal(track);
+        });
+        const saveBtn = row.querySelector('.save-btn');
+        if (saveBtn) {
+          saveBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            closeAllDropdowns();
+            toggleSaveTrack(track, saveBtn);
+            updateAlbumFavButtonState();
+          });
+        }
+
+        return row;
+      }
+
+      function renderAlbumTracklist(filterText = '') {
+        if (!albumTracksList) return;
+        const allTracks = Array.isArray(AppState.currentAlbumTracks) ? AppState.currentAlbumTracks : [];
+        const det = AppState.currentAlbumDetail;
+        const albumContext = tagCustomPlaylistContext(allTracks, {
+          id: det ? ('album_' + det.browseId) : null,
+          name: (det && det.title) || 'Álbum'
+        });
+
+        const cleanFilter = String(filterText || '').trim().toLowerCase();
+        const visibleTracks = cleanFilter
+          ? allTracks.filter(t =>
+              (t.title || '').toLowerCase().includes(cleanFilter) ||
+              (t.artist || '').toLowerCase().includes(cleanFilter)
+            )
+          : allTracks;
+
+        albumTracksList.innerHTML = '';
+        if (allTracks.length === 0) {
+          albumTracksList.innerHTML = '<p style="font-size:0.86rem;color:var(--text-muted);text-align:center;padding:24px 12px;">Nenhuma faixa encontrada neste álbum.</p>';
+          return;
+        }
+        if (visibleTracks.length === 0) {
+          albumTracksList.innerHTML = '<p style="font-size:0.86rem;color:var(--text-muted);text-align:center;padding:24px 12px;">Nenhuma música corresponde ao filtro.</p>';
+          return;
+        }
+
+        const frag = document.createDocumentFragment();
+        visibleTracks.forEach((tr) => {
+          frag.appendChild(buildAlbumTrackRow(tr, albumContext));
+        });
+        albumTracksList.appendChild(frag);
+        updateNowPlayingHighlight();
+      }
+
+      window.openAlbumDetailModal = async function(albumStub) {
+        if (!albumModal || !albumStub || !albumStub.browseId) return;
+        const reqToken = ++activeAlbumRequestToken;
+
+        closeAllDropdowns();
+        if (albumFilterWrap) albumFilterWrap.style.display = 'none';
+        if (albumFilterInput) albumFilterInput.value = '';
+        if (albumTopBar) albumTopBar.classList.remove('scrolled');
+        if (albumStickyTitle) {
+          albumStickyTitle.textContent = albumStub.title || 'Álbum';
+          albumStickyTitle.style.opacity = '0';
+        }
+        if (albumHeroTitle) albumHeroTitle.textContent = albumStub.title || 'Álbum';
+        const stubSub = albumStub.subtitle || [albumStub.artist, albumStub.albumType || 'Álbum', albumStub.year].filter(Boolean).join(' • ');
+        if (albumHeroSubtitle) albumHeroSubtitle.textContent = stubSub || albumStub.artist || '';
+        if (albumHeroStats) albumHeroStats.textContent = '';
+
+        if (albumHeroCoverImg && albumHeroCoverPlaceholder) {
+          if (albumStub.coverUrl) {
+            albumHeroCoverImg.src = albumStub.coverUrl;
+            albumHeroCoverImg.style.display = 'block';
+            albumHeroCoverPlaceholder.style.display = 'none';
+            extractAlbumAmbientColor(albumStub.coverUrl);
+          } else {
+            albumHeroCoverImg.style.display = 'none';
+            albumHeroCoverPlaceholder.style.display = 'block';
+            extractAlbumAmbientColor('');
+          }
+        }
+
+        AppState.currentAlbumDetail = { ...albumStub };
+        AppState.currentAlbumTracks = [];
+        updateAlbumFavButtonState();
+        if (albumTracksList) albumTracksList.innerHTML = '';
+        if (albumDetailLoading) albumDetailLoading.style.display = 'block';
+
+        albumModal.classList.add('open');
+        albumModal.scrollTop = 0;
+        if (typeof window.scheduleTvFocusRefresh === 'function') window.scheduleTvFocusRefresh();
+
+        const detail = await fetchYouTubeAlbumDetailViaBridge(albumStub.browseId, 9500);
+        if (reqToken !== activeAlbumRequestToken) return;
+        if (albumDetailLoading) albumDetailLoading.style.display = 'none';
+
+        if (!detail || !Array.isArray(detail.tracks) || detail.tracks.length === 0) {
+          if (albumTracksList) {
+            albumTracksList.innerHTML = '<p style="font-size:0.86rem;color:var(--text-muted);text-align:center;padding:28px 16px;">Não foi possível carregar as faixas deste álbum no momento.</p>';
+          }
+          return;
+        }
+
+        const finalTitle = detail.title || albumStub.title || 'Álbum';
+        const finalArtist = detail.artist || albumStub.artist || 'Artista';
+        const finalCover = detail.coverUrl || albumStub.coverUrl || '';
+        const fullSubtitle = detail.subtitle
+          ? `${finalArtist} • ${detail.subtitle}`
+          : [finalArtist, albumStub.albumType || 'Álbum', detail.year || albumStub.year].filter(Boolean).join(' • ');
+
+        const mappedTracks = detail.tracks.map((t, idx) => ({
+          id: `yt_${t.videoId}`,
+          videoId: t.videoId,
+          title: t.title || `Faixa ${idx + 1}`,
+          artist: t.artist || finalArtist,
+          channelTitle: t.artist || finalArtist,
+          album: finalTitle,
+          coverUrl: t.coverUrl || finalCover || `https://i.ytimg.com/vi/${t.videoId}/hqdefault.jpg`,
+          source: 'YouTube Music',
+          sourceKey: 'youtube',
+          contentType: 'video',
+          availabilityType: 'youtube',
+          canPlayDirect: true,
+          canDownloadDirect: false,
+          isVideo: true,
+          isPreview: false,
+          isTorrent: false,
+          format: 'YouTube Music',
+          size: t.durationText || (t.duration > 0 ? formatTime(t.duration) : 'Música'),
+          seeders: 0,
+          leechers: 0,
+          duration: Number(t.duration) || 0,
+          durationText: t.durationText || '',
+          trackNumber: Number(t.trackNumber) || (idx + 1),
+          playsText: t.playsText || '',
+          audioUrl: `https://soundwave.app/yt_embed?v=${encodeURIComponent(t.videoId)}`,
+          magnet: null,
+          torrentUrl: null,
+          actionType: 'youtube'
+        }));
+
+        AppState.currentAlbumDetail = {
+          ...albumStub,
+          ...detail,
+          title: finalTitle,
+          artist: finalArtist,
+          coverUrl: finalCover
+        };
+        AppState.currentAlbumTracks = mappedTracks;
+
+        if (albumStickyTitle) albumStickyTitle.textContent = finalTitle;
+        if (albumHeroTitle) albumHeroTitle.textContent = finalTitle;
+        if (albumHeroSubtitle) albumHeroSubtitle.textContent = fullSubtitle;
+        if (albumHeroStats) albumHeroStats.textContent = formatAlbumDurationStats(mappedTracks, detail.secondSubtitle);
+
+        if (finalCover && albumHeroCoverImg && albumHeroCoverPlaceholder) {
+          albumHeroCoverImg.src = finalCover;
+          albumHeroCoverImg.style.display = 'block';
+          albumHeroCoverPlaceholder.style.display = 'none';
+          extractAlbumAmbientColor(finalCover);
+        }
+
+        updateAlbumFavButtonState();
+        renderAlbumTracklist(albumFilterInput ? albumFilterInput.value : '');
+        if (typeof window.scheduleTvFocusRefresh === 'function') window.scheduleTvFocusRefresh();
+      };
+
+      if (albumPlayAllBtn) {
+        albumPlayAllBtn.addEventListener('click', () => {
+          const tracks = AppState.currentAlbumTracks || [];
+          const det = AppState.currentAlbumDetail;
+          if (tracks.length === 0) {
+            showToast('Aguarde o carregamento das faixas.');
+            return;
+          }
+          AppState.isShuffle = false;
+          const shufBtn = document.getElementById('shuffleBtn');
+          if (shufBtn) shufBtn.classList.remove('active');
+          const ctx = tagCustomPlaylistContext(tracks, {
+            id: det ? ('album_' + det.browseId) : null,
+            name: (det && det.title) || 'Álbum'
+          });
+          playTrack(tracks[0], ctx);
+        });
+      }
+
+      if (albumShuffleBtn) {
+        albumShuffleBtn.addEventListener('click', () => {
+          const tracks = AppState.currentAlbumTracks || [];
+          const det = AppState.currentAlbumDetail;
+          if (tracks.length === 0) {
+            showToast('Aguarde o carregamento das faixas.');
+            return;
+          }
+          AppState.isShuffle = true;
+          const shufBtn = document.getElementById('shuffleBtn');
+          if (shufBtn) shufBtn.classList.add('active');
+          const randomIdx = Math.floor(Math.random() * tracks.length);
+          const ctx = tagCustomPlaylistContext(tracks, {
+            id: det ? ('album_' + det.browseId) : null,
+            name: (det && det.title) || 'Álbum'
+          });
+          playTrack(tracks[randomIdx], ctx);
+          if (typeof rebuildShuffledUpcomingOrder === 'function') {
+            rebuildShuffledUpcomingOrder(true);
+          }
+          showToast('🔀 Reproduzindo álbum em modo aleatório');
+        });
+      }
+
+      if (albumFavAllBtn) {
+        albumFavAllBtn.addEventListener('click', () => {
+          const tracks = AppState.currentAlbumTracks || [];
+          if (tracks.length === 0) return;
+          if (!Array.isArray(AppState.favorites)) AppState.favorites = [];
+          const missing = tracks.filter(t => !isTrackFavorite(t));
+          if (missing.length === 0) {
+            // Desfavorita todas as faixas do álbum
+            const keys = new Set(tracks.map(t => t.videoId || t.id));
+            AppState.favorites = AppState.favorites.filter(f => f && !keys.has(f.videoId || f.id));
+            saveFavoritesToStorage();
+            AppState.favoritesDirty = true;
+            if (typeof window.refreshFavoritesTab === 'function') window.refreshFavoritesTab();
+            updateAlbumFavButtonState();
+            renderAlbumTracklist(albumFilterInput ? albumFilterInput.value : '');
+            showToast('Faixas do álbum removidas dos Favoritos.');
+          } else {
+            missing.forEach(t => {
+              AppState.favorites.unshift({ ...t });
+            });
+            saveFavoritesToStorage();
+            AppState.favoritesDirty = true;
+            if (typeof window.refreshFavoritesTab === 'function') window.refreshFavoritesTab();
+            updateAlbumFavButtonState();
+            renderAlbumTracklist(albumFilterInput ? albumFilterInput.value : '');
+            showToast(`❤️ ${missing.length} faixa(s) adicionada(s) aos Favoritos!`);
+          }
+        });
+      }
+
+      if (albumSavePlaylistBtn) {
+        albumSavePlaylistBtn.addEventListener('click', () => {
+          const tracks = AppState.currentAlbumTracks || [];
+          const det = AppState.currentAlbumDetail;
+          if (!det || tracks.length === 0) {
+            showToast('Aguarde o carregamento do álbum.');
+            return;
+          }
+          if (!Array.isArray(AppState.playlists)) AppState.playlists = [];
+          const plId = 'album_pl_' + det.browseId;
+          const existing = AppState.playlists.find(p => p && p.id === plId);
+          if (existing) {
+            existing.tracks = tracks.map(t => ({ ...t }));
+            existing.name = det.title || existing.name;
+            existing.desc = `${det.artist || 'Artista'} • Álbum`;
+            showToast(`💾 Playlist "${existing.name}" atualizada!`);
+          } else {
+            AppState.playlists.unshift({
+              id: plId,
+              name: det.title || 'Álbum',
+              desc: `${det.artist || 'Artista'} • Álbum`,
+              createdAt: Date.now(),
+              tracks: tracks.map(t => ({ ...t }))
+            });
+            showToast(`💾 Álbum salvo em Playlists!`);
+          }
+          saveHistoryToStorage();
+          if (typeof updatePlaylistCountBadges === 'function') updatePlaylistCountBadges();
+          if (typeof window.renderFavPlaylistsView === 'function') window.renderFavPlaylistsView();
+          AppState.homeDirty = true;
+          renderHomeTab();
+        });
+      }
+
+      if (albumShareBtn) {
+        albumShareBtn.addEventListener('click', async () => {
+          const det = AppState.currentAlbumDetail;
+          if (!det) return;
+          const shareUrl = det.playlistId
+            ? `https://music.youtube.com/playlist?list=${encodeURIComponent(det.playlistId)}`
+            : `https://music.youtube.com/browse/${encodeURIComponent(det.browseId || '')}`;
+          const shareText = `${det.title || 'Álbum'} - ${det.artist || ''} no SoundWave`;
+          try {
+            if (navigator.share) {
+              await navigator.share({ title: det.title || 'Álbum', text: shareText, url: shareUrl });
+              return;
+            }
+          } catch (_) {}
+          try {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              await navigator.clipboard.writeText(shareUrl);
+              showToast('🔗 Link do álbum copiado!');
+              return;
+            }
+          } catch (_) {}
+          showToast('🔗 Link: ' + shareUrl);
+        });
+      }
+    };
 
     function setupDiscoverEventListeners() {
       // Botão Atualizar manual
@@ -22027,6 +23547,12 @@ const GENRE_ARTISTS = {
         const pModal = document.getElementById('playerModal');
         if (pModal && pModal.classList.contains('open')) return pModal;
 
+        const albDetModal = document.getElementById('albumDetailModal');
+        if (albDetModal && albDetModal.classList.contains('open')) return albDetModal;
+
+        const topAlbModal = document.getElementById('topAlbumsModal');
+        if (topAlbModal && topAlbModal.classList.contains('open')) return topAlbModal;
+
         const genreModal = document.getElementById('genreDetailModal');
         if (genreModal && genreModal.classList.contains('open')) return genreModal;
 
@@ -22043,6 +23569,22 @@ const GENRE_ARTISTS = {
           '#discoverSearchShortcut',
           '.genre-tile-card',
           '#aiCuratorHeroCard',
+          '#seeAllTopAlbumsBtn',
+          '.album-strip-card',
+          '.album-list-row',
+          '#closeTopAlbumsModalBtn',
+          '#refreshTopAlbumsBtn',
+          '#closeAlbumDetailBtn',
+          '#toggleAlbumFilterBtn',
+          '#albumTrackFilterInput',
+          '#albumPlayAllBtn',
+          '#albumShuffleBtn',
+          '#albumFavAllBtn',
+          '#albumSavePlaylistBtn',
+          '#albumShareBtn',
+          '.album-track-row',
+          '.album-track-row .card-more-btn',
+          '#searchSeeAllAlbumsBtn',
           '#closeAiModalBtn',
           '.pill-switch-btn',
           '.ai-moment-btn',
@@ -22222,6 +23764,10 @@ const GENRE_ARTISTS = {
           setTvFocus(scope.querySelector('.queue-item-card') || document.getElementById('closeQueueOverlayBtn') || list[0], false);
         } else if (scope.id === 'lyricsOverlayPanel') {
           setTvFocus(scope.querySelector('.lyric-line.active') || scope.querySelector('.lyrics-line-item.active') || document.getElementById('closeLyricsOverlayBtn') || list[0], false);
+        } else if (scope.id === 'albumDetailModal') {
+          setTvFocus(document.getElementById('albumPlayAllBtn') || scope.querySelector('.album-track-row') || list[0], false);
+        } else if (scope.id === 'topAlbumsModal') {
+          setTvFocus(scope.querySelector('.album-list-row') || document.getElementById('refreshTopAlbumsBtn') || list[0], false);
         } else if (scope.id === 'genreDetailModal') {
           setTvFocus(scope.querySelector('.song-card') || document.getElementById('refreshGenreSongsBtn') || list[0], false);
         } else if (scope.id === 'aiCuratorModal') {
