@@ -1,8 +1,8 @@
 {
-  "versionCode": 15,
-  "versionName": "1.5.1",
-  "releaseName": "SoundWave v1.5.1",
+  "versionCode": 16,
+  "versionName": "1.5.2",
+  "releaseName": "SoundWave v1.5.2",
   "releaseDate": "2026-12-28",
-  "changelog": "• Nova seção 'Ao vivo' na aba Descobrir com as principais rádios ao vivo do Brasil em blocos quadrados com logotipo\n• Streaming ao vivo sem ocupar cache do aparelho + leitura automática de música/programa tocando agora (ICY) quando disponível",
+  "changelog": "• Correção definitiva no carregamento infinito das rádios ao vivo (resolução automática de redirecionamentos, cabeçalhos ICY e timeout de 6,5s)\n• Fallback automático para o motor de áudio HTML5 quando uma transmissão AAC+ falha no MediaPlayer nativo\n• Lista atualizada com estações brasileiras rápidas e verificadas",
   "apkName": "soundwave-pwa/soundwave.apk"
 }

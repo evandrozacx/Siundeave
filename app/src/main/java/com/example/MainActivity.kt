@@ -3963,6 +3963,7 @@ class MainActivity : ComponentActivity() {
     private var currentPfd: android.os.ParcelFileDescriptor? = null
     private var progressJob: kotlinx.coroutines.Job? = null
     private var playAudioJob: kotlinx.coroutines.Job? = null
+    private var liveRadioPrepareTimeoutJob: kotlinx.coroutines.Job? = null
     @Volatile private var nativeSpeed: Float = 1.0f
     @Volatile private var nativePlayGeneration: Long = 0L
     @Volatile private var nativePauseRequested: Boolean = false
@@ -3988,6 +3989,8 @@ class MainActivity : ComponentActivity() {
 
     private fun stopAndReleaseMediaPlayer() {
       progressJob?.cancel()
+      liveRadioPrepareTimeoutJob?.cancel()
+      liveRadioPrepareTimeoutJob = null
       isNativePrepared = false
       releaseEqualizer()
       try {
@@ -4011,6 +4014,7 @@ class MainActivity : ComponentActivity() {
 
     @JavascriptInterface
     fun playLiveRadioNative(url: String): Boolean {
+      Log.d("SoundWaveRadio", "playLiveRadioNative: $url")
       return playAudioNativeInternal(url, isLiveStream = true)
     }
 
@@ -4026,6 +4030,8 @@ class MainActivity : ComponentActivity() {
       mediaServiceStoppedByUser = false
       isNativePrepared = false
       playAudioJob?.cancel()
+      liveRadioPrepareTimeoutJob?.cancel()
+      liveRadioPrepareTimeoutJob = null
       playAudioJob = lifecycleScope.launch(Dispatchers.IO) {
         withContext(Dispatchers.Main) {
           stopAndReleaseMediaPlayer()
@@ -4037,6 +4043,12 @@ class MainActivity : ComponentActivity() {
         var pfdToUse: android.os.ParcelFileDescriptor? = null
         var localPath: String? = null
         var resolvedStreamUrl: String = url
+        var liveHttpErrorCode: Int = 0
+        val liveHeaders = mapOf(
+            "User-Agent" to "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/120.0.0.0 Mobile Safari/537.36",
+            "Icy-MetaData" to "0",
+            "Accept" to "*/*"
+        )
 
         try {
           if (url.startsWith("content://")) {
@@ -4046,8 +4058,44 @@ class MainActivity : ComponentActivity() {
               Log.w("SoundWave", "Failed to open PFD for content URI: ${e.message}")
             }
           } else if (isLiveStream && (url.startsWith("http://") || url.startsWith("https://"))) {
-            // Rádio ao vivo: NÃO fazer cache em disco (stream infinito) e NÃO enviar header Range
-            resolvedStreamUrl = url
+            // Rádio ao vivo: NÃO fazer cache em disco (stream infinito), NÃO enviar Range,
+            // mas resolver redirecionamentos 302 e validar status HTTP rapidamente antes do MediaPlayer.
+            try {
+              val radioClient =
+                  okHttpClient.newBuilder()
+                      .connectTimeout(4, java.util.concurrent.TimeUnit.SECONDS)
+                      .readTimeout(4, java.util.concurrent.TimeUnit.SECONDS)
+                      .followRedirects(true)
+                      .followSslRedirects(true)
+                      .build()
+              val radioReq =
+                  Request.Builder()
+                      .url(url)
+                      .header("User-Agent", liveHeaders["User-Agent"]!!)
+                      .header("Icy-MetaData", "0")
+                      .header("Accept", "*/*")
+                      .build()
+              radioClient.newCall(radioReq).execute().use { resp ->
+                resolvedStreamUrl = resp.request.url.toString()
+                val code = resp.code
+                val ct = resp.header("Content-Type") ?: ""
+                Log.d("SoundWaveRadio", "Probe HTTP $code | ct=$ct | final=$resolvedStreamUrl")
+                if (code >= 400) {
+                  liveHttpErrorCode = code
+                }
+              }
+            } catch (e: Exception) {
+              Log.w("SoundWaveRadio", "Live redirect probe failed for $url: ${e.message}")
+              resolvedStreamUrl = url
+            }
+
+            if (liveHttpErrorCode >= 400) {
+              if (isActive && myGen == nativePlayGeneration) {
+                Log.e("SoundWaveRadio", "Aborting MediaPlayer for live stream HTTP $liveHttpErrorCode: $url")
+                notifyNativeAudioError(-1001, liveHttpErrorCode)
+              }
+              return@launch
+            }
           } else if (url.startsWith("http://") || url.startsWith("https://")) {
             val hash = Math.abs(url.hashCode())
             val ext = if (url.contains(".m4a", true)) ".m4a" else ".mp3"
@@ -4148,7 +4196,11 @@ class MainActivity : ComponentActivity() {
                 player.setDataSource(localPath)
               } else {
                 if (resolvedStreamUrl.startsWith("http")) {
-                  player.setDataSource(resolvedStreamUrl)
+                  if (isLiveStream) {
+                    player.setDataSource(applicationContext, Uri.parse(resolvedStreamUrl), liveHeaders)
+                  } else {
+                    player.setDataSource(resolvedStreamUrl)
+                  }
                 } else {
                   player.setDataSource(applicationContext, uri)
                 }
@@ -4161,6 +4213,8 @@ class MainActivity : ComponentActivity() {
             player.setOnPreparedListener {
               try {
                 if (mediaPlayer != player || myGen != nativePlayGeneration) return@setOnPreparedListener
+                liveRadioPrepareTimeoutJob?.cancel()
+                liveRadioPrepareTimeoutJob = null
                 isNativePrepared = true
                 val dur = if (isLiveStream) 0.0 else (player.duration / 1000.0).coerceAtLeast(0.0)
                 if (nativePauseRequested) {
@@ -4214,6 +4268,8 @@ class MainActivity : ComponentActivity() {
             player.setOnErrorListener { _, what, extra ->
               try {
                 if (mediaPlayer != player || myGen != nativePlayGeneration) return@setOnErrorListener true
+                liveRadioPrepareTimeoutJob?.cancel()
+                liveRadioPrepareTimeoutJob = null
                 isNativePrepared = false
                 isAudioPlaying = false
                 progressJob?.cancel()
@@ -4224,6 +4280,17 @@ class MainActivity : ComponentActivity() {
             }
 
             player.prepareAsync()
+            if (isLiveStream) {
+              liveRadioPrepareTimeoutJob?.cancel()
+              liveRadioPrepareTimeoutJob = lifecycleScope.launch(Dispatchers.Main) {
+                delay(6500)
+                if (mediaPlayer == player && myGen == nativePlayGeneration && !isNativePrepared) {
+                  Log.w("SoundWaveRadio", "MediaPlayer prepareAsync timed out after 6500ms: $resolvedStreamUrl")
+                  stopAndReleaseMediaPlayer()
+                  notifyNativeAudioError(-1004, -1)
+                }
+              }
+            }
           } catch (e: Exception) {
             Log.e("SoundWave", "Error setting up MediaPlayer: ${e.message}")
             stopAndReleaseMediaPlayer()
@@ -4313,6 +4380,8 @@ class MainActivity : ComponentActivity() {
       isAudioPlaying = false
       playAudioJob?.cancel()
       progressJob?.cancel()
+      liveRadioPrepareTimeoutJob?.cancel()
+      liveRadioPrepareTimeoutJob = null
       val stopAction = Runnable {
         stopAndReleaseMediaPlayer()
         abandonAudioFocus()

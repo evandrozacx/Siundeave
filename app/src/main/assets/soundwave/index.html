@@ -8913,11 +8913,11 @@
             </div>
             <div style="min-width:0;flex:1;">
               <h3 class="settings-row-title">Versão do Aplicativo</h3>
-              <p id="settingsAppVersionDesc" class="settings-row-desc">SoundWave v1.5.1 (Build 15)</p>
+              <p id="settingsAppVersionDesc" class="settings-row-desc">SoundWave v1.5.2 (Build 16)</p>
             </div>
           </div>
           <button type="button" id="settingsVersionCheckBtn" data-testid="settings_version_check_btn" class="settings-pill-btn" title="Verificar atualizações">
-            <span id="settingsAppVersionText">v1.5.1</span>
+            <span id="settingsAppVersionText">v1.5.2</span>
           </button>
         </div>
       </div>
@@ -10510,16 +10510,16 @@ const GENRE_ARTISTS = {
         } catch (_) {}
       }
       return {
-        versionName: '1.5.1',
-        versionCode: 15,
+        versionName: '1.5.2',
+        versionCode: 16,
         githubRepo: localStorage.getItem('soundwave_github_repo') || 'evandrozacx/Siundeave'
       };
     }
 
     function syncSettingsVersionUI() {
       const vData = getAppVersionData();
-      const vName = vData.versionName || '1.5.1';
-      const vCode = vData.versionCode || 15;
+      const vName = vData.versionName || '1.5.2';
+      const vCode = vData.versionCode || 16;
       const settingsVerText = document.getElementById('settingsAppVersionText');
       if (settingsVerText) {
         settingsVerText.textContent = 'v' + vName;
@@ -15280,7 +15280,7 @@ const GENRE_ARTISTS = {
           window.showAppAlert({
             title: 'Sem conexão com o Soulseek',
             message: `Não foi possível acessar ${getSoulseekApiDisplayUrl()}. Verifique se o servidor está online e acessível.`,
-            detail: `${currentEndpoint}\n${reason}\n[v1.5.1 | bridge=${hasNativeHttp ? 'ok' : 'no'}]`,
+            detail: `${currentEndpoint}\n${reason}\n[v1.5.2 | bridge=${hasNativeHttp ? 'ok' : 'no'}]`,
             tone: 'warning'
           });
         }
@@ -17063,7 +17063,7 @@ const GENRE_ARTISTS = {
             }).catch(() => {});
           }
           const hasNativeHttp = Boolean(window.AndroidTorrentBridge && typeof window.AndroidTorrentBridge.httpRequestNativeAsync === 'function');
-          const errMsg = `${err && err.message ? err.message : 'Erro de rede na porta 5032'} [v1.5.1 | bridge=${hasNativeHttp ? 'ok' : 'no'}]`;
+          const errMsg = `${err && err.message ? err.message : 'Erro de rede na porta 5032'} [v1.5.2 | bridge=${hasNativeHttp ? 'ok' : 'no'}]`;
           setSoulseekTransferError(`Não foi possível puxar "${termoLimpo}"`, errMsg);
           console.warn('Erro ao baixar música do YouTube via Soulseek:', err);
           showToast(`⚠️ ${errMsg}`);
@@ -18197,10 +18197,60 @@ const GENRE_ARTISTS = {
         }
       });
 
+      window.clearLiveRadioBootTimer = function() {
+        if (window._liveRadioBootTimer) {
+          clearTimeout(window._liveRadioBootTimer);
+          window._liveRadioBootTimer = null;
+        }
+      };
+
+      window.startLiveRadioBootTimer = function(timeoutMs = 8500) {
+        window.clearLiveRadioBootTimer();
+        window._liveRadioBootTimer = setTimeout(() => {
+          window._liveRadioBootTimer = null;
+          if (!AppState.currentTrack || !AppState.currentTrack.isLiveRadio) return;
+          const miniLoading = document.getElementById('miniLoadingOverlay');
+          const modalLoading = document.getElementById('modalLoadingOverlay');
+          const stillLoading = Boolean(
+            (miniLoading && miniLoading.classList.contains('visible')) ||
+            (modalLoading && modalLoading.classList.contains('visible'))
+          );
+          if (stillLoading || !AppState.isPlaying) {
+            showPlayerLoading(false);
+            AppState.isPlaying = false;
+            updatePlayIcons(false);
+            stopVisualizer();
+            if (typeof window.syncLiveRadioPlayingState === 'function') window.syncLiveRadioPlayingState();
+            showToast('⚠️ Tempo esgotado ao conectar à rádio. Tente outra estação.');
+          }
+        }, timeoutMs);
+      };
+
+      function markLiveRadioHtml5Ready() {
+        window.clearLiveRadioBootTimer();
+        showPlayerLoading(false);
+        if (AppState.currentTrack && AppState.currentTrack.isLiveRadio) {
+          if (currentTimeEl) currentTimeEl.textContent = 'AO VIVO';
+          if (totalDurationEl) totalDurationEl.textContent = 'Rádio';
+          if (miniProgressBar) miniProgressBar.style.width = '100%';
+          if (timelineSlider) timelineSlider.value = 100;
+        }
+        AppState.isPlaying = true;
+        updatePlayIcons(true);
+        startVisualizer();
+        updateNowPlayingHighlight();
+        if (typeof window.syncLiveRadioPlayingState === 'function') window.syncLiveRadioPlayingState();
+      }
+
       // HTML5 Events
       audio.addEventListener('play', () => {
+        window.clearLiveRadioBootTimer();
         showPlayerLoading(false);
         if (activeAudioMode === 'html5') {
+          if (AppState.currentTrack && AppState.currentTrack.isLiveRadio) {
+            markLiveRadioHtml5Ready();
+            return;
+          }
           AppState.isPlaying = true;
           updatePlayIcons(true);
           startVisualizer();
@@ -18210,7 +18260,11 @@ const GENRE_ARTISTS = {
       });
 
       audio.addEventListener('playing', () => {
+        window.clearLiveRadioBootTimer();
         showPlayerLoading(false);
+        if (activeAudioMode === 'html5' && AppState.currentTrack && AppState.currentTrack.isLiveRadio) {
+          markLiveRadioHtml5Ready();
+        }
       });
 
       audio.addEventListener('pause', () => {
@@ -18262,11 +18316,20 @@ const GENRE_ARTISTS = {
         }
       });
 
-      // Falha do HTML5 Audio -> Fallback Imediato para o Android MediaPlayer Nativo
+      // Falha do HTML5 Audio -> Fallback Imediato para o Android MediaPlayer Nativo (exceto rádio ao vivo)
       audio.addEventListener('error', (e) => {
+        window.clearLiveRadioBootTimer();
         showPlayerLoading(false);
         console.warn('HTML5 Audio error event:', e);
         const currentTrack = AppState.currentTrack;
+        if (currentTrack && currentTrack.isLiveRadio) {
+          AppState.isPlaying = false;
+          updatePlayIcons(false);
+          stopVisualizer();
+          if (typeof window.syncLiveRadioPlayingState === 'function') window.syncLiveRadioPlayingState();
+          showToast('⚠️ Não foi possível conectar a essa rádio agora.');
+          return;
+        }
         if (currentTrack && currentTrack.audioUrl && !currentTrack.audioUrl.startsWith('blob:') &&
             !currentTrack.isVideo && currentTrack.sourceKey !== 'youtube' &&
             window.AndroidTorrentBridge && typeof window.AndroidTorrentBridge.playAudioNative === 'function') {
@@ -18304,6 +18367,7 @@ const GENRE_ARTISTS = {
 
       // Registrar Callbacks do Android MediaPlayer Nativo
       window.onNativeAudioPrepared = function(durationSecs, shouldAutoPlay = true) {
+        if (typeof window.clearLiveRadioBootTimer === 'function') window.clearLiveRadioBootTimer();
         showPlayerLoading(false);
         const isLive = Boolean(AppState.currentTrack && AppState.currentTrack.isLiveRadio);
         AppState.nativeDuration = isLive ? 0 : durationSecs;
@@ -18372,8 +18436,58 @@ const GENRE_ARTISTS = {
       let lastErrorTime = 0;
 
       window.onNativeAudioError = function(what, extra) {
-        showPlayerLoading(false);
+        if (typeof window.clearLiveRadioBootTimer === 'function') window.clearLiveRadioBootTimer();
         console.warn('Native MediaPlayer error:', what, extra);
+
+        // Rádio ao vivo: fallback automático para HTML5 <audio> (suporta AAC+ / HE-AACv2 e 302 no WebView)
+        if (AppState.currentTrack && AppState.currentTrack.isLiveRadio) {
+          const radioTrack = AppState.currentTrack;
+          if (!radioTrack._triedHtml5Fallback && radioTrack.audioUrl) {
+            radioTrack._triedHtml5Fallback = true;
+            console.log('Rádio ao vivo: alternando para motor HTML5 Audio...', radioTrack.audioUrl);
+            activeAudioMode = 'html5';
+            try { audio.removeAttribute('crossorigin'); } catch (_) {}
+            audio.preload = 'auto';
+            audio.src = radioTrack.audioUrl;
+            showPlayerLoading(true);
+            if (typeof window.startLiveRadioBootTimer === 'function') window.startLiveRadioBootTimer(8500);
+            const p = audio.play();
+            if (p !== undefined) {
+              p.then(() => {
+                if (typeof window.clearLiveRadioBootTimer === 'function') window.clearLiveRadioBootTimer();
+                showPlayerLoading(false);
+                if (currentTimeEl) currentTimeEl.textContent = 'AO VIVO';
+                if (totalDurationEl) totalDurationEl.textContent = 'Rádio';
+                if (miniProgressBar) miniProgressBar.style.width = '100%';
+                if (timelineSlider) timelineSlider.value = 100;
+                AppState.isPlaying = true;
+                updatePlayIcons(true);
+                startVisualizer();
+                updateNowPlayingHighlight();
+                if (typeof window.syncLiveRadioPlayingState === 'function') window.syncLiveRadioPlayingState();
+              }).catch(err => {
+                if (typeof window.clearLiveRadioBootTimer === 'function') window.clearLiveRadioBootTimer();
+                showPlayerLoading(false);
+                AppState.isPlaying = false;
+                updatePlayIcons(false);
+                stopVisualizer();
+                if (typeof window.syncLiveRadioPlayingState === 'function') window.syncLiveRadioPlayingState();
+                console.warn('HTML5 fallback rádio falhou:', err);
+                showToast('⚠️ Não foi possível conectar a essa rádio agora.');
+              });
+            }
+            return;
+          }
+          showPlayerLoading(false);
+          AppState.isPlaying = false;
+          updatePlayIcons(false);
+          stopVisualizer();
+          if (typeof window.syncLiveRadioPlayingState === 'function') window.syncLiveRadioPlayingState();
+          showToast('⚠️ Não foi possível conectar a essa rádio agora.');
+          return;
+        }
+
+        showPlayerLoading(false);
         AppState.isPlaying = false;
         updatePlayIcons(false);
         stopVisualizer();
@@ -19076,11 +19190,16 @@ const GENRE_ARTISTS = {
 
       const isBlob = String(streamUrl).startsWith('blob:');
       const isLiveRadio = Boolean(track && track.isLiveRadio);
+      if (typeof window.clearLiveRadioBootTimer === 'function') window.clearLiveRadioBootTimer();
+      if (isLiveRadio) {
+        track._triedHtml5Fallback = false;
+      }
 
-      // No Android, executa via player nativo (rádios ao vivo usam modo sem cache em disco!)
+      // No Android, executa via player nativo (rádios ao vivo usam modo sem cache em disco + timeout + fallback HTML5!)
       if (!isBlob && window.AndroidTorrentBridge) {
         if (isLiveRadio && typeof window.AndroidTorrentBridge.playLiveRadioNative === 'function') {
           activeAudioMode = 'native';
+          if (typeof window.startLiveRadioBootTimer === 'function') window.startLiveRadioBootTimer(10000);
           const ok = window.AndroidTorrentBridge.playLiveRadioNative(streamUrl);
           if (ok) {
             AppState.isPlaying = true;
@@ -19109,25 +19228,40 @@ const GENRE_ARTISTS = {
         }
       }
 
-      // Fallback para HTML5 Audio (ex: PWA web desktop ou arquivo blob local do aparelho)
+      // Fallback para HTML5 Audio (ex: PWA web desktop, rádio ao vivo sem bridge ou arquivo blob local do aparelho)
       activeAudioMode = 'html5';
+      if (isLiveRadio) {
+        try { audio.removeAttribute('crossorigin'); } catch (_) {}
+        audio.preload = 'auto';
+        if (typeof window.startLiveRadioBootTimer === 'function') window.startLiveRadioBootTimer(8500);
+      }
       audio.src = streamUrl;
-      audio.playbackRate = AppState.playbackRate;
+      audio.playbackRate = isLiveRadio ? 1 : AppState.playbackRate;
 
       const playPromise = audio.play();
       if (playPromise !== undefined) {
         playPromise.then(() => {
+          if (typeof window.clearLiveRadioBootTimer === 'function') window.clearLiveRadioBootTimer();
           showPlayerLoading(false);
+          if (isLiveRadio) {
+            if (currentTimeEl) currentTimeEl.textContent = 'AO VIVO';
+            if (totalDurationEl) totalDurationEl.textContent = 'Rádio';
+            if (miniProgressBar) miniProgressBar.style.width = '100%';
+            if (timelineSlider) timelineSlider.value = 100;
+          }
           AppState.isPlaying = true;
           updatePlayIcons(true);
           startVisualizer();
           updateNowPlayingHighlight();
+          if (typeof window.syncLiveRadioPlayingState === 'function') window.syncLiveRadioPlayingState();
         }).catch(err => {
+          if (typeof window.clearLiveRadioBootTimer === 'function') window.clearLiveRadioBootTimer();
           showPlayerLoading(false);
           AppState.isPlaying = false;
           updatePlayIcons(false);
+          if (typeof window.syncLiveRadioPlayingState === 'function') window.syncLiveRadioPlayingState();
           console.warn('HTML5 Audio play rejeitado:', err);
-          showToast('Toque no Play para reproduzir.');
+          showToast(isLiveRadio ? '⚠️ Não foi possível conectar a essa rádio agora.' : 'Toque no Play para reproduzir.');
         });
       }
     }
@@ -19135,6 +19269,7 @@ const GENRE_ARTISTS = {
     window.pausePlaybackExplicit = function() {
       window._lastExplicitPauseAt = Date.now();
       window._suppressPreparePlay = true;
+      if (typeof window.clearLiveRadioBootTimer === 'function') window.clearLiveRadioBootTimer();
       AppState.isPlaying = false;
       showPlayerLoading(false);
       stopVisualizer();
@@ -19157,6 +19292,7 @@ const GENRE_ARTISTS = {
       } catch (_) {}
 
       updatePlayIcons(false);
+      if (typeof window.syncLiveRadioPlayingState === 'function') window.syncLiveRadioPlayingState();
       saveLastPlayedState();
     };
 
@@ -19172,7 +19308,7 @@ const GENRE_ARTISTS = {
         return;
       }
 
-      if (!AppState.engineInitialized) {
+      if (!AppState.engineInitialized || AppState.currentTrack.isLiveRadio) {
         playTrack(AppState.currentTrack, AppState.playlist, true);
         return;
       }
@@ -19219,9 +19355,11 @@ const GENRE_ARTISTS = {
       window._lastExplicitPauseAt = Date.now();
       window._suppressPreparePlay = true;
       window._suppressMediaServiceSync = true;
+      if (typeof window.clearLiveRadioBootTimer === 'function') window.clearLiveRadioBootTimer();
       AppState.isPlaying = false;
       showPlayerLoading(false);
       stopVisualizer();
+      if (typeof window.syncLiveRadioPlayingState === 'function') window.syncLiveRadioPlayingState();
 
       try {
         if (window.AndroidTorrentBridge && typeof window.AndroidTorrentBridge.stopAudioNative === 'function') {
@@ -29831,7 +29969,7 @@ const GENRE_ARTISTS = {
        SEÇÃO AO VIVO — PRINCIPAIS RÁDIOS AO VIVO DO BRASIL (LOGO + ICY META)
        ===================================================================== */
     (function initLiveRadioBrasilSection() {
-      const RADIO_CACHE_KEY = 'soundwave_live_radios_br_v1';
+      const RADIO_CACHE_KEY = 'soundwave_live_radios_br_v2';
       const RADIO_TTL_MS = 60 * 60 * 1000;
       const icyCallbacks = {};
 
@@ -29848,11 +29986,38 @@ const GENRE_ARTISTS = {
 
       const CURATED_BR_RADIOS = [
         {
-          id: 'br_jovem_pan_sp',
-          name: 'Jovem Pan 100.9 FM',
-          streamUrl: 'https://stream.zeno.fm/c45wbq2us3buv',
+          id: 'br_jovem_pan_bh',
+          name: 'Jovem Pan 99.1 FM',
+          streamUrl: 'https://8062.brasilstream.com.br//stream?origem=jovem_pan_site',
           logoUrl: 'https://img.radios.com.br/radio/lg/radio8829_1708517690.png',
-          genre: 'Entretenimento & Notícias',
+          genre: 'Pop & Hits',
+          city: 'Belo Horizonte',
+          bitrate: 64
+        },
+        {
+          id: 'br_disney_sp',
+          name: 'Rádio Disney 91.3',
+          streamUrl: 'https://playerservices.streamtheworld.com/api/livestream-redirect/DISNEY_BRA_SP.mp3',
+          logoUrl: 'https://static.radios.com.br/img/apple-touch-icon.png',
+          genre: 'Pop & Jovem',
+          city: 'São Paulo',
+          bitrate: 96
+        },
+        {
+          id: 'br_89_rock',
+          name: '89 FM A Rádio Rock',
+          streamUrl: 'https://playerservices.streamtheworld.com/api/livestream-redirect/RADIO_89FM_ADP.aac?dist=site-89fm',
+          logoUrl: 'https://www.radiorock.com.br/wp-content/themes/89FM/static/img/logo89.png',
+          genre: 'Rock & Clássicos',
+          city: 'São Paulo',
+          bitrate: 128
+        },
+        {
+          id: 'br_sertaneja_106',
+          name: 'Sertaneja 106.7',
+          streamUrl: 'https://sc4s.cdn.upx.com:8067/stream',
+          logoUrl: 'https://assets.clubefm.com.br/uploads/site/logo/2/106-sertaneja-4fff3e1f118ab621432fa4d74136e042e86b6eedbabf561ded0dfd61123d980e.png',
+          genre: 'Sertanejo',
           city: 'São Paulo',
           bitrate: 128
         },
@@ -29866,21 +30031,21 @@ const GENRE_ARTISTS = {
           bitrate: 64
         },
         {
-          id: 'br_89_rock',
-          name: '89 FM A Rádio Rock',
-          streamUrl: 'https://playerservices.streamtheworld.com/api/livestream-redirect/RADIO_89FM_ADP.aac?dist=site-89fm',
-          logoUrl: 'https://www.radiorock.com.br/wp-content/themes/89FM/static/img/logo89.png',
-          genre: 'Rock & Clássicos',
-          city: 'São Paulo',
-          bitrate: 128
-        },
-        {
           id: 'br_fm_o_dia',
           name: 'FM O Dia 99.7',
           streamUrl: 'https://wz7.servidoresbrasil.com:8274/stream',
           logoUrl: 'https://img.radios.com.br/radio/lg/radio229211_1706128532.jpeg',
           genre: 'Pagode & Pop',
           city: 'Rio de Janeiro',
+          bitrate: 128
+        },
+        {
+          id: 'br_antena1_br',
+          name: 'Antena 1 Brasil',
+          streamUrl: 'https://audio-edge-es6pf.mia.g.radiomast.io/40c44345-d17d-4256-a221-3af1b3e452f7',
+          logoUrl: 'https://www.antena1.com.br/apple-touch-icon.png',
+          genre: 'Pop & Flashback',
+          city: 'São Paulo',
           bitrate: 128
         },
         {
@@ -29893,15 +30058,6 @@ const GENRE_ARTISTS = {
           bitrate: 64
         },
         {
-          id: 'br_saudade_fm',
-          name: 'Saudade FM 99.7',
-          streamUrl: 'https://playerservices.streamtheworld.com/api/livestream-redirect/SAUDADE_FMAAC.aac',
-          logoUrl: 'https://img.radios.com.br/radio/lg/radio8_1626274312.png',
-          genre: 'Clássicos & Flashback',
-          city: 'Santos',
-          bitrate: 64
-        },
-        {
           id: 'br_bh_fm',
           name: 'BH FM 102.1',
           streamUrl: 'https://playerservices.streamtheworld.com/api/livestream-redirect/BHFMAAC.aac',
@@ -29911,13 +30067,31 @@ const GENRE_ARTISTS = {
           bitrate: 128
         },
         {
-          id: 'br_sertaneja_106',
-          name: 'Sertaneja 106.7',
-          streamUrl: 'https://sc4s.cdn.upx.com:8067/stream',
-          logoUrl: 'https://assets.clubefm.com.br/uploads/site/logo/2/106-sertaneja-4fff3e1f118ab621432fa4d74136e042e86b6eedbabf561ded0dfd61123d980e.png',
-          genre: 'Sertanejo',
+          id: 'br_saudade_fm',
+          name: 'Saudade FM 99.7',
+          streamUrl: 'https://playerservices.streamtheworld.com/api/livestream-redirect/SAUDADE_FMAAC.aac',
+          logoUrl: 'https://img.radios.com.br/radio/lg/radio8_1626274312.png',
+          genre: 'Clássicos & Flashback',
+          city: 'Santos',
+          bitrate: 64
+        },
+        {
+          id: 'br_kiss_fm',
+          name: 'Kiss FM 92.5',
+          streamUrl: 'https://playerservices.streamtheworld.com/api/livestream-redirect/RADIO_KISSFM_ADP.aac',
+          logoUrl: 'https://kissfm.com.br/wp-content/uploads/2024/05/KISSFMSP.svg',
+          genre: 'Rock & Clássicos',
           city: 'São Paulo',
           bitrate: 128
+        },
+        {
+          id: 'br_lovetimes',
+          name: 'LoveTimes Hits',
+          streamUrl: 'https://c15.radioboss.fm:8152/stream',
+          logoUrl: 'https://radiolovetimes.com/radio-lovetimes-images/radio-lovetimes-icon.png',
+          genre: 'Românticas & Hits',
+          city: 'São Paulo',
+          bitrate: 192
         },
         {
           id: 'br_80_hits',
@@ -29929,31 +30103,13 @@ const GENRE_ARTISTS = {
           bitrate: 64
         },
         {
-          id: 'br_classic_rock',
-          name: 'The Classic Rock',
-          streamUrl: 'https://stream.zeno.fm/nbq1aq62gd0uv',
-          logoUrl: 'https://cdn.onlineradiobox.com/img/l/5/94775.v6.png',
-          genre: 'Classic Rock',
-          city: 'Minas Gerais',
-          bitrate: 128
-        },
-        {
-          id: 'br_jp_floripa',
-          name: 'Jovem Pan Floripa',
-          streamUrl: 'https://live.paineldj.com.br/proxy/jfloripa?mp=/stream',
-          logoUrl: 'https://jpimg.com.br/uploads/2024/02/avatar-florianopolis-rgb-500x500.png',
-          genre: 'Hits & Dance',
-          city: 'Florianópolis',
-          bitrate: 128
-        },
-        {
-          id: 'br_bons_tempos',
-          name: 'Bons Tempos FM',
-          streamUrl: 'https://server02.ouvir.radio.br:8050/stream',
-          logoUrl: 'https://static.radios.com.br/img/apple-touch-icon.png',
-          genre: 'Românticas & Nostalgia',
+          id: 'br_smooth_jazz',
+          name: 'Tropical Smooth Jazz',
+          streamUrl: 'https://servidor32-3.brlogic.com:8230/live',
+          logoUrl: 'https://public-rf-upload.minhawebradio.net/47137/favicon/6c0b5a4fbc04adeb8117f49ccabeb70b.jpg',
+          genre: 'Jazz & Suave',
           city: 'Brasil',
-          bitrate: 48
+          bitrate: 128
         }
       ];
 
@@ -30160,14 +30316,15 @@ const GENRE_ARTISTS = {
       }
 
       async function probeVisibleIcyMetadata() {
-        const subset = stations.slice(0, 6);
-        await Promise.allSettled(subset.map(async (st) => {
+        const subset = stations.slice(0, 2);
+        for (const st of subset) {
+          if (AppState.currentTrack && AppState.currentTrack.isLiveRadio) break;
           const info = await fetchIcyMeta(st.streamUrl);
           if (info && info.title) {
             liveMetaMap.set(st.id, String(info.title).trim());
             updateSingleCardSubtitle(st.id);
           }
-        }));
+        }
       }
 
       async function syncStationsFromApi(force = false) {
