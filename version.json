@@ -1,8 +1,8 @@
 {
-  "versionCode": 16,
-  "versionName": "1.5.2",
-  "releaseName": "SoundWave v1.5.2",
+  "versionCode": 17,
+  "versionName": "1.5.3",
+  "releaseName": "SoundWave v1.5.3",
   "releaseDate": "2026-12-28",
-  "changelog": "• Correção definitiva no carregamento infinito das rádios ao vivo (resolução automática de redirecionamentos, cabeçalhos ICY e timeout de 6,5s)\n• Fallback automático para o motor de áudio HTML5 quando uma transmissão AAC+ falha no MediaPlayer nativo\n• Lista atualizada com estações brasileiras rápidas e verificadas",
+  "changelog": "• Redução drástica de aquecimento e consumo de GPU/bateria (remoção de filtros blur pesados em tempo real e pausa real de animações e do WebView quando o app vai para segundo plano)\n• Desativação do loop de renderização oculto do visualizador em tela cheia\n• Proteção anti-loop no Modo TV para tablets (prioridade de processo estável, scroll leve e modo de proteção automático caso o sistema gráfico reinicie)",
   "apkName": "soundwave-pwa/soundwave.apk"
 }

@@ -70,6 +70,11 @@ class MainActivity : ComponentActivity() {
   private val failedEmbeddedArtCache = java.util.Collections.synchronizedSet(mutableSetOf<String>())
   @Volatile private var tvModeActive: Boolean = false
   @Volatile private var tvEditingTextInput: Boolean = false
+  @Volatile private var webAudioKeepAliveRequired: Boolean = false
+  @Volatile private var lowPowerSafeModeActive: Boolean = false
+  private val renderCrashTimestamps = mutableListOf<Long>()
+  private val mainHandler = android.os.Handler(android.os.Looper.getMainLooper())
+  private var pendingWebViewRecoveryRunnable: Runnable? = null
 
   fun isAndroidTvDevice(): Boolean {
     return try {
@@ -1526,6 +1531,16 @@ class MainActivity : ComponentActivity() {
     @JavascriptInterface
     fun setTvEditingText(editing: Boolean) {
       tvEditingTextInput = editing
+    }
+
+    @JavascriptInterface
+    fun setWebAudioBackgroundRequired(required: Boolean) {
+      webAudioKeepAliveRequired = required
+    }
+
+    @JavascriptInterface
+    fun isLowPowerSafeMode(): Boolean {
+      return lowPowerSafeModeActive
     }
 
     @JavascriptInterface
@@ -4873,11 +4888,13 @@ class MainActivity : ComponentActivity() {
 
   /**
    * Custom WebView that keeps Chromium media decoders and JS timers active in the background
-   * when the user minimizes the app while listening to YouTube streams or HTML5 audio.
+   * ONLY when YouTube IFrame or HTML5 audio is actively playing in the background.
+   * When paused or playing via native MediaPlayer (MusicPlaybackService), allows Chromium to
+   * suspend rendering/timers normally to prevent overheating and battery drain.
    */
   private inner class BackgroundAudioWebView(context: Context) : WebView(context) {
     override fun onWindowVisibilityChanged(visibility: Int) {
-      if (visibility != android.view.View.VISIBLE) {
+      if (visibility != android.view.View.VISIBLE && webAudioKeepAliveRequired) {
         super.onWindowVisibilityChanged(android.view.View.VISIBLE)
       } else {
         super.onWindowVisibilityChanged(visibility)
@@ -4885,7 +4902,11 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onWindowFocusChanged(hasWindowFocus: Boolean) {
-      super.onWindowFocusChanged(true)
+      if (!hasWindowFocus && webAudioKeepAliveRequired) {
+        super.onWindowFocusChanged(true)
+      } else {
+        super.onWindowFocusChanged(hasWindowFocus)
+      }
     }
   }
 
@@ -5001,6 +5022,11 @@ class MainActivity : ComponentActivity() {
 
     val newWebView = BackgroundAudioWebView(this)
     newWebView.setBackgroundColor(android.graphics.Color.parseColor("#0a0a0d"))
+    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+      try {
+        newWebView.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false)
+      } catch (_: Exception) {}
+    }
     webView = newWebView
     container.addView(
         newWebView,
@@ -5203,6 +5229,7 @@ class MainActivity : ComponentActivity() {
 
                     function startTimer() {
                       stopTimer();
+                      var intervalMs = isBackgroundMode ? 1500 : 500;
                       progressTimer = setInterval(function() {
                         if (userPaused) {
                           stopTimer();
@@ -5213,7 +5240,7 @@ class MainActivity : ComponentActivity() {
                           var dur = player.getDuration() || 0;
                           notifyParent({ type: 'yt_progress', current: cur, duration: dur });
                         }
-                      }, 400);
+                      }, intervalMs);
                     }
 
                     function stopTimer() {
@@ -5351,7 +5378,13 @@ class MainActivity : ComponentActivity() {
                         var msg = typeof ev.data === 'string' ? JSON.parse(ev.data) : ev.data;
                         if (!msg) return;
                         if (msg.cmd === 'set_bg') {
-                          isBackgroundMode = Boolean(msg.value);
+                          var nextBg = Boolean(msg.value);
+                          if (isBackgroundMode !== nextBg) {
+                            isBackgroundMode = nextBg;
+                            if (!userPaused && progressTimer) {
+                              startTimer();
+                            }
+                          }
                           if (isBackgroundMode && !userPaused && player && typeof player.playVideo === 'function') {
                             try { player.playVideo(); } catch (e) {}
                           }
@@ -5800,19 +5833,26 @@ class MainActivity : ComponentActivity() {
             return super.shouldInterceptRequest(view, request)
           }
 
-          // CRITICAL: Handle renderer crash to prevent termination of the app
+          // CRITICAL: Handle renderer crash with backoff + safe-mode downgrade to prevent restart loops
           override fun onRenderProcessGone(
               view: WebView?,
               detail: RenderProcessGoneDetail?
           ): Boolean {
             val didCrash = detail?.didCrash() ?: false
+            val nowMs = System.currentTimeMillis()
+            renderCrashTimestamps.removeAll { nowMs - it > 90_000L }
+            renderCrashTimestamps.add(nowMs)
+            val recentCrashes = renderCrashTimestamps.size
+            if (recentCrashes >= 2) {
+              lowPowerSafeModeActive = true
+            }
             Log.e(
                 "SoundWave",
-                "WebView renderer process gone (didCrash=$didCrash). Recovering WebView...")
+                "WebView renderer process gone (didCrash=$didCrash, recentCrashes=$recentCrashes, safeMode=$lowPowerSafeModeActive)")
 
             if (isFinishing || isDestroyed) return true
 
-            // Destroy the dead view and reinitialize
+            // Destroy the dead view safely
             view?.let {
               try {
                 container.removeView(it)
@@ -5820,13 +5860,49 @@ class MainActivity : ComponentActivity() {
               } catch (_: Exception) {}
             }
             webView = null
+            pendingWebViewRecoveryRunnable?.let { mainHandler.removeCallbacks(it) }
 
-            // Re-setup the webview safely on the main thread
-            container.post {
+            if (recentCrashes >= 4) {
+              // Break endless crash-restart loop on memory/GPU constrained tablets
+              try {
+                AlertDialog.Builder(this@MainActivity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                    .setTitle("Modo de Proteção SoundWave")
+                    .setMessage("O sistema gráfico do aparelho reiniciou a tela por excesso de uso de GPU/memória. Deseja reabrir em Modo Leve (sem efeitos pesados)?")
+                    .setCancelable(false)
+                    .setPositiveButton("Modo Leve") { _, _ ->
+                      lowPowerSafeModeActive = true
+                      renderCrashTimestamps.clear()
+                      getSharedPreferences("soundwave_prefs", Context.MODE_PRIVATE)
+                          .edit()
+                          .putString("tv_mode_pref", "mobile")
+                          .apply()
+                      tvModeActive = resolveEffectiveTvMode()
+                      setupWebView()
+                    }
+                    .setNegativeButton("Recarregar") { _, _ ->
+                      lowPowerSafeModeActive = true
+                      renderCrashTimestamps.clear()
+                      setupWebView()
+                    }
+                    .show()
+              } catch (_: Exception) {
+                finish()
+              }
+              return true
+            }
+
+            val delayMs = when (recentCrashes) {
+              1 -> 350L
+              2 -> 1400L
+              else -> 2800L
+            }
+            val recoveryRunnable = Runnable {
               if (!isFinishing && !isDestroyed) {
                 setupWebView()
               }
             }
+            pendingWebViewRecoveryRunnable = recoveryRunnable
+            mainHandler.postDelayed(recoveryRunnable, delayMs)
             return true
           }
         }
@@ -5972,11 +6048,24 @@ class MainActivity : ComponentActivity() {
 
   private fun notifyWebViewBackgroundState(inBackground: Boolean) {
     try {
-      webView?.resumeTimers()
+      if (!inBackground || webAudioKeepAliveRequired) {
+        webView?.onResume()
+        webView?.resumeTimers()
+      }
       webView?.evaluateJavascript(
           "if (typeof window.onAppBackgroundStateChanged === 'function') { window.onAppBackgroundStateChanged($inBackground); }",
           null
       )
+      if (inBackground && !webAudioKeepAliveRequired) {
+        mainHandler.postDelayed({
+          try {
+            if (!webAudioKeepAliveRequired && !isFinishing && !isDestroyed) {
+              webView?.onPause()
+              webView?.pauseTimers()
+            }
+          } catch (_: Exception) {}
+        }, 180L)
+      }
     } catch (_: Exception) {}
   }
 
@@ -6009,7 +6098,12 @@ class MainActivity : ComponentActivity() {
     super.onPause()
     try {
       if (!isFinishing) {
-        webView?.resumeTimers()
+        if (webAudioKeepAliveRequired) {
+          webView?.resumeTimers()
+        } else {
+          webView?.onPause()
+          webView?.pauseTimers()
+        }
       }
     } catch (_: Exception) {}
   }
@@ -6046,6 +6140,10 @@ class MainActivity : ComponentActivity() {
   override fun onResume() {
     super.onResume()
     instance = this
+    try {
+      webView?.onResume()
+      webView?.resumeTimers()
+    } catch (_: Exception) {}
     notifyWebViewBackgroundState(false)
     FloatingBubbleService.hide(this)
     webView?.evaluateJavascript(
@@ -6137,8 +6235,11 @@ class MainActivity : ComponentActivity() {
   }
 
   override fun onDestroy() {
+    pendingWebViewRecoveryRunnable?.let { mainHandler.removeCallbacks(it) }
+    pendingWebViewRecoveryRunnable = null
     if (instance == this) instance = null
     if (!isChangingConfigurations) {
+      webAudioKeepAliveRequired = false
       mediaServiceStoppedByUser = true
       isAudioPlaying = false
       torrentBridge.stopAudioNative()
