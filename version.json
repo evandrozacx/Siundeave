@@ -1,8 +1,8 @@
 {
-  "versionCode": 8,
-  "versionName": "1.4.4",
-  "releaseName": "SoundWave v1.4.4",
+  "versionCode": 9,
+  "versionName": "1.4.5",
+  "releaseName": "SoundWave v1.4.5",
   "releaseDate": "2026-12-28",
-  "changelog": "• Nova tela \"Escolha seus Artistas favoritos\" com fotos reais, filtros por gênero e busca ao vivo\n• Início e Descobrir personalizados com seus artistas, \"Mix dos seus artistas\", \"Recomendados para você\" e álbuns\n• Botão Seguir/Seguindo na tela de álbuns, atalhos rápidos na Busca e artistas seguidos em Favoritos",
+  "changelog": "• Nova tela de Playlist em tela cheia com capa grande (ou colagem 2x2) e gradiente colorido dinâmico\n• Botões Reproduzir e Aleatório em destaque, ações rápidas, busca interna e ordenação personalizada\n• Seção \"Músicas recomendadas\" baseada na playlist com botão + para adicionar na hora",
   "apkName": "soundwave-pwa/soundwave.apk"
 }

@@ -6912,6 +6912,364 @@
     body.light-theme .fav-mix-avatars span {
       border-color: #FFFFFF;
     }
+
+    /* =====================================================================
+       MODAL DETALHES DA PLAYLIST (ESTILO HERO + MÚSICAS RECOMENDADAS)
+       ===================================================================== */
+    #playlistDetailModal {
+      z-index: 997;
+      padding: 0 0 calc(130px + var(--safe-bottom)) 0;
+      background: #0B0B0F;
+    }
+    .pl-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: calc(10px + env(safe-area-inset-top, 0px)) 12px 10px 12px;
+      background: transparent;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+    .pl-topbar.scrolled {
+      background: rgba(11, 11, 15, 0.95);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .pl-topbar-title {
+      flex: 1;
+      min-width: 0;
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: #FFFFFF;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      opacity: 0;
+      transition: opacity 0.18s ease;
+    }
+    .pl-topbar.scrolled .pl-topbar-title {
+      opacity: 1;
+    }
+    .pl-more-wrap {
+      position: relative;
+      flex-shrink: 0;
+    }
+    .pl-hero-wrap {
+      position: relative;
+      padding: 8px 20px 18px 20px;
+      text-align: center;
+      background: radial-gradient(ellipse 100% 85% at 50% 10%, rgba(var(--pl-ambient-r, 29), var(--pl-ambient-g, 185), var(--pl-ambient-b, 84), 0.42) 0%, rgba(11, 11, 15, 0) 76%);
+      transition: background 0.35s ease;
+    }
+    .pl-hero-cover {
+      width: 184px;
+      height: 184px;
+      margin: 0 auto 16px auto;
+      border-radius: 16px;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.08);
+      box-shadow: 0 20px 42px rgba(0, 0, 0, 0.56);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .pl-hero-cover img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .pl-cover-collage {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      gap: 0;
+    }
+    .pl-cover-collage img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .pl-hero-title {
+      font-size: 1.42rem;
+      font-weight: 800;
+      color: #FFFFFF;
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+      margin: 0 0 6px 0;
+      word-break: break-word;
+    }
+    .pl-hero-subtitle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 0.80rem;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.78);
+      margin: 0 0 4px 0;
+      max-width: 100%;
+    }
+    .pl-hero-stats {
+      font-size: 0.75rem;
+      color: var(--text-dim);
+      margin: 0 0 18px 0;
+    }
+    .pl-primary-actions {
+      display: flex;
+      gap: 12px;
+      max-width: 440px;
+      margin: 0 auto 16px auto;
+    }
+    .pl-secondary-actions {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 4px;
+      max-width: 440px;
+      margin: 0 auto;
+    }
+    .pl-sec-action-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-height: 58px;
+      padding: 6px 4px;
+      border: none;
+      border-radius: 12px;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.90);
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.12s ease;
+    }
+    .pl-sec-action-btn:active {
+      background: rgba(255, 255, 255, 0.08);
+      transform: scale(0.95);
+    }
+    .pl-sec-action-btn.danger {
+      color: #F87171;
+    }
+    .pl-content-wrap {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 4px 12px 12px 12px;
+    }
+    .pl-toolbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 6px 10px 6px;
+      gap: 10px;
+    }
+    .pl-toolbar-count {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .pl-sort-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 36px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.06);
+      color: #FFFFFF;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .pl-sort-btn:active {
+      transform: scale(0.96);
+    }
+    .pl-track-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 7px 4px 7px 6px;
+      border-radius: 12px;
+      cursor: pointer;
+      min-height: 62px;
+      transition: background 0.14s ease;
+    }
+    .pl-track-row:active {
+      background: rgba(255, 255, 255, 0.07);
+    }
+    .pl-track-row.now-playing .pl-track-title {
+      color: var(--accent-cyan);
+    }
+    .pl-track-thumb {
+      width: 48px;
+      height: 48px;
+      border-radius: 8px;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.08);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-dim);
+    }
+    .pl-track-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .pl-track-meta {
+      flex: 1;
+      min-width: 0;
+    }
+    .pl-track-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #FFFFFF;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .pl-track-sub {
+      font-size: 0.77rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
+    }
+    .pl-recs-section {
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .pl-recs-title {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: #FFFFFF;
+      margin: 0 4px 2px 4px;
+      letter-spacing: -0.015em;
+    }
+    .pl-recs-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin: 0 4px 12px 4px;
+    }
+    .pl-rec-add-btn {
+      width: 48px;
+      height: 48px;
+      min-width: 48px;
+      min-height: 48px;
+      border: none;
+      border-radius: 50%;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.78);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: color 0.14s ease, transform 0.14s ease, background 0.14s ease;
+    }
+    .pl-rec-add-btn:active {
+      background: rgba(var(--accent-rgb), 0.16);
+      color: var(--accent-cyan);
+      transform: scale(0.92);
+    }
+    .pl-recs-refresh-wrap {
+      display: flex;
+      justify-content: center;
+      margin-top: 14px;
+    }
+    .pl-recs-refresh-btn {
+      min-height: 42px;
+      padding: 0 26px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.08);
+      color: #FFFFFF;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.14s ease, background 0.14s ease;
+    }
+    .pl-recs-refresh-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* Light Theme overrides for Playlist Detail Modal */
+    body.light-theme #playlistDetailModal {
+      background: #FFFFFF !important;
+    }
+    body.light-theme .pl-topbar.scrolled {
+      background: rgba(255, 255, 255, 0.96) !important;
+      border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+    }
+    body.light-theme .pl-topbar-title,
+    body.light-theme .pl-hero-title,
+    body.light-theme .pl-track-title,
+    body.light-theme .pl-recs-title {
+      color: #0F172A !important;
+    }
+    body.light-theme .pl-track-row.now-playing .pl-track-title {
+      color: var(--accent-blue) !important;
+    }
+    body.light-theme .pl-hero-wrap {
+      background: radial-gradient(ellipse 100% 85% at 50% 10%, rgba(var(--pl-ambient-r, 29), var(--pl-ambient-g, 185), var(--pl-ambient-b, 84), 0.28) 0%, rgba(255, 255, 255, 0) 76%);
+    }
+    body.light-theme .pl-hero-cover {
+      box-shadow: 0 16px 34px rgba(15, 23, 42, 0.20);
+      border-color: rgba(15, 23, 42, 0.08);
+      background: #E2E8F0;
+    }
+    body.light-theme .pl-hero-subtitle {
+      color: #475569 !important;
+    }
+    body.light-theme .pl-sec-action-btn {
+      color: #1E293B;
+    }
+    body.light-theme .pl-sec-action-btn.danger {
+      color: #DC2626;
+    }
+    body.light-theme .pl-sec-action-btn:active {
+      background: rgba(15, 23, 42, 0.06);
+    }
+    body.light-theme .pl-sort-btn {
+      background: #F1F5F9;
+      border-color: rgba(15, 23, 42, 0.12);
+      color: #0F172A;
+    }
+    body.light-theme .pl-track-row:active {
+      background: rgba(15, 23, 42, 0.05);
+    }
+    body.light-theme .pl-track-thumb {
+      background: #E2E8F0;
+    }
+    body.light-theme .pl-recs-section {
+      border-top-color: rgba(15, 23, 42, 0.08);
+    }
+    body.light-theme .pl-rec-add-btn {
+      color: #334155;
+    }
+    body.light-theme .pl-recs-refresh-btn {
+      background: #F1F5F9;
+      border-color: rgba(15, 23, 42, 0.14);
+      color: #0F172A;
+    }
+    body.light-theme #plTrackFilterInput {
+      background: #F1F5F9 !important;
+      color: #0F172A !important;
+      border-color: rgba(15, 23, 42, 0.14) !important;
+    }
   </style>
 </head>
 <body>
@@ -7815,6 +8173,104 @@
       <button type="button" id="confirmFavArtistsBtn" data-testid="confirm_fav_artists_btn" class="fav-artists-cta-btn">
         PROSSEGUIR COM 0 ARTISTAS
       </button>
+    </div>
+  </div>
+
+  <!-- MODAL DETALHES DA PLAYLIST (CAPA, AÇÕES, FAIXAS & RECOMENDAÇÕES) -->
+  <div id="playlistDetailModal" class="modal-fullscreen-slide" role="dialog" aria-modal="true" aria-labelledby="plHeroTitle">
+    <div class="pl-topbar" id="plDetailTopBar">
+      <button type="button" id="plModalBackBtn" data-testid="pl_modal_back_btn" class="album-icon-btn" aria-label="Voltar">
+        <svg style="width:22px;height:22px;fill:currentColor;" viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+      </button>
+      <div class="pl-topbar-title" id="plStickyTitle">Playlist</div>
+      <button type="button" id="plModalToggleSearchBtn" data-testid="pl_modal_search_btn" class="album-icon-btn" aria-label="Buscar na playlist" title="Buscar na playlist">
+        <svg style="width:20px;height:20px;fill:currentColor;" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+      </button>
+      <div class="pl-more-wrap">
+        <button type="button" id="plModalMoreBtn" data-testid="pl_modal_more_btn" class="album-icon-btn" aria-label="Mais opções">
+          <svg style="width:20px;height:20px;fill:currentColor;" viewBox="0 0 24 24"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>
+        </button>
+        <div class="card-dropdown-menu" id="plModalMoreMenu" style="right:0;top:52px;">
+          <button type="button" class="card-dropdown-item" id="plMenuEditBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+            <span>Editar playlist</span>
+          </button>
+          <button type="button" class="card-dropdown-item" id="plMenuShareBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+            <span>Compartilhar</span>
+          </button>
+          <button type="button" class="card-dropdown-item" id="plMenuRefreshRecsBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+            <span>Atualizar recomendadas</span>
+          </button>
+          <button type="button" class="card-dropdown-item" id="plMenuDeleteBtn" style="color:#F87171;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:#F87171;"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+            <span>Excluir playlist</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="plTrackFilterWrap" style="display:none;max-width:640px;margin:0 auto;padding:0 16px 8px 16px;">
+      <input type="search" id="plTrackFilterInput" placeholder="Filtrar música nesta playlist..." autocomplete="off" style="width:100%;padding:11px 14px;border-radius:12px;border:1px solid rgba(255,255,255,0.14);background:rgba(255,255,255,0.08);color:#FFFFFF;font-size:0.88rem;outline:none;box-sizing:border-box;">
+    </div>
+
+    <div class="pl-hero-wrap" id="plHeroWrap">
+      <div class="pl-hero-cover" id="plHeroCover"></div>
+      <h1 class="pl-hero-title" id="plHeroTitle">Playlist</h1>
+      <p class="pl-hero-subtitle" id="plHeroSubtitle"></p>
+      <p class="pl-hero-stats" id="plHeroStats"></p>
+
+      <div class="pl-primary-actions">
+        <button type="button" id="plModalPlayAllBtn" data-testid="pl_modal_play_all_btn" class="album-btn-play">
+          <svg style="width:18px;height:18px;fill:currentColor;" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          <span>Reproduzir</span>
+        </button>
+        <button type="button" id="plModalShuffleBtn" data-testid="pl_modal_shuffle_btn" class="album-btn-shuffle">
+          <svg style="width:18px;height:18px;fill:var(--accent-cyan);" viewBox="0 0 24 24"><path d="M10.59 9.17L5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41l-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z"/></svg>
+          <span>Aleatório</span>
+        </button>
+      </div>
+
+      <div class="pl-secondary-actions">
+        <button type="button" id="plModalAddBtn" data-testid="pl_modal_add_btn" class="pl-sec-action-btn">
+          <svg style="width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          <span>Adicionar</span>
+        </button>
+        <button type="button" id="plModalEditBtn" data-testid="pl_modal_edit_btn" class="pl-sec-action-btn">
+          <svg style="width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          <span>Editar</span>
+        </button>
+        <button type="button" id="plModalShareBtn" data-testid="pl_modal_share_btn" class="pl-sec-action-btn">
+          <svg style="width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+          <span>Compartilhar</span>
+        </button>
+        <button type="button" id="plModalDeleteBtn" data-testid="pl_modal_delete_btn" class="pl-sec-action-btn danger">
+          <svg style="width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+          <span>Excluir</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="pl-content-wrap">
+      <div class="pl-toolbar-row" id="plToolbarRow">
+        <span class="pl-toolbar-count" id="plToolbarCount">0 músicas</span>
+        <button type="button" class="pl-sort-btn" id="plSortCycleBtn" data-testid="pl_sort_cycle_btn">
+          <span id="plSortLabel">Personalizada</span>
+          <svg style="width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;" viewBox="0 0 24 24"><polyline points="17 3 21 7 17 11"/><line x1="21" y1="7" x2="3" y2="7"/><polyline points="7 21 3 17 7 13"/><line x1="3" y1="17" x2="21" y2="17"/></svg>
+        </button>
+      </div>
+
+      <div id="plModalTracksList"></div>
+
+      <div class="pl-recs-section" id="plRecsSection">
+        <h3 class="pl-recs-title">Músicas recomendadas</h3>
+        <p class="pl-recs-sub" id="plRecsSub">Com base nas músicas nesta playlist</p>
+        <div id="plRecsList"></div>
+        <div class="pl-recs-refresh-wrap">
+          <button type="button" id="plRecsRefreshBtn" data-testid="pl_recs_refresh_btn" class="pl-recs-refresh-btn">Atualizar</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -11825,20 +12281,13 @@ const GENRE_ARTISTS = {
       const detailEl = document.getElementById('playlistDetailView');
       if (!listEl || !listWrapper || !detailEl) return;
 
-      if (activePlaylistDetailId) {
-        const activePl = (AppState.playlists || []).find(p => p && p.id === activePlaylistDetailId);
-        if (activePl) {
-          listWrapper.style.display = 'none';
-          detailEl.style.display = 'block';
-          renderPlaylistDetailContent(activePl, detailEl);
-          return;
-        }
-        activePlaylistDetailId = null;
-      }
-
       detailEl.style.display = 'none';
       listWrapper.style.display = 'block';
       listEl.innerHTML = '';
+
+      if (activePlaylistDetailId && typeof window.refreshPlaylistDetailModalIfOpen === 'function') {
+        window.refreshPlaylistDetailModalIfOpen(activePlaylistDetailId);
+      }
 
       const playlists = AppState.playlists || [];
       if (playlists.length === 0) {
@@ -11853,15 +12302,21 @@ const GENRE_ARTISTS = {
 
       playlists.forEach(pl => {
         const tracks = Array.isArray(pl.tracks) ? pl.tracks : [];
-        const firstCov = tracks.find(t => t && t.coverUrl && !t.coverUrl.includes('placeholder'))?.coverUrl || null;
+        const uniqueCovers = [];
+        tracks.forEach(t => {
+          const c = t && t.coverUrl ? String(t.coverUrl) : '';
+          if (c && !c.includes('placeholder') && !uniqueCovers.includes(c)) uniqueCovers.push(c);
+        });
+        let thumbHtml = '<svg class="ui-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>';
+        if (uniqueCovers.length >= 4) {
+          thumbHtml = `<div class="pl-cover-collage">${uniqueCovers.slice(0, 4).map(u => `<img src="${escapeHtml(u)}" alt="" onerror="this.style.visibility='hidden';">`).join('')}</div>`;
+        } else if (uniqueCovers.length > 0) {
+          thumbHtml = `<img src="${escapeHtml(uniqueCovers[0])}" alt="${escapeHtml(pl.name)}" onerror="this.remove();">`;
+        }
         const card = document.createElement('div');
         card.className = 'playlist-item-card';
         card.innerHTML = `
-          <div class="playlist-cover-thumb">
-            ${firstCov
-              ? `<img src="${escapeHtml(firstCov)}" alt="${escapeHtml(pl.name)}" onerror="this.remove();">`
-              : '<svg class="ui-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>'}
-          </div>
+          <div class="playlist-cover-thumb">${thumbHtml}</div>
           <div class="playlist-item-meta">
             <div class="playlist-item-name">${escapeHtml(pl.name)}</div>
             <div class="playlist-item-sub">${pl.desc ? escapeHtml(pl.desc) + ' • ' : ''}${tracks.length} faixa${tracks.length === 1 ? '' : 's'}</div>
@@ -11999,6 +12454,10 @@ const GENRE_ARTISTS = {
     }
 
     window.openPlaylistDetail = function(plId) {
+      if (typeof window.openPlaylistDetailModal === 'function') {
+        window.openPlaylistDetailModal(plId);
+        return;
+      }
       activePlaylistDetailId = plId;
       window.renderFavPlaylistsView();
     };
@@ -13890,7 +14349,7 @@ const GENRE_ARTISTS = {
           window.showAppAlert({
             title: 'Sem conexão com o Soulseek',
             message: `Não foi possível acessar ${getSoulseekApiDisplayUrl()}. Verifique se o servidor está online e acessível.`,
-            detail: `${currentEndpoint}\n${reason}\n[v1.4.4 | bridge=${hasNativeHttp ? 'ok' : 'no'}]`,
+            detail: `${currentEndpoint}\n${reason}\n[v1.4.5 | bridge=${hasNativeHttp ? 'ok' : 'no'}]`,
             tone: 'warning'
           });
         }
@@ -15673,7 +16132,7 @@ const GENRE_ARTISTS = {
             }).catch(() => {});
           }
           const hasNativeHttp = Boolean(window.AndroidTorrentBridge && typeof window.AndroidTorrentBridge.httpRequestNativeAsync === 'function');
-          const errMsg = `${err && err.message ? err.message : 'Erro de rede na porta 5032'} [v1.4.4 | bridge=${hasNativeHttp ? 'ok' : 'no'}]`;
+          const errMsg = `${err && err.message ? err.message : 'Erro de rede na porta 5032'} [v1.4.5 | bridge=${hasNativeHttp ? 'ok' : 'no'}]`;
           setSoulseekTransferError(`Não foi possível puxar "${termoLimpo}"`, errMsg);
           console.warn('Erro ao baixar música do YouTube via Soulseek:', err);
           showToast(`⚠️ ${errMsg}`);
@@ -19012,6 +19471,13 @@ const GENRE_ARTISTS = {
       if (favArtistsModalEl && favArtistsModalEl.classList.contains('open')) {
         if (typeof window.closeFavoriteArtistsModal === 'function') window.closeFavoriteArtistsModal(true);
         else favArtistsModalEl.classList.remove('open');
+        if (typeof window.scheduleTvFocusRefresh === 'function') window.scheduleTvFocusRefresh();
+        return true;
+      }
+      const plDetModal = document.getElementById('playlistDetailModal');
+      if (plDetModal && plDetModal.classList.contains('open')) {
+        if (typeof window.closePlaylistDetailModal === 'function') window.closePlaylistDetailModal();
+        else plDetModal.classList.remove('open');
         if (typeof window.scheduleTvFocusRefresh === 'function') window.scheduleTvFocusRefresh();
         return true;
       }
@@ -24626,6 +25092,12 @@ const GENRE_ARTISTS = {
         const pModal = document.getElementById('playerModal');
         if (pModal && pModal.classList.contains('open')) return pModal;
 
+        const favArtModal = document.getElementById('favoriteArtistsModal');
+        if (favArtModal && favArtModal.classList.contains('open')) return favArtModal;
+
+        const plDetModal = document.getElementById('playlistDetailModal');
+        if (plDetModal && plDetModal.classList.contains('open')) return plDetModal;
+
         const albDetModal = document.getElementById('albumDetailModal');
         if (albDetModal && albDetModal.classList.contains('open')) return albDetModal;
 
@@ -24655,6 +25127,21 @@ const GENRE_ARTISTS = {
           '#favoritesEditFavArtistsBtn',
           '#settingsManageFavArtistsBtn',
           '#albumFollowArtistBtn',
+          '#plModalBackBtn',
+          '#plModalToggleSearchBtn',
+          '#plModalMoreBtn',
+          '#plTrackFilterInput',
+          '#plModalPlayAllBtn',
+          '#plModalShuffleBtn',
+          '#plModalAddBtn',
+          '#plModalEditBtn',
+          '#plModalShareBtn',
+          '#plModalDeleteBtn',
+          '#plSortCycleBtn',
+          '.pl-track-row',
+          '.pl-track-row .card-more-btn',
+          '.pl-rec-add-btn',
+          '#plRecsRefreshBtn',
           '.fav-strip-artist',
           '.fav-rec-card',
           '.search-fav-chip',
@@ -26944,6 +27431,623 @@ const GENRE_ARTISTS = {
         }
       }
     };
+
+    /* =====================================================================
+       MODAL DETALHES DA PLAYLIST (CAPA, GRADIENTE, ORDENAÇÃO & RECOMENDADAS)
+       ===================================================================== */
+    (function initPlaylistDetailModalEngine() {
+      const modal = document.getElementById('playlistDetailModal');
+      const topBar = document.getElementById('plDetailTopBar');
+      const stickyTitle = document.getElementById('plStickyTitle');
+      const backBtn = document.getElementById('plModalBackBtn');
+      const toggleSearchBtn = document.getElementById('plModalToggleSearchBtn');
+      const filterWrap = document.getElementById('plTrackFilterWrap');
+      const filterInput = document.getElementById('plTrackFilterInput');
+      const moreBtn = document.getElementById('plModalMoreBtn');
+      const moreMenu = document.getElementById('plModalMoreMenu');
+      const menuEditBtn = document.getElementById('plMenuEditBtn');
+      const menuShareBtn = document.getElementById('plMenuShareBtn');
+      const menuRefreshRecsBtn = document.getElementById('plMenuRefreshRecsBtn');
+      const menuDeleteBtn = document.getElementById('plMenuDeleteBtn');
+
+      const heroWrap = document.getElementById('plHeroWrap');
+      const heroCover = document.getElementById('plHeroCover');
+      const heroTitle = document.getElementById('plHeroTitle');
+      const heroSubtitle = document.getElementById('plHeroSubtitle');
+      const heroStats = document.getElementById('plHeroStats');
+      const playAllBtn = document.getElementById('plModalPlayAllBtn');
+      const shuffleBtn = document.getElementById('plModalShuffleBtn');
+      const addBtn = document.getElementById('plModalAddBtn');
+      const editBtn = document.getElementById('plModalEditBtn');
+      const shareBtn = document.getElementById('plModalShareBtn');
+      const deleteBtn = document.getElementById('plModalDeleteBtn');
+
+      const toolbarCount = document.getElementById('plToolbarCount');
+      const sortBtn = document.getElementById('plSortCycleBtn');
+      const sortLabel = document.getElementById('plSortLabel');
+      const tracksListEl = document.getElementById('plModalTracksList');
+      const recsSub = document.getElementById('plRecsSub');
+      const recsListEl = document.getElementById('plRecsList');
+      const recsRefreshBtn = document.getElementById('plRecsRefreshBtn');
+
+      if (!modal) return;
+
+      const SORT_MODES = [
+        { key: 'custom', label: 'Personalizada' },
+        { key: 'title', label: 'Título (A–Z)' },
+        { key: 'artist', label: 'Artista (A–Z)' },
+        { key: 'duration', label: 'Maior duração' }
+      ];
+      let currentSortIdx = 0;
+      let recsRequestToken = 0;
+      let currentRecs = [];
+      let recsByPlaylistCache = new Map();
+
+      function getCurrentPlaylist() {
+        if (!activePlaylistDetailId) return null;
+        return (AppState.playlists || []).find(p => p && p.id === activePlaylistDetailId) || null;
+      }
+
+      function normalizeTrackKey(t) {
+        if (!t) return '';
+        if (t.videoId) return 'yt:' + String(t.videoId).trim().toLowerCase();
+        if (t.id) return 'id:' + String(t.id).trim().toLowerCase();
+        return 'ta:' + String(t.title || '').trim().toLowerCase() + '|' + String(t.artist || '').trim().toLowerCase();
+      }
+
+      function extractPlaylistAmbientColor(imgUrl) {
+        if (!heroWrap) return;
+        const resetDefault = () => {
+          heroWrap.style.removeProperty('--pl-ambient-r');
+          heroWrap.style.removeProperty('--pl-ambient-g');
+          heroWrap.style.removeProperty('--pl-ambient-b');
+        };
+        if (!imgUrl) { resetDefault(); return; }
+        try {
+          const probe = new Image();
+          probe.crossOrigin = 'anonymous';
+          probe.onload = () => {
+            try {
+              const cv = document.createElement('canvas');
+              cv.width = 8;
+              cv.height = 8;
+              const ctx = cv.getContext('2d');
+              if (!ctx) { resetDefault(); return; }
+              ctx.drawImage(probe, 0, 0, 8, 8);
+              const d = ctx.getImageData(0, 0, 8, 8).data;
+              let rSum = 0, gSum = 0, bSum = 0, count = 0;
+              for (let i = 0; i < d.length; i += 4) {
+                if (d[i + 3] < 128) continue;
+                rSum += d[i]; gSum += d[i + 1]; bSum += d[i + 2]; count++;
+              }
+              if (count > 0) {
+                heroWrap.style.setProperty('--pl-ambient-r', String(Math.round(rSum / count)));
+                heroWrap.style.setProperty('--pl-ambient-g', String(Math.round(gSum / count)));
+                heroWrap.style.setProperty('--pl-ambient-b', String(Math.round(bSum / count)));
+              }
+            } catch (_) { resetDefault(); }
+          };
+          probe.onerror = resetDefault;
+          probe.src = imgUrl;
+        } catch (_) { resetDefault(); }
+      }
+
+      function getPlaylistUniqueCovers(tracks) {
+        const covers = [];
+        (Array.isArray(tracks) ? tracks : []).forEach(t => {
+          const c = t && t.coverUrl ? String(t.coverUrl).trim() : '';
+          if (c && !c.includes('placeholder') && !covers.includes(c)) covers.push(c);
+        });
+        return covers;
+      }
+
+      function formatPlaylistStats(tracks) {
+        const list = Array.isArray(tracks) ? tracks : [];
+        const totalSecs = list.reduce((acc, t) => acc + (Number(t && t.duration) || 0), 0);
+        const countLabel = `${list.length} ${list.length === 1 ? 'música' : 'músicas'}`;
+        if (totalSecs <= 0) return countLabel;
+        const hrs = Math.floor(totalSecs / 3600);
+        const mins = Math.floor((totalSecs % 3600) / 60);
+        const durLabel = hrs > 0 ? `${hrs}h ${mins}min` : `${mins} min`;
+        return `${countLabel} • ${durLabel}`;
+      }
+
+      function renderHero(pl) {
+        const tracks = Array.isArray(pl.tracks) ? pl.tracks : [];
+        const covers = getPlaylistUniqueCovers(tracks);
+        if (heroCover) {
+          if (covers.length >= 4) {
+            heroCover.innerHTML = `<div class="pl-cover-collage">${covers.slice(0, 4).map(u => `<img src="${escapeHtml(u)}" alt="" onerror="this.style.visibility='hidden';">`).join('')}</div>`;
+          } else if (covers.length > 0) {
+            heroCover.innerHTML = `<img src="${escapeHtml(covers[0])}" alt="${escapeHtml(pl.name)}" onerror="this.remove();">`;
+          } else {
+            heroCover.innerHTML = '<svg style="width:58px;height:58px;opacity:0.55;color:var(--accent-cyan);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>';
+          }
+        }
+        extractPlaylistAmbientColor(covers[0] || '');
+        if (stickyTitle) stickyTitle.textContent = pl.name || 'Playlist';
+        if (heroTitle) heroTitle.textContent = pl.name || 'Playlist';
+        if (heroSubtitle) {
+          const descText = (pl.desc && pl.desc.trim()) ? pl.desc.trim() : 'Playlist pessoal • SoundWave';
+          heroSubtitle.innerHTML = `<svg style="width:14px;height:14px;fill:currentColor;opacity:0.85;flex-shrink:0;" viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg><span>${escapeHtml(descText)}</span>`;
+        }
+        if (heroStats) heroStats.textContent = formatPlaylistStats(tracks);
+        if (toolbarCount) {
+          toolbarCount.textContent = `${tracks.length} ${tracks.length === 1 ? 'música' : 'músicas'}`;
+        }
+      }
+
+      function getSortedFilteredTracks(pl, filterQuery) {
+        const raw = Array.isArray(pl.tracks) ? pl.tracks.slice() : [];
+        const withIdx = raw.map((t, origIdx) => ({ t, origIdx }));
+        const q = String(filterQuery || '').trim().toLowerCase();
+        let filtered = q
+          ? withIdx.filter(item => item.t && (
+              String(item.t.title || '').toLowerCase().includes(q) ||
+              String(item.t.artist || '').toLowerCase().includes(q)
+            ))
+          : withIdx;
+
+        const mode = (SORT_MODES[currentSortIdx] || SORT_MODES[0]).key;
+        if (mode === 'title') {
+          filtered.sort((a, b) => String(a.t.title || '').localeCompare(String(b.t.title || ''), 'pt-BR'));
+        } else if (mode === 'artist') {
+          filtered.sort((a, b) => String(a.t.artist || '').localeCompare(String(b.t.artist || ''), 'pt-BR'));
+        } else if (mode === 'duration') {
+          filtered.sort((a, b) => (Number(b.t.duration) || 0) - (Number(a.t.duration) || 0));
+        }
+        return filtered;
+      }
+
+      function renderTracksList(pl) {
+        if (!tracksListEl) return;
+        const tracks = Array.isArray(pl.tracks) ? pl.tracks : [];
+        const filterQ = filterInput ? filterInput.value : '';
+        const list = getSortedFilteredTracks(pl, filterQ);
+        tracksListEl.innerHTML = '';
+
+        if (tracks.length === 0) {
+          tracksListEl.innerHTML = `
+            <div style="text-align:center;padding:24px 16px;color:var(--text-muted);font-size:0.86rem;">
+              Esta playlist ainda está vazia.<br>
+              <span style="font-size:0.78rem;color:var(--text-dim);">Toque em <strong>Adicionar</strong> ou no botão <strong>+</strong> nas recomendadas abaixo.</span>
+            </div>
+          `;
+          return;
+        }
+        if (list.length === 0) {
+          tracksListEl.innerHTML = `<div style="text-align:center;padding:22px 16px;color:var(--text-muted);font-size:0.84rem;">Nenhuma música encontrada para "${escapeHtml(filterQ)}".</div>`;
+          return;
+        }
+
+        const playbackOrder = list.map(item => item.t);
+        const plContext = tagCustomPlaylistContext(playbackOrder, pl);
+
+        list.forEach(({ t: track, origIdx }, displayIdx) => {
+          if (!track) return;
+          const isCurrent = Boolean(
+            AppState.currentTrack &&
+            ((track.videoId && AppState.currentTrack.videoId && track.videoId === AppState.currentTrack.videoId) ||
+             (track.id && track.id === AppState.currentTrack.id))
+          );
+          const isSaved = isTrackFavorite(track);
+          const durText = track.durationText || (Number(track.duration) > 0 ? formatTime(track.duration) : '');
+          const subLine = `${track.artist || 'Artista desconhecido'}${durText ? ' • ' + durText : ''}`;
+
+          const row = document.createElement('div');
+          row.className = `pl-track-row${isCurrent ? ' now-playing' : ''}`;
+          row.innerHTML = `
+            <div class="pl-track-thumb">
+              ${track.coverUrl
+                ? `<img src="${escapeHtml(track.coverUrl)}" alt="" loading="lazy" onerror="this.remove();">`
+                : '<svg style="width:20px;height:20px;fill:currentColor;opacity:0.6;" viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>'}
+            </div>
+            <div class="pl-track-meta">
+              <div class="pl-track-title">${escapeHtml(track.title || 'Sem título')}</div>
+              <div class="pl-track-sub">${escapeHtml(subLine)}</div>
+            </div>
+            <div class="card-more-wrapper">
+              <button type="button" class="card-more-btn" aria-label="Opções de ${escapeHtml(track.title || 'música')}" style="width:48px;height:48px;min-width:48px;min-height:48px;display:flex;align-items:center;justify-content:center;">
+                <svg viewBox="0 0 24 24"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>
+              </button>
+              <div class="card-dropdown-menu">
+                <button type="button" class="card-dropdown-item menu-play-next-btn">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" style="color:var(--accent-blue);"><polygon points="6 5 14 12 6 19 6 5" fill="currentColor" stroke="none"/><line x1="17" y1="5" x2="17" y2="19"/></svg>
+                  <span>Tocar a seguir</span>
+                </button>
+                <button type="button" class="card-dropdown-item menu-add-queue-btn">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" style="color:#38BDF8;"><rect x="3" y="4.5" width="18" height="4.5" rx="2.25"/><line x1="3.5" y1="13.5" x2="20.5" y2="13.5"/><line x1="3.5" y1="18.5" x2="20.5" y2="18.5"/></svg>
+                  <span>Adicionar à fila</span>
+                </button>
+                <button type="button" class="card-dropdown-item menu-fav-btn">
+                  <svg viewBox="0 0 24 24" style="color:${isSaved ? 'var(--accent-blue)' : '#9CA3AF'};"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                  <span>${isSaved ? 'Nos Favoritos' : 'Favoritar'}</span>
+                </button>
+                <button type="button" class="card-dropdown-item menu-dl-btn">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--accent-cyan);"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                  <span>Baixar áudio (Soulseek)</span>
+                </button>
+                <button type="button" class="card-dropdown-item menu-rm-pl-btn" style="color:#F87171;">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="color:#F87171;"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                  <span>Remover da playlist</span>
+                </button>
+              </div>
+            </div>
+          `;
+
+          row.addEventListener('click', (e) => {
+            if (e.target.closest('.card-more-wrapper')) return;
+            playTrack(plContext[displayIdx], plContext);
+            renderTracksList(pl);
+          });
+
+          const mBtn = row.querySelector('.card-more-btn');
+          const mMenu = row.querySelector('.card-dropdown-menu');
+          if (mBtn && mMenu) {
+            mBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              const wasOpen = mMenu.classList.contains('open');
+              closeAllDropdowns();
+              if (!wasOpen) mMenu.classList.add('open');
+            });
+          }
+
+          row.querySelector('.menu-play-next-btn')?.addEventListener('click', (e) => {
+            e.stopPropagation();
+            closeAllDropdowns();
+            if (typeof window.addTrackToQueue === 'function') window.addTrackToQueue(track, true);
+            else if (typeof addToQueue === 'function') addToQueue(track, true);
+            else showToast('Adicionada para tocar a seguir.');
+          });
+          row.querySelector('.menu-add-queue-btn')?.addEventListener('click', (e) => {
+            e.stopPropagation();
+            closeAllDropdowns();
+            if (typeof window.addTrackToQueue === 'function') window.addTrackToQueue(track, false);
+            else if (typeof addToQueue === 'function') addToQueue(track, false);
+            else showToast('Adicionada à fila.');
+          });
+          row.querySelector('.menu-fav-btn')?.addEventListener('click', (e) => {
+            e.stopPropagation();
+            closeAllDropdowns();
+            if (typeof toggleFavorite === 'function') toggleFavorite(track);
+            renderTracksList(pl);
+          });
+          row.querySelector('.menu-dl-btn')?.addEventListener('click', (e) => {
+            e.stopPropagation();
+            closeAllDropdowns();
+            if (typeof downloadTrackViaSoulseek === 'function') downloadTrackViaSoulseek(track);
+            else if (typeof window.downloadYouTubeTrackViaSoulseek === 'function') window.downloadYouTubeTrackViaSoulseek(track);
+            else showToast('Use a busca Soulseek para baixar esta faixa.');
+          });
+          row.querySelector('.menu-rm-pl-btn')?.addEventListener('click', (e) => {
+            e.stopPropagation();
+            closeAllDropdowns();
+            pl.tracks.splice(origIdx, 1);
+            if (AppState.playbackContextType === 'custom_playlist' && AppState.playbackPlaylistId === pl.id) {
+              AppState.scopedPlaylist = tagCustomPlaylistContext(pl.tracks, pl);
+              AppState.playlist = AppState.scopedPlaylist;
+              if (typeof window.refreshQueueUI === 'function') window.refreshQueueUI();
+            }
+            saveHistoryToStorage();
+            AppState.homeDirty = true;
+            renderHero(pl);
+            renderTracksList(pl);
+            renderRecsList(pl);
+            if (typeof window.renderFavPlaylistsView === 'function') window.renderFavPlaylistsView();
+            showToast('Música removida da playlist.');
+          });
+
+          tracksListEl.appendChild(row);
+        });
+      }
+
+      function renderRecsList(pl, isLoading = false) {
+        if (!recsListEl) return;
+        const existingKeys = new Set((Array.isArray(pl.tracks) ? pl.tracks : []).map(normalizeTrackKey));
+        const available = currentRecs.filter(r => r && !existingKeys.has(normalizeTrackKey(r)));
+
+        if (isLoading) {
+          recsListEl.innerHTML = '<div style="text-align:center;padding:18px 12px;color:var(--text-muted);font-size:0.82rem;">Buscando músicas recomendadas...</div>';
+          return;
+        }
+        if (available.length === 0) {
+          recsListEl.innerHTML = '<div style="text-align:center;padding:18px 12px;color:var(--text-dim);font-size:0.8rem;">Toque em "Atualizar" para carregar mais sugestões.</div>';
+          return;
+        }
+
+        recsListEl.innerHTML = '';
+        available.slice(0, 8).forEach(rec => {
+          const row = document.createElement('div');
+          row.className = 'pl-track-row';
+          row.innerHTML = `
+            <div class="pl-track-thumb">
+              ${rec.coverUrl
+                ? `<img src="${escapeHtml(rec.coverUrl)}" alt="" loading="lazy" onerror="this.remove();">`
+                : '<svg style="width:20px;height:20px;fill:currentColor;opacity:0.6;" viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>'}
+            </div>
+            <div class="pl-track-meta">
+              <div class="pl-track-title">${escapeHtml(rec.title || 'Música')}</div>
+              <div class="pl-track-sub">${escapeHtml(rec.artist || 'YouTube')}</div>
+            </div>
+            <button type="button" class="pl-rec-add-btn" aria-label="Adicionar ${escapeHtml(rec.title)} na playlist" title="Adicionar na playlist">
+              <svg style="width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+            </button>
+          `;
+
+          row.addEventListener('click', (e) => {
+            if (e.target.closest('.pl-rec-add-btn')) return;
+            const ctx = tagCustomPlaylistContext(available, { id: 'pl_recs_' + pl.id, name: 'Recomendadas • ' + pl.name });
+            playTrack(rec, ctx);
+          });
+
+          const plusBtn = row.querySelector('.pl-rec-add-btn');
+          if (plusBtn) {
+            plusBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              if (!Array.isArray(pl.tracks)) pl.tracks = [];
+              pl.tracks.push({ ...rec });
+              if (AppState.playbackContextType === 'custom_playlist' && AppState.playbackPlaylistId === pl.id) {
+                AppState.scopedPlaylist = tagCustomPlaylistContext(pl.tracks, pl);
+                AppState.playlist = AppState.scopedPlaylist;
+                if (typeof window.refreshQueueUI === 'function') window.refreshQueueUI();
+              }
+              saveHistoryToStorage();
+              AppState.homeDirty = true;
+              renderHero(pl);
+              renderTracksList(pl);
+              renderRecsList(pl);
+              if (typeof window.renderFavPlaylistsView === 'function') window.renderFavPlaylistsView();
+              showToast(`"${rec.title}" adicionada em ${pl.name}!`);
+            });
+          }
+
+          recsListEl.appendChild(row);
+        });
+      }
+
+      async function loadPlaylistRecommendations(pl, forceRefresh = false) {
+        if (!pl) return;
+        const token = ++recsRequestToken;
+        if (!forceRefresh && recsByPlaylistCache.has(pl.id)) {
+          currentRecs = recsByPlaylistCache.get(pl.id);
+          renderRecsList(pl, false);
+          return;
+        }
+
+        const tracks = Array.isArray(pl.tracks) ? pl.tracks : [];
+        const seeds = [];
+        tracks.forEach(t => {
+          const art = String(t && t.artist || '').split(/[,&/]|\bfeat\.?\b|\bft\.?\b/i)[0].trim();
+          if (art && art.length >= 2 && art.toLowerCase() !== 'artista desconhecido' && !seeds.includes(art)) {
+            seeds.push(art);
+          }
+        });
+        if (seeds.length === 0 && typeof window.getFavoriteArtists === 'function') {
+          window.getFavoriteArtists().slice(0, 4).forEach(a => {
+            if (a && a.name && !seeds.includes(a.name)) seeds.push(a.name);
+          });
+        }
+        if (seeds.length === 0 && pl.name) {
+          seeds.push(pl.name);
+        }
+        if (recsSub) {
+          recsSub.textContent = tracks.length > 0
+            ? 'Com base nas músicas nesta playlist'
+            : (seeds.length > 0 ? 'Com base nos seus artistas favoritos' : 'Sugestões populares para você');
+        }
+
+        const shuffledSeeds = seeds.slice().sort(() => Math.random() - 0.5).slice(0, 3);
+        renderRecsList(pl, true);
+
+        const existingKeys = new Set(tracks.map(normalizeTrackKey));
+        const pickedMap = new Map();
+
+        await Promise.allSettled(shuffledSeeds.map(async (seed) => {
+          try {
+            if (typeof searchProviderYouTube === 'function') {
+              const items = await searchProviderYouTube(seed, null, { skipSuffix: true, timeoutMs: 6500 });
+              (items || []).forEach(it => {
+                const k = normalizeTrackKey(it);
+                if (k && !existingKeys.has(k) && !pickedMap.has(k)) {
+                  pickedMap.set(k, it);
+                }
+              });
+            }
+          } catch (_) {}
+        }));
+
+        if (token !== recsRequestToken) return;
+        currentRecs = Array.from(pickedMap.values()).sort(() => Math.random() - 0.5);
+        recsByPlaylistCache.set(pl.id, currentRecs);
+        renderRecsList(pl, false);
+        if (typeof window.scheduleTvFocusRefresh === 'function') window.scheduleTvFocusRefresh();
+      }
+
+      async function sharePlaylist(pl) {
+        if (!pl) return;
+        const tracks = Array.isArray(pl.tracks) ? pl.tracks : [];
+        const lines = tracks.slice(0, 15).map((t, i) => `${i + 1}. ${t.title} - ${t.artist}`).join('\n');
+        const text = `Playlist "${pl.name}" no SoundWave (${tracks.length} músicas):\n\n${lines || 'Playlist ainda vazia.'}`;
+        try {
+          if (navigator.share) {
+            await navigator.share({ title: pl.name, text });
+            return;
+          }
+        } catch (_) {}
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast('Lista da playlist copiada!');
+        } catch (_) {
+          showToast('Não foi possível compartilhar agora.');
+        }
+      }
+
+      async function confirmDeletePlaylist(pl) {
+        if (!pl) return;
+        const ok = await window.showAppConfirm({
+          title: 'Excluir playlist',
+          message: `Deseja excluir a playlist "${pl.name}"?`,
+          confirmText: 'Excluir',
+          cancelText: 'Cancelar',
+          danger: true
+        });
+        if (!ok) return;
+        AppState.playlists = (AppState.playlists || []).filter(p => p && p.id !== pl.id);
+        saveHistoryToStorage();
+        recsByPlaylistCache.delete(pl.id);
+        window.closePlaylistDetailModal();
+        if (typeof window.renderFavPlaylistsView === 'function') window.renderFavPlaylistsView();
+        renderHomeTab();
+        showToast('Playlist excluída.');
+      }
+
+      window.openPlaylistDetailModal = function(plId) {
+        const pl = (AppState.playlists || []).find(p => p && p.id === plId);
+        if (!pl) return;
+        activePlaylistDetailId = plId;
+        currentSortIdx = 0;
+        if (sortLabel) sortLabel.textContent = SORT_MODES[0].label;
+        if (filterWrap) filterWrap.style.display = 'none';
+        if (filterInput) filterInput.value = '';
+        if (topBar) topBar.classList.remove('scrolled');
+        modal.scrollTop = 0;
+
+        renderHero(pl);
+        renderTracksList(pl);
+        modal.classList.add('open');
+        loadPlaylistRecommendations(pl, false);
+        if (typeof window.scheduleTvFocusRefresh === 'function') window.scheduleTvFocusRefresh();
+      };
+
+      window.refreshPlaylistDetailModalIfOpen = function(plId) {
+        if (!modal.classList.contains('open')) return;
+        if (plId && plId !== activePlaylistDetailId) return;
+        const pl = getCurrentPlaylist();
+        if (!pl) {
+          window.closePlaylistDetailModal();
+          return;
+        }
+        renderHero(pl);
+        renderTracksList(pl);
+        renderRecsList(pl, false);
+      };
+
+      window.closePlaylistDetailModal = function() {
+        recsRequestToken++;
+        closeAllDropdowns();
+        modal.classList.remove('open');
+        activePlaylistDetailId = null;
+        if (typeof window.scheduleTvFocusRefresh === 'function') window.scheduleTvFocusRefresh();
+      };
+
+      modal.addEventListener('scroll', () => {
+        if (topBar) topBar.classList.toggle('scrolled', modal.scrollTop > 165);
+      });
+
+      backBtn?.addEventListener('click', () => window.closePlaylistDetailModal());
+
+      toggleSearchBtn?.addEventListener('click', () => {
+        if (!filterWrap || !filterInput) return;
+        const show = filterWrap.style.display !== 'block';
+        filterWrap.style.display = show ? 'block' : 'none';
+        if (show) {
+          setTimeout(() => { try { filterInput.focus(); } catch (_) {} }, 60);
+        } else {
+          filterInput.value = '';
+          const pl = getCurrentPlaylist();
+          if (pl) renderTracksList(pl);
+        }
+      });
+
+      filterInput?.addEventListener('input', () => {
+        const pl = getCurrentPlaylist();
+        if (pl) renderTracksList(pl);
+      });
+
+      moreBtn?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (!moreMenu) return;
+        const wasOpen = moreMenu.classList.contains('open');
+        closeAllDropdowns();
+        if (!wasOpen) moreMenu.classList.add('open');
+      });
+
+      playAllBtn?.addEventListener('click', () => {
+        const pl = getCurrentPlaylist();
+        if (!pl) return;
+        const tracks = getSortedFilteredTracks(pl, filterInput ? filterInput.value : '').map(x => x.t);
+        if (tracks.length === 0) {
+          showToast('Adicione músicas nesta playlist primeiro.');
+          return;
+        }
+        AppState.isShuffle = false;
+        document.getElementById('shuffleBtn')?.classList.remove('active');
+        playTrack(tracks[0], tagCustomPlaylistContext(tracks, pl));
+        renderTracksList(pl);
+      });
+
+      shuffleBtn?.addEventListener('click', () => {
+        const pl = getCurrentPlaylist();
+        if (!pl) return;
+        const tracks = Array.isArray(pl.tracks) ? pl.tracks.slice() : [];
+        if (tracks.length === 0) {
+          showToast('Adicione músicas nesta playlist primeiro.');
+          return;
+        }
+        AppState.isShuffle = true;
+        document.getElementById('shuffleBtn')?.classList.add('active');
+        const shuffled = tracks.sort(() => Math.random() - 0.5);
+        playTrack(shuffled[0], tagCustomPlaylistContext(shuffled, pl));
+        if (typeof rebuildShuffledUpcomingOrder === 'function') rebuildShuffledUpcomingOrder(true);
+        renderTracksList(pl);
+        showToast('🔀 Reproduzindo playlist em modo aleatório');
+      });
+
+      addBtn?.addEventListener('click', () => {
+        const pl = getCurrentPlaylist();
+        if (pl) window.openAddTracksToPlaylistModal(pl.id);
+      });
+
+      const handleEdit = () => {
+        closeAllDropdowns();
+        const pl = getCurrentPlaylist();
+        if (pl) window.openCreatePlaylistModal(pl);
+      };
+      editBtn?.addEventListener('click', handleEdit);
+      menuEditBtn?.addEventListener('click', handleEdit);
+
+      const handleShare = () => {
+        closeAllDropdowns();
+        sharePlaylist(getCurrentPlaylist());
+      };
+      shareBtn?.addEventListener('click', handleShare);
+      menuShareBtn?.addEventListener('click', handleShare);
+
+      const handleDelete = () => {
+        closeAllDropdowns();
+        confirmDeletePlaylist(getCurrentPlaylist());
+      };
+      deleteBtn?.addEventListener('click', handleDelete);
+      menuDeleteBtn?.addEventListener('click', handleDelete);
+
+      const handleRefreshRecs = () => {
+        closeAllDropdowns();
+        const pl = getCurrentPlaylist();
+        if (pl) {
+          showToast('🔄 Atualizando recomendadas...');
+          loadPlaylistRecommendations(pl, true);
+        }
+      };
+      recsRefreshBtn?.addEventListener('click', handleRefreshRecs);
+      menuRefreshRecsBtn?.addEventListener('click', handleRefreshRecs);
+
+      sortBtn?.addEventListener('click', () => {
+        currentSortIdx = (currentSortIdx + 1) % SORT_MODES.length;
+        if (sortLabel) sortLabel.textContent = SORT_MODES[currentSortIdx].label;
+        const pl = getCurrentPlaylist();
+        if (pl) renderTracksList(pl);
+      });
+    })();
 
     // Run on startup
     window.addEventListener('DOMContentLoaded', init);
