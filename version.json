@@ -1,8 +1,8 @@
 {
-  "versionCode": 7,
-  "versionName": "1.4.3",
-  "releaseName": "SoundWave v1.4.3",
-  "releaseDate": "2026-12-27",
-  "changelog": "• Correção de timeout na ponte nativa do Soulseek (cliente HTTP/1.1 isolado e thread dedicada)\n• Fallback automático rápido entre HTTPS e portas diretas :5030/:5032\n• Diagnóstico detalhado de etapa de conexão",
+  "versionCode": 8,
+  "versionName": "1.4.4",
+  "releaseName": "SoundWave v1.4.4",
+  "releaseDate": "2026-12-28",
+  "changelog": "• Nova tela \"Escolha seus Artistas favoritos\" com fotos reais, filtros por gênero e busca ao vivo\n• Início e Descobrir personalizados com seus artistas, \"Mix dos seus artistas\", \"Recomendados para você\" e álbuns\n• Botão Seguir/Seguindo na tela de álbuns, atalhos rápidos na Busca e artistas seguidos em Favoritos",
   "apkName": "soundwave-pwa/soundwave.apk"
 }
