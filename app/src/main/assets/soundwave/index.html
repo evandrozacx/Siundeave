@@ -7509,6 +7509,210 @@
       color: #64748B;
     }
 
+    /* =====================================================================
+       NOVOS LANÇAMENTOS PARA VOCÊ — CARROSSEL HORIZONTAL DE QUADRADOS
+       ===================================================================== */
+    .new-releases-section {
+      margin: 18px 0 8px 0;
+    }
+
+    .new-releases-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .new-releases-heading {
+      font-size: 1.24rem;
+      font-weight: 800;
+      color: var(--text-main);
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      margin: 0;
+    }
+
+    .new-releases-strip {
+      display: flex;
+      flex-direction: row;
+      gap: 12px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scroll-snap-type: x proximity;
+      scroll-padding-left: 16px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      margin: 0 -16px;
+      padding: 2px 16px 8px 16px;
+    }
+
+    .new-releases-strip::-webkit-scrollbar {
+      display: none;
+    }
+
+    .new-release-card {
+      flex: 0 0 148px;
+      width: 148px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      cursor: pointer;
+      scroll-snap-align: start;
+      background: transparent;
+      border: none;
+      padding: 0;
+      text-align: left;
+      color: inherit;
+      transition: transform 0.14s ease, opacity 0.14s ease;
+    }
+
+    .new-release-card:active {
+      transform: scale(0.975);
+      opacity: 0.9;
+    }
+
+    .new-release-cover {
+      position: relative;
+      width: 148px;
+      height: 148px;
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--bg-elevated);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-dim);
+      flex-shrink: 0;
+    }
+
+    .new-release-cover img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .new-release-play-btn {
+      position: absolute;
+      left: 8px;
+      bottom: 8px;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(12, 12, 16, 0.74);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.42);
+      transition: transform 0.12s ease, background 0.14s ease;
+    }
+
+    .new-release-play-btn::after {
+      content: '';
+      position: absolute;
+      inset: -5px;
+    }
+
+    .new-release-play-btn:active {
+      transform: scale(0.9);
+      background: rgba(12, 12, 16, 0.92);
+    }
+
+    .new-release-play-btn svg {
+      width: 17px;
+      height: 17px;
+      fill: #FFFFFF;
+      margin-left: 2px;
+    }
+
+    .new-release-title {
+      font-size: 0.90rem;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.24;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin: 0;
+    }
+
+    .new-release-sub {
+      font-size: 0.77rem;
+      font-weight: 400;
+      color: var(--text-muted);
+      line-height: 1.24;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin: -3px 0 0 0;
+    }
+
+    .new-release-skeleton {
+      flex: 0 0 148px;
+      width: 148px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .new-release-skeleton-box {
+      width: 148px;
+      height: 148px;
+      border-radius: 10px;
+      background: linear-gradient(90deg, rgba(255,255,255,0.05) 25%, rgba(255,255,255,0.10) 50%, rgba(255,255,255,0.05) 75%);
+      background-size: 200% 100%;
+      animation: nrShimmer 1.3s ease-in-out infinite;
+    }
+
+    .new-release-skeleton-line {
+      height: 11px;
+      border-radius: 6px;
+      background: rgba(255,255,255,0.07);
+    }
+
+    @keyframes nrShimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    body.tv-mode .new-releases-strip {
+      margin: 0 -28px;
+      padding: 4px 28px 10px 28px;
+    }
+
+    body.tv-mode .new-release-card,
+    body.tv-mode .new-release-cover {
+      width: 170px;
+      flex-basis: 170px;
+    }
+
+    body.tv-mode .new-release-cover {
+      height: 170px;
+    }
+
+    body.light-theme .new-releases-heading,
+    body.light-theme .new-release-title {
+      color: #0F172A;
+    }
+
+    body.light-theme .new-release-sub {
+      color: #475569;
+    }
+
+    body.light-theme .new-release-cover {
+      background: #E2E8F0;
+      border-color: rgba(15, 23, 42, 0.08);
+      color: #64748B;
+    }
+
     body.light-theme .fav-rec-more-btn:hover,
     body.light-theme .fav-rec-more-btn:active {
       background: rgba(15, 23, 42, 0.08);
@@ -7798,6 +8002,14 @@
               <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
             </button>
           </div>
+        </div>
+
+        <div id="discoverNewReleasesSection" class="new-releases-section" style="display:none;">
+          <div class="new-releases-header">
+            <h2 class="new-releases-heading">Novos lançamentos para você</h2>
+            <button type="button" id="refreshNewReleasesBtn" data-testid="refresh_new_releases_btn" class="albums-see-all-btn">Atualizar</button>
+          </div>
+          <div id="discoverNewReleasesRow" class="new-releases-strip"></div>
         </div>
 
         <div id="discoverForYouSection" style="display:none;margin:18px 0 8px 0;">
@@ -8443,11 +8655,11 @@
             </div>
             <div style="min-width:0;flex:1;">
               <h3 class="settings-row-title">Versão do Aplicativo</h3>
-              <p id="settingsAppVersionDesc" class="settings-row-desc">SoundWave v1.4.9 (Build 13)</p>
+              <p id="settingsAppVersionDesc" class="settings-row-desc">SoundWave v1.5.0 (Build 14)</p>
             </div>
           </div>
           <button type="button" id="settingsVersionCheckBtn" data-testid="settings_version_check_btn" class="settings-pill-btn" title="Verificar atualizações">
-            <span id="settingsAppVersionText">v1.4.9</span>
+            <span id="settingsAppVersionText">v1.5.0</span>
           </button>
         </div>
       </div>
@@ -9893,6 +10105,337 @@ const GENRE_ARTISTS = {
             if (nativeNet === 'none') return true;
           }
         }
+        renderNewReleasesShelf();
+      }
+
+      // Helper global para tocar faixas de lançamentos resolvendo no YouTube sob demanda
+      window.playPendingReleaseTrack = async function(track, contextList = null) {
+        if (!track) return;
+        const cleanQ = `${track.artist || ''} ${track.title || ''}`.trim();
+        if (!cleanQ) return;
+        showToast(`Carregando "${track.title || cleanQ}"...`);
+        try {
+          if (typeof searchProviderYouTube === 'function') {
+            const results = await searchProviderYouTube(cleanQ, null, { skipSuffix: true, timeoutMs: 6500 });
+            const best = Array.isArray(results) && results.find(r => r && r.videoId);
+            if (best) {
+              const resolved = {
+                ...track,
+                id: `yt_${best.videoId}`,
+                videoId: best.videoId,
+                needsYtResolve: false,
+                audioUrl: `https://soundwave.app/yt_embed?v=${encodeURIComponent(best.videoId)}`,
+                coverUrl: track.coverUrl || best.coverUrl,
+                duration: track.duration || best.duration || 0,
+                source: 'YouTube',
+                format: 'Player Oficial YouTube'
+              };
+              const ctx = Array.isArray(contextList)
+                ? contextList.map(item => (item === track || (item && item.id === track.id)) ? resolved : item)
+                : [resolved];
+              playTrack(resolved, ctx);
+              return;
+            }
+          }
+          showToast('Não foi possível encontrar essa faixa agora.');
+        } catch (_) {
+          showToast('Erro ao carregar o lançamento.');
+        }
+      };
+
+      function cleanReleaseTitle(rawName) {
+        return String(rawName || '')
+          .replace(/\s*[-–—]\s*(?:Single|EP)\s*$/i, '')
+          .replace(/\s+/g, ' ')
+          .trim();
+      }
+
+      function classifyReleaseType(rawName, trackCount) {
+        const s = String(rawName || '');
+        const cnt = Number(trackCount) || 0;
+        if (/\bep\b/i.test(s) || (cnt >= 4 && cnt <= 6)) return 'EP';
+        if (/\bsingle\b/i.test(s) || (cnt > 0 && cnt <= 3)) return 'Single';
+        return 'Álbum';
+      }
+
+      function isSpamRelease(rawName, artistName) {
+        const txt = `${rawName || ''} ${artistName || ''}`;
+        return /\b(karaoke|tribute|tributo|lullaby|piano\s*cover|8[\s-]*bit|ringtone|focus\s*collection|sollos|instrumental\s*version|sped\s*up|slowed\s*&\s*reverb|acapella\s*only|commentary)\b/i.test(txt);
+      }
+
+      function releaseArtistMatches(favName, returnedArtistName) {
+        const nFav = normalizeArtistKey(favName);
+        const nRet = normalizeArtistKey(returnedArtistName);
+        if (!nFav || !nRet) return false;
+        if (nFav === nRet) return true;
+        if (nFav.length >= 3 && nRet.includes(nFav)) return true;
+        const cFav = nFav.replace(/\s+/g, '');
+        const cRet = nRet.replace(/\s+/g, '');
+        if (cFav.length >= 4 && cRet.includes(cFav)) return true;
+        return false;
+      }
+
+      function renderNewReleasesShelf() {
+        const section = document.getElementById('discoverNewReleasesSection');
+        const row = document.getElementById('discoverNewReleasesRow');
+        if (!section || !row) return;
+
+        if (savedArtists.length === 0) {
+          section.style.display = 'none';
+          return;
+        }
+
+        if (cachedNewReleases.length === 0 && !newReleasesLoading) {
+          section.style.display = 'none';
+          return;
+        }
+
+        section.style.display = 'block';
+        row.innerHTML = '';
+
+        if (cachedNewReleases.length === 0 && newReleasesLoading) {
+          for (let i = 0; i < 3; i++) {
+            const sk = document.createElement('div');
+            sk.className = 'new-release-skeleton';
+            sk.innerHTML = `
+              <div class="new-release-skeleton-box"></div>
+              <div class="new-release-skeleton-line" style="width:82%;"></div>
+              <div class="new-release-skeleton-line" style="width:58%;"></div>
+            `;
+            row.appendChild(sk);
+          }
+          return;
+        }
+
+        cachedNewReleases.slice(0, 18).forEach((rel, idx) => {
+          const card = document.createElement('div');
+          card.className = 'new-release-card';
+          card.setAttribute('role', 'button');
+          card.setAttribute('tabindex', '0');
+          card.setAttribute('data-testid', `new_release_card_${idx}`);
+          const typeLabel = rel.albumType || 'Lançamento';
+          const artistLabel = rel.artist || 'Artista';
+          const subText = `${typeLabel} • ${artistLabel}`;
+
+          card.innerHTML = `
+            <div class="new-release-cover">
+              ${rel.coverUrl
+                ? `<img src="${escapeHtml(rel.coverUrl)}" alt="${escapeHtml(rel.title)}" loading="lazy" onerror="this.style.display='none';">`
+                : `<svg style="width:32px;height:32px;opacity:0.45;" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>`
+              }
+              <button type="button" class="new-release-play-btn" data-testid="new_release_play_${idx}" aria-label="Tocar ${escapeHtml(rel.title)}">
+                <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+              </button>
+            </div>
+            <div class="new-release-title">${escapeHtml(rel.title || 'Lançamento')}</div>
+            <div class="new-release-sub">${escapeHtml(subText)}</div>
+          `;
+
+          const playRelDirectly = (e) => {
+            if (e) e.stopPropagation();
+            if (rel.source === 'itunes' && rel.collectionId) {
+              window.playPendingReleaseTrack({
+                id: `rel_quick_${rel.collectionId}`,
+                title: rel.title,
+                artist: rel.artist,
+                album: rel.title,
+                coverUrl: rel.coverUrl || '',
+                needsYtResolve: true,
+                isVideo: true,
+                sourceKey: 'youtube',
+                availabilityType: 'youtube'
+              }, null);
+            } else if (rel.browseId && typeof window.openAlbumDetailModal === 'function') {
+              window.openAlbumDetailModal(rel);
+            }
+          };
+
+          const openRelDetail = () => {
+            if (typeof window.openAlbumDetailModal === 'function') {
+              window.openAlbumDetailModal(rel);
+            } else {
+              playRelDirectly();
+            }
+          };
+
+          card.addEventListener('click', (e) => {
+            if (e.target && e.target.closest('.new-release-play-btn')) return;
+            openRelDetail();
+          });
+          card.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              openRelDetail();
+            }
+          });
+          const playBtn = card.querySelector('.new-release-play-btn');
+          if (playBtn) {
+            playBtn.addEventListener('click', playRelDirectly);
+          }
+          row.appendChild(card);
+        });
+      }
+
+      async function loadNewReleasesForFavorites(force = false, silent = false) {
+        if (savedArtists.length === 0) {
+          cachedNewReleases = [];
+          renderNewReleasesShelf();
+          return;
+        }
+
+        const sig = getArtistsSignature(savedArtists);
+        let cachedValid = false;
+        let cachedTopFp = '';
+        try {
+          const raw = localStorage.getItem(NEW_RELEASES_CACHE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.signature === sig && Array.isArray(parsed.releases) && parsed.releases.length > 0) {
+              cachedNewReleases = parsed.releases;
+              cachedTopFp = parsed.topFingerprint || '';
+              newReleasesLastCheckedTs = Number(parsed.ts) || 0;
+              cachedValid = (Date.now() - newReleasesLastCheckedTs) < NEW_RELEASES_TTL_MS;
+              renderNewReleasesShelf();
+            }
+          }
+        } catch (_) {}
+
+        if (cachedValid && !force) return;
+
+        const myToken = ++newReleasesLoadToken;
+        if (!silent || cachedNewReleases.length === 0) {
+          newReleasesLoading = true;
+          renderNewReleasesShelf();
+        }
+
+        let artistIdMap = {};
+        try {
+          const rawIds = localStorage.getItem(ITUNES_ARTIST_IDS_CACHE_KEY);
+          if (rawIds) artistIdMap = JSON.parse(rawIds) || {};
+        } catch (_) {}
+        let idMapDirty = false;
+
+        const targetArtists = savedArtists.slice(0, 16);
+        const collected = [];
+        const maxFutureMs = Date.now() + 2 * 86400 * 1000;
+
+        const fetchArtistReleases = async (art) => {
+          const aKey = normalizeArtistKey(art.name);
+          if (!aKey) return;
+          let artistId = artistIdMap[aKey] || null;
+          if (!artistId) {
+            const sData = await fetchJsonSafe(
+              `https://itunes.apple.com/search?term=${encodeURIComponent(art.name)}&media=music&entity=musicArtist&limit=4&country=BR`,
+              null,
+              6500,
+              true
+            );
+            const list = (sData && Array.isArray(sData.results)) ? sData.results : [];
+            const exact = list.find(it => normalizeArtistKey(it.artistName) === aKey)
+              || list.find(it => releaseArtistMatches(art.name, it.artistName))
+              || null;
+            if (exact && exact.artistId) {
+              artistId = String(exact.artistId);
+              artistIdMap[aKey] = artistId;
+              idMapDirty = true;
+            }
+          }
+          if (!artistId) return;
+
+          const lData = await fetchJsonSafe(
+            `https://itunes.apple.com/lookup?id=${encodeURIComponent(artistId)}&entity=album&sort=recent&limit=8&country=BR`,
+            null,
+            7000,
+            true
+          );
+          const rows = (lData && Array.isArray(lData.results)) ? lData.results : [];
+          rows.forEach(item => {
+            if (!item || item.wrapperType !== 'collection' || !item.collectionId || !item.collectionName) return;
+            if (!releaseArtistMatches(art.name, item.artistName)) return;
+            if (isSpamRelease(item.collectionName, item.artistName)) return;
+            const releaseMs = Date.parse(item.releaseDate || '') || 0;
+            if (!releaseMs || releaseMs > maxFutureMs) return;
+            const cleanTitle = cleanReleaseTitle(item.collectionName);
+            if (!cleanTitle) return;
+            const albumType = classifyReleaseType(item.collectionName, item.trackCount);
+            const coverUrl = item.artworkUrl100
+              ? String(item.artworkUrl100).replace('100x100bb', '600x600bb')
+              : '';
+            const year = String(item.releaseDate || '').slice(0, 4);
+            collected.push({
+              source: 'itunes',
+              collectionId: String(item.collectionId),
+              browseId: `itunes_${item.collectionId}`,
+              title: cleanTitle,
+              artist: String(item.artistName || art.name).trim(),
+              albumType,
+              trackCount: Number(item.trackCount) || 0,
+              coverUrl,
+              year,
+              releaseDate: item.releaseDate || '',
+              releaseDateMs: releaseMs,
+              subtitle: [albumType, item.artistName || art.name].filter(Boolean).join(' • ')
+            });
+          });
+        };
+
+        // Processa em lotes de 4 para rapidez sem sobrecarregar a rede
+        for (let i = 0; i < targetArtists.length; i += 4) {
+          if (myToken !== newReleasesLoadToken) return;
+          const batch = targetArtists.slice(i, i + 4);
+          await Promise.allSettled(batch.map(fetchArtistReleases));
+        }
+
+        if (myToken !== newReleasesLoadToken) return;
+
+        if (idMapDirty) {
+          try { localStorage.setItem(ITUNES_ARTIST_IDS_CACHE_KEY, JSON.stringify(artistIdMap)); } catch (_) {}
+        }
+
+        // Deduplica por artista principal + título limpo (mantendo o mais recente / maior nº de faixas)
+        const dedupMap = new Map();
+        collected.sort((a, b) => (b.releaseDateMs - a.releaseDateMs) || (b.trackCount - a.trackCount));
+        collected.forEach(rel => {
+          const primaryArt = normalizeArtistKey(String(rel.artist || '').split(/[&,]/)[0]);
+          const tKey = normalizeArtistKey(rel.title).replace(/\s*\(deluxe[^)]*\)|\s*\(explicit\)|\s*\(single version[^)]*\)/gi, '').trim();
+          const key = `${primaryArt}::${tKey}`;
+          if (!dedupMap.has(key)) {
+            dedupMap.set(key, rel);
+          }
+        });
+
+        let finalReleases = Array.from(dedupMap.values())
+          .sort((a, b) => b.releaseDateMs - a.releaseDateMs)
+          .slice(0, 20);
+
+        if (finalReleases.length === 0 && cachedForYouAlbums.length > 0 && cachedNewReleases.length === 0) {
+          finalReleases = cachedForYouAlbums.slice(0, 12).map(alb => ({
+            ...alb,
+            albumType: alb.albumType || 'Álbum',
+            releaseDateMs: 0
+          }));
+        }
+
+        newReleasesLoading = false;
+        newReleasesLastCheckedTs = Date.now();
+
+        if (finalReleases.length > 0) {
+          const newTopFp = finalReleases.slice(0, 12).map(r => r.collectionId || r.browseId).join(',');
+          cachedNewReleases = finalReleases;
+          try {
+            localStorage.setItem(NEW_RELEASES_CACHE_KEY, JSON.stringify({
+              signature: sig,
+              ts: newReleasesLastCheckedTs,
+              topFingerprint: newTopFp,
+              releases: finalReleases
+            }));
+          } catch (_) {}
+          if (silent && cachedTopFp && cachedTopFp !== newTopFp) {
+            showToast(`Novo lançamento disponível: ${finalReleases[0].title}`);
+          }
+        }
+
+        renderNewReleasesShelf();
       } catch (_) {}
       if (typeof navigator !== 'undefined' && navigator.onLine === false) return true;
       return AppState.networkType === 'none';
@@ -10040,16 +10583,16 @@ const GENRE_ARTISTS = {
         } catch (_) {}
       }
       return {
-        versionName: '1.4.9',
-        versionCode: 13,
+        versionName: '1.5.0',
+        versionCode: 14,
         githubRepo: localStorage.getItem('soundwave_github_repo') || 'evandrozacx/Siundeave'
       };
     }
 
     function syncSettingsVersionUI() {
       const vData = getAppVersionData();
-      const vName = vData.versionName || '1.4.9';
-      const vCode = vData.versionCode || 13;
+      const vName = vData.versionName || '1.5.0';
+      const vCode = vData.versionCode || 14;
       const settingsVerText = document.getElementById('settingsAppVersionText');
       if (settingsVerText) {
         settingsVerText.textContent = 'v' + vName;
@@ -14810,7 +15353,7 @@ const GENRE_ARTISTS = {
           window.showAppAlert({
             title: 'Sem conexão com o Soulseek',
             message: `Não foi possível acessar ${getSoulseekApiDisplayUrl()}. Verifique se o servidor está online e acessível.`,
-            detail: `${currentEndpoint}\n${reason}\n[v1.4.9 | bridge=${hasNativeHttp ? 'ok' : 'no'}]`,
+            detail: `${currentEndpoint}\n${reason}\n[v1.5.0 | bridge=${hasNativeHttp ? 'ok' : 'no'}]`,
             tone: 'warning'
           });
         }
@@ -16593,7 +17136,7 @@ const GENRE_ARTISTS = {
             }).catch(() => {});
           }
           const hasNativeHttp = Boolean(window.AndroidTorrentBridge && typeof window.AndroidTorrentBridge.httpRequestNativeAsync === 'function');
-          const errMsg = `${err && err.message ? err.message : 'Erro de rede na porta 5032'} [v1.4.9 | bridge=${hasNativeHttp ? 'ok' : 'no'}]`;
+          const errMsg = `${err && err.message ? err.message : 'Erro de rede na porta 5032'} [v1.5.0 | bridge=${hasNativeHttp ? 'ok' : 'no'}]`;
           setSoulseekTransferError(`Não foi possível puxar "${termoLimpo}"`, errMsg);
           console.warn('Erro ao baixar música do YouTube via Soulseek:', err);
           showToast(`⚠️ ${errMsg}`);
@@ -24998,9 +25541,15 @@ const GENRE_ARTISTS = {
           </div>
         `;
 
-        row.addEventListener('click', (e) => {
+        row.addEventListener('click', async (e) => {
           if (e && e.target && e.target.closest('.card-more-wrapper')) return;
           if (e) e.stopPropagation();
+          if (track && track.needsYtResolve && !track.videoId) {
+            if (typeof window.playPendingReleaseTrack === 'function') {
+              await window.playPendingReleaseTrack(track, albumContext);
+              return;
+            }
+          }
           playTrack(track, albumContext);
         });
 
@@ -25136,7 +25685,43 @@ const GENRE_ARTISTS = {
         albumModal.scrollTop = 0;
         if (typeof window.scheduleTvFocusRefresh === 'function') window.scheduleTvFocusRefresh();
 
-        const detail = await fetchYouTubeAlbumDetailViaBridge(albumStub.browseId, 9500);
+        let detail = null;
+        if (albumStub.source === 'itunes' && albumStub.collectionId) {
+          try {
+            const itData = await fetchJsonSafe(
+              `https://itunes.apple.com/lookup?id=${encodeURIComponent(albumStub.collectionId)}&entity=song&country=BR`,
+              null,
+              8500,
+              true
+            );
+            const results = (itData && Array.isArray(itData.results)) ? itData.results : [];
+            const songs = results.filter(r => r && r.wrapperType === 'track' && r.kind === 'song' && r.trackName);
+            if (songs.length > 0) {
+              const colInfo = results.find(r => r && r.wrapperType === 'collection') || {};
+              const releaseYear = String(colInfo.releaseDate || albumStub.releaseDate || '').slice(0, 4);
+              detail = {
+                title: albumStub.title || colInfo.collectionName || 'Lançamento',
+                artist: albumStub.artist || colInfo.artistName || 'Artista',
+                coverUrl: albumStub.coverUrl || (colInfo.artworkUrl100 ? colInfo.artworkUrl100.replace('100x100bb', '600x600bb') : ''),
+                year: releaseYear || albumStub.year || '',
+                subtitle: [albumStub.albumType || 'Lançamento', releaseYear || albumStub.year].filter(Boolean).join(' • '),
+                secondSubtitle: `${songs.length} ${songs.length === 1 ? 'faixa' : 'faixas'}`,
+                tracks: songs.map((s, idx) => ({
+                  videoId: '',
+                  needsYtResolve: true,
+                  title: String(s.trackName || `Faixa ${idx + 1}`).trim(),
+                  artist: String(s.artistName || albumStub.artist || 'Artista').trim(),
+                  coverUrl: albumStub.coverUrl || (s.artworkUrl100 ? s.artworkUrl100.replace('100x100bb', '600x600bb') : ''),
+                  duration: Math.round((Number(s.trackTimeMillis) || 0) / 1000),
+                  durationText: (Number(s.trackTimeMillis) || 0) > 0 ? formatTime(Math.round(Number(s.trackTimeMillis) / 1000)) : '',
+                  trackNumber: Number(s.trackNumber) || (idx + 1)
+                }))
+              };
+            }
+          } catch (_) {}
+        } else {
+          detail = await fetchYouTubeAlbumDetailViaBridge(albumStub.browseId, 9500);
+        }
         if (reqToken !== activeAlbumRequestToken) return;
         if (albumDetailLoading) albumDetailLoading.style.display = 'none';
 
@@ -25155,14 +25740,15 @@ const GENRE_ARTISTS = {
           : [finalArtist, albumStub.albumType || 'Álbum', detail.year || albumStub.year].filter(Boolean).join(' • ');
 
         const mappedTracks = detail.tracks.map((t, idx) => ({
-          id: `yt_${t.videoId}`,
-          videoId: t.videoId,
+          id: t.videoId ? `yt_${t.videoId}` : `rel_${albumStub.collectionId || albumStub.browseId}_${idx}`,
+          videoId: t.videoId || '',
+          needsYtResolve: Boolean(t.needsYtResolve && !t.videoId),
           title: t.title || `Faixa ${idx + 1}`,
           artist: t.artist || finalArtist,
           channelTitle: t.artist || finalArtist,
           album: finalTitle,
-          coverUrl: t.coverUrl || finalCover || `https://i.ytimg.com/vi/${t.videoId}/hqdefault.jpg`,
-          source: 'YouTube Music',
+          coverUrl: t.coverUrl || finalCover || (t.videoId ? `https://i.ytimg.com/vi/${t.videoId}/hqdefault.jpg` : ''),
+          source: t.needsYtResolve ? 'Lançamento' : 'YouTube Music',
           sourceKey: 'youtube',
           contentType: 'video',
           availabilityType: 'youtube',
@@ -25171,7 +25757,7 @@ const GENRE_ARTISTS = {
           isVideo: true,
           isPreview: false,
           isTorrent: false,
-          format: 'YouTube Music',
+          format: t.needsYtResolve ? 'YouTube (Automático)' : 'YouTube Music',
           size: t.durationText || (t.duration > 0 ? formatTime(t.duration) : 'Música'),
           seeders: 0,
           leechers: 0,
@@ -25179,7 +25765,7 @@ const GENRE_ARTISTS = {
           durationText: t.durationText || '',
           trackNumber: Number(t.trackNumber) || (idx + 1),
           playsText: t.playsText || '',
-          audioUrl: `https://soundwave.app/yt_embed?v=${encodeURIComponent(t.videoId)}`,
+          audioUrl: t.videoId ? `https://soundwave.app/yt_embed?v=${encodeURIComponent(t.videoId)}` : '',
           magnet: null,
           torrentUrl: null,
           actionType: 'youtube'
@@ -25229,7 +25815,11 @@ const GENRE_ARTISTS = {
             id: det ? ('album_' + det.browseId) : null,
             name: (det && det.title) || 'Álbum'
           });
-          playTrack(tracks[0], ctx);
+          if (tracks[0] && tracks[0].needsYtResolve && !tracks[0].videoId && typeof window.playPendingReleaseTrack === 'function') {
+            window.playPendingReleaseTrack(tracks[0], ctx);
+          } else {
+            playTrack(tracks[0], ctx);
+          }
         });
       }
 
@@ -25249,7 +25839,11 @@ const GENRE_ARTISTS = {
             id: det ? ('album_' + det.browseId) : null,
             name: (det && det.title) || 'Álbum'
           });
-          playTrack(tracks[randomIdx], ctx);
+          if (tracks[randomIdx] && tracks[randomIdx].needsYtResolve && !tracks[randomIdx].videoId && typeof window.playPendingReleaseTrack === 'function') {
+            window.playPendingReleaseTrack(tracks[randomIdx], ctx);
+          } else {
+            playTrack(tracks[randomIdx], ctx);
+          }
           if (typeof rebuildShuffledUpcomingOrder === 'function') {
             rebuildShuffledUpcomingOrder(true);
           }
@@ -26933,7 +27527,10 @@ const GENRE_ARTISTS = {
       const FAV_ARTISTS_ONBOARDED_KEY = 'soundwave_favorite_artists_onboarded_v1';
       const FAV_ARTISTS_RECS_CACHE_KEY = 'soundwave_favorite_artists_recs_cache_v1';
       const FAV_ARTISTS_CATALOG_CACHE_KEY = 'soundwave_artist_catalog_cache_v1';
+      const NEW_RELEASES_CACHE_KEY = 'soundwave_new_releases_cache_v1';
+      const ITUNES_ARTIST_IDS_CACHE_KEY = 'soundwave_itunes_artist_ids_v1';
       const RECS_TTL_MS = 2 * 60 * 60 * 1000;
+      const NEW_RELEASES_TTL_MS = 20 * 60 * 1000;
       const CATALOG_TTL_MS = 24 * 60 * 60 * 1000;
 
       const CURATED_ARTISTS = [
@@ -27007,6 +27604,10 @@ const GENRE_ARTISTS = {
       let enrichStarted = false;
       let cachedForYouTracks = [];
       let cachedForYouAlbums = [];
+      let cachedNewReleases = [];
+      let newReleasesLoading = false;
+      let newReleasesLastCheckedTs = 0;
+      let newReleasesLoadToken = 0;
       let recsLoading = false;
       let currentMixTracks = [];
 
@@ -27402,10 +28003,12 @@ const GENRE_ARTISTS = {
         const mixSubtitle = document.getElementById('discoverFavMixSubtitle');
         const forYouSection = document.getElementById('discoverForYouSection');
         const favAlbumsSection = document.getElementById('discoverFavAlbumsSection');
+        const newRelSection = document.getElementById('discoverNewReleasesSection');
 
         if (savedArtists.length === 0) {
           if (inviteCard) inviteCard.style.display = 'flex';
           if (section) section.style.display = 'none';
+          if (newRelSection) newRelSection.style.display = 'none';
           if (forYouSection) forYouSection.style.display = 'none';
           if (favAlbumsSection) favAlbumsSection.style.display = 'none';
           return;
@@ -27764,6 +28367,7 @@ const GENRE_ARTISTS = {
         persistFavoriteArtists();
         refreshAllArtistSurfaces();
         loadPersonalizedRecommendations(false);
+        loadNewReleasesForFavorites(true, true);
         return followed;
       };
 
@@ -27836,7 +28440,11 @@ const GENRE_ARTISTS = {
           if (savedArtists.length > 0) {
             showToast(`✨ ${savedArtists.length} ${savedArtists.length === 1 ? 'artista salvo' : 'artistas salvos'}! Personalizando seu app...`);
             loadPersonalizedRecommendations(true);
+            loadNewReleasesForFavorites(true, false);
           } else {
+            cachedNewReleases = [];
+            try { localStorage.removeItem(NEW_RELEASES_CACHE_KEY); } catch (_) {}
+            renderNewReleasesShelf();
             showToast('Nenhum artista selecionado. Você pode escolher quando quiser!');
           }
         });
@@ -27891,6 +28499,7 @@ const GENRE_ARTISTS = {
       const mixCard = document.getElementById('discoverFavMixCard');
       const mixPlayBtn = document.getElementById('discoverFavMixPlayBtn');
       const refreshForYouBtn = document.getElementById('refreshForYouBtn');
+      const refreshNewReleasesBtn = document.getElementById('refreshNewReleasesBtn');
       const albumFollowBtn = document.getElementById('albumFollowArtistBtn');
 
       if (discoverChooseBtn) discoverChooseBtn.addEventListener('click', () => window.openFavoriteArtistsModal());
@@ -27911,6 +28520,12 @@ const GENRE_ARTISTS = {
           loadPersonalizedRecommendations(true);
         });
       }
+      if (refreshNewReleasesBtn) {
+        refreshNewReleasesBtn.addEventListener('click', () => {
+          showToast('🔄 Buscando lançamentos mais recentes...');
+          loadNewReleasesForFavorites(true, false);
+        });
+      }
       if (albumFollowBtn) {
         albumFollowBtn.addEventListener('click', () => {
           const det = AppState.currentAlbumDetail;
@@ -27919,13 +28534,25 @@ const GENRE_ARTISTS = {
         });
       }
 
+      // Auto-verifica se surgiu lançamento novo ao voltar para o app após >10 min
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && savedArtists.length > 0) {
+          if ((Date.now() - newReleasesLastCheckedTs) > 10 * 60 * 1000) {
+            loadNewReleasesForFavorites(false, true);
+          }
+        }
+      });
+
       // Initial load
       loadSavedFavoriteArtists();
       loadCatalogCache();
       refreshAllArtistSurfaces();
 
       if (savedArtists.length > 0) {
-        setTimeout(() => loadPersonalizedRecommendations(false), 600);
+        setTimeout(() => {
+          loadNewReleasesForFavorites(false, true);
+          loadPersonalizedRecommendations(false);
+        }, 450);
       } else {
         let alreadyOnboarded = false;
         try { alreadyOnboarded = localStorage.getItem(FAV_ARTISTS_ONBOARDED_KEY) === '1'; } catch (_) {}

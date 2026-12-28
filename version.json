@@ -1,8 +1,8 @@
 {
-  "versionCode": 13,
-  "versionName": "1.4.9",
-  "releaseName": "SoundWave v1.4.9",
+  "versionCode": 14,
+  "versionName": "1.5.0",
+  "releaseName": "SoundWave v1.5.0",
   "releaseDate": "2026-12-28",
-  "changelog": "• Limpeza aprimorada de títulos para todos os artistas (incluindo canais VEVO sem espaço, parcerias, legendas/fãs, entidades HTML e travessões)\n• Padronização de título limpo também nas listas de busca e playlists do YouTube\n• Correção de alinhamento do carrossel horizontal Recomendado (sem cortar os 3 pontinhos à esquerda)",
+  "changelog": "• Nova seção 'Novos lançamentos para você' logo abaixo dos seus artistas favoritos, com capas quadradas e botão de play rápido\n• Busca real ordenada pelos lançamentos mais recentes (Singles, EPs e Álbuns) com atualização automática sempre que sai novidade",
   "apkName": "soundwave-pwa/soundwave.apk"
 }
