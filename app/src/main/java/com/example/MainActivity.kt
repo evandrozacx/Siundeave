@@ -2159,6 +2159,88 @@ class MainActivity : ComponentActivity() {
     }
 
     @JavascriptInterface
+    fun fetchRadioIcyMetaAsync(url: String, callbackId: String) {
+      lifecycleScope.launch(Dispatchers.IO) {
+        var titleOut = ""
+        var icyNameOut = ""
+        try {
+          if (url.startsWith("https://") || url.startsWith("http://")) {
+            val req =
+                Request.Builder()
+                    .url(url)
+                    .header("User-Agent", "SoundWave/1.5")
+                    .header("Icy-MetaData", "1")
+                    .header("Accept", "*/*")
+                    .build()
+            val icyClient =
+                okHttpClient.newBuilder()
+                    .connectTimeout(4, java.util.concurrent.TimeUnit.SECONDS)
+                    .readTimeout(4, java.util.concurrent.TimeUnit.SECONDS)
+                    .build()
+            icyClient.newCall(req).execute().use { resp ->
+              icyNameOut = (resp.header("icy-name") ?: "").trim()
+              val metaInt = resp.header("icy-metaint")?.toIntOrNull() ?: 0
+              val body = resp.body
+              if (metaInt in 1..131072 && body != null) {
+                val input = body.byteStream()
+                var skipped = 0
+                val skipBuf = ByteArray(4096)
+                while (skipped < metaInt) {
+                  val toRead = minOf(skipBuf.size, metaInt - skipped)
+                  val n = input.read(skipBuf, 0, toRead)
+                  if (n <= 0) break
+                  skipped += n
+                }
+                if (skipped == metaInt) {
+                  val lenByte = input.read()
+                  if (lenByte > 0) {
+                    val metaLen = minOf(lenByte * 16, 4096)
+                    val metaBytes = ByteArray(metaLen)
+                    var readMeta = 0
+                    while (readMeta < metaLen) {
+                      val n = input.read(metaBytes, readMeta, metaLen - readMeta)
+                      if (n <= 0) break
+                      readMeta += n
+                    }
+                    val metaStr = String(metaBytes, 0, readMeta, Charsets.UTF_8).replace("\u0000", "").trim()
+                    val m = Regex("StreamTitle='(.*?)';", RegexOption.IGNORE_CASE).find(metaStr)
+                        ?: Regex("StreamTitle='([^']*)", RegexOption.IGNORE_CASE).find(metaStr)
+                    val rawTitle = (m?.groupValues?.getOrNull(1) ?: "").trim()
+                    val low = rawTitle.lowercase()
+                    val isJunk = rawTitle.length < 3 ||
+                        rawTitle == "-" ||
+                        rawTitle.matches(Regex("^[\\s\\-•|]+$")) ||
+                        low.contains("now playing info goes here") ||
+                        low == "unknown" ||
+                        low == "stream"
+                    if (!isJunk) {
+                      titleOut = rawTitle
+                    }
+                  }
+                }
+              }
+            }
+          }
+        } catch (e: Exception) {
+          Log.w("SoundWaveRadio", "ICY meta error ($url): ${e.message}")
+        }
+
+        val jsonOut = JSONObject().apply {
+          put("title", titleOut)
+          put("icyName", icyNameOut)
+        }.toString()
+
+        withContext(Dispatchers.Main) {
+          val quotedJson = JSONObject.quote(jsonOut)
+          val quotedCb = JSONObject.quote(callbackId)
+          webView?.evaluateJavascript(
+              "if (window.onRadioIcyMetaFetched) { window.onRadioIcyMetaFetched($quotedCb, $quotedJson); }",
+              null)
+        }
+      }
+    }
+
+    @JavascriptInterface
     fun getLastHttpDebug(): String = lastHttpDebugInfo
 
     @JavascriptInterface
@@ -3928,7 +4010,16 @@ class MainActivity : ComponentActivity() {
     }
 
     @JavascriptInterface
+    fun playLiveRadioNative(url: String): Boolean {
+      return playAudioNativeInternal(url, isLiveStream = true)
+    }
+
+    @JavascriptInterface
     fun playAudioNative(url: String): Boolean {
+      return playAudioNativeInternal(url, isLiveStream = false)
+    }
+
+    private fun playAudioNativeInternal(url: String, isLiveStream: Boolean): Boolean {
       if (url.startsWith("magnet:")) return false
       val myGen = ++nativePlayGeneration
       nativePauseRequested = false
@@ -3954,6 +4045,9 @@ class MainActivity : ComponentActivity() {
             } catch (e: Exception) {
               Log.w("SoundWave", "Failed to open PFD for content URI: ${e.message}")
             }
+          } else if (isLiveStream && (url.startsWith("http://") || url.startsWith("https://"))) {
+            // Rádio ao vivo: NÃO fazer cache em disco (stream infinito) e NÃO enviar header Range
+            resolvedStreamUrl = url
           } else if (url.startsWith("http://") || url.startsWith("https://")) {
             val hash = Math.abs(url.hashCode())
             val ext = if (url.contains(".m4a", true)) ".m4a" else ".mp3"
@@ -4068,7 +4162,7 @@ class MainActivity : ComponentActivity() {
               try {
                 if (mediaPlayer != player || myGen != nativePlayGeneration) return@setOnPreparedListener
                 isNativePrepared = true
-                val dur = player.duration / 1000.0
+                val dur = if (isLiveStream) 0.0 else (player.duration / 1000.0).coerceAtLeast(0.0)
                 if (nativePauseRequested) {
                   isAudioPlaying = false
                   webView?.post {
@@ -4082,7 +4176,7 @@ class MainActivity : ComponentActivity() {
                 try {
                   initEqualizer(player.audioSessionId)
                 } catch (_: Exception) {}
-                if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M && nativeSpeed != 1.0f) {
+                if (!isLiveStream && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M && nativeSpeed != 1.0f) {
                   try {
                     val params = player.playbackParams
                     params.speed = nativeSpeed

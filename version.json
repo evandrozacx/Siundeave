@@ -1,8 +1,8 @@
 {
-  "versionCode": 14,
-  "versionName": "1.5.0",
-  "releaseName": "SoundWave v1.5.0",
+  "versionCode": 15,
+  "versionName": "1.5.1",
+  "releaseName": "SoundWave v1.5.1",
   "releaseDate": "2026-12-28",
-  "changelog": "• Nova seção 'Novos lançamentos para você' logo abaixo dos seus artistas favoritos, com capas quadradas e botão de play rápido\n• Busca real ordenada pelos lançamentos mais recentes (Singles, EPs e Álbuns) com atualização automática sempre que sai novidade",
+  "changelog": "• Nova seção 'Ao vivo' na aba Descobrir com as principais rádios ao vivo do Brasil em blocos quadrados com logotipo\n• Streaming ao vivo sem ocupar cache do aparelho + leitura automática de música/programa tocando agora (ICY) quando disponível",
   "apkName": "soundwave-pwa/soundwave.apk"
 }

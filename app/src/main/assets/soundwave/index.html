@@ -7713,6 +7713,256 @@
       color: #64748B;
     }
 
+    /* =====================================================================
+       AO VIVO — RÁDIOS AO VIVO DO BRASIL EM QUADRADOS
+       ===================================================================== */
+    .live-radio-section {
+      margin: 20px 0 10px 0;
+    }
+
+    .live-radio-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .live-radio-heading {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1.24rem;
+      font-weight: 800;
+      color: var(--text-main);
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      margin: 0;
+    }
+
+    .live-pulse-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #EF4444;
+      box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.65);
+      animation: livePulse 1.8s infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes livePulse {
+      0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.65); }
+      70% { box-shadow: 0 0 0 7px rgba(239, 68, 68, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
+
+    .live-radio-strip {
+      display: flex;
+      flex-direction: row;
+      gap: 12px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scroll-snap-type: x proximity;
+      scroll-padding-left: 16px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      margin: 0 -16px;
+      padding: 2px 16px 8px 16px;
+    }
+
+    .live-radio-strip::-webkit-scrollbar {
+      display: none;
+    }
+
+    .live-radio-card {
+      flex: 0 0 148px;
+      width: 148px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      cursor: pointer;
+      scroll-snap-align: start;
+      background: transparent;
+      border: none;
+      padding: 0;
+      text-align: left;
+      color: inherit;
+      transition: transform 0.14s ease, opacity 0.14s ease;
+    }
+
+    .live-radio-card:active {
+      transform: scale(0.975);
+      opacity: 0.9;
+    }
+
+    .live-radio-cover {
+      position: relative;
+      width: 148px;
+      height: 148px;
+      border-radius: 12px;
+      overflow: hidden;
+      background: linear-gradient(145deg, #1E2433 0%, #11151F 100%);
+      border: 1.5px solid rgba(255, 255, 255, 0.09);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      flex-shrink: 0;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .live-radio-card.is-live-playing .live-radio-cover {
+      border-color: #EF4444;
+      box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.28);
+    }
+
+    .live-radio-cover img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 8px;
+      display: block;
+    }
+
+    .live-radio-fallback-logo {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #F8FAFC;
+      text-align: center;
+      line-height: 1.1;
+    }
+
+    .live-radio-badge {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 7px;
+      border-radius: 999px;
+      background: rgba(220, 38, 38, 0.92);
+      color: #FFFFFF;
+      font-size: 0.58rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+    }
+
+    .live-radio-badge::before {
+      content: '';
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #FFFFFF;
+    }
+
+    .live-radio-play-btn {
+      position: absolute;
+      left: 8px;
+      bottom: 8px;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(12, 12, 16, 0.78);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.42);
+      transition: transform 0.12s ease, background 0.14s ease;
+    }
+
+    .live-radio-play-btn::after {
+      content: '';
+      position: absolute;
+      inset: -5px;
+    }
+
+    .live-radio-card.is-live-playing .live-radio-play-btn {
+      background: rgba(239, 68, 68, 0.94);
+    }
+
+    .live-radio-play-btn:active {
+      transform: scale(0.9);
+    }
+
+    .live-radio-play-btn svg {
+      width: 17px;
+      height: 17px;
+      fill: #FFFFFF;
+    }
+
+    .live-radio-title {
+      font-size: 0.90rem;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.24;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin: 0;
+    }
+
+    .live-radio-card.is-live-playing .live-radio-title {
+      color: #F87171;
+    }
+
+    .live-radio-sub {
+      font-size: 0.76rem;
+      font-weight: 400;
+      color: var(--text-muted);
+      line-height: 1.24;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin: -3px 0 0 0;
+    }
+
+    body.tv-mode .live-radio-strip {
+      margin: 0 -28px;
+      padding: 4px 28px 10px 28px;
+    }
+
+    body.tv-mode .live-radio-card,
+    body.tv-mode .live-radio-cover {
+      width: 170px;
+      flex-basis: 170px;
+    }
+
+    body.tv-mode .live-radio-cover {
+      height: 170px;
+    }
+
+    body.light-theme .live-radio-heading,
+    body.light-theme .live-radio-title {
+      color: #0F172A;
+    }
+
+    body.light-theme .live-radio-card.is-live-playing .live-radio-title {
+      color: #DC2626;
+    }
+
+    body.light-theme .live-radio-sub {
+      color: #475569;
+    }
+
+    body.light-theme .live-radio-cover {
+      background: linear-gradient(145deg, #F1F5F9 0%, #E2E8F0 100%);
+      border-color: rgba(15, 23, 42, 0.10);
+    }
+
+    body.light-theme .live-radio-fallback-logo {
+      color: #0F172A;
+    }
+
     body.light-theme .fav-rec-more-btn:hover,
     body.light-theme .fav-rec-more-btn:active {
       background: rgba(15, 23, 42, 0.08);
@@ -8018,6 +8268,14 @@
             <button type="button" id="refreshForYouBtn" data-testid="refresh_for_you_btn" class="albums-see-all-btn">Atualizar</button>
           </div>
           <div id="discoverForYouRow" class="fav-recs-pager"></div>
+        </div>
+
+        <div id="discoverLiveRadioSection" class="live-radio-section">
+          <div class="live-radio-header">
+            <h2 class="live-radio-heading"><span class="live-pulse-dot" aria-hidden="true"></span><span>Ao vivo</span></h2>
+            <button type="button" id="refreshLiveRadioBtn" data-testid="refresh_live_radio_btn" class="albums-see-all-btn">Atualizar</button>
+          </div>
+          <div id="discoverLiveRadioRow" class="live-radio-strip"></div>
         </div>
 
         <div id="discoverFavAlbumsSection" style="display:none;margin:16px 0 6px 0;">
@@ -8655,11 +8913,11 @@
             </div>
             <div style="min-width:0;flex:1;">
               <h3 class="settings-row-title">Versão do Aplicativo</h3>
-              <p id="settingsAppVersionDesc" class="settings-row-desc">SoundWave v1.5.0 (Build 14)</p>
+              <p id="settingsAppVersionDesc" class="settings-row-desc">SoundWave v1.5.1 (Build 15)</p>
             </div>
           </div>
           <button type="button" id="settingsVersionCheckBtn" data-testid="settings_version_check_btn" class="settings-pill-btn" title="Verificar atualizações">
-            <span id="settingsAppVersionText">v1.5.0</span>
+            <span id="settingsAppVersionText">v1.5.1</span>
           </button>
         </div>
       </div>
@@ -10105,337 +10363,6 @@ const GENRE_ARTISTS = {
             if (nativeNet === 'none') return true;
           }
         }
-        renderNewReleasesShelf();
-      }
-
-      // Helper global para tocar faixas de lançamentos resolvendo no YouTube sob demanda
-      window.playPendingReleaseTrack = async function(track, contextList = null) {
-        if (!track) return;
-        const cleanQ = `${track.artist || ''} ${track.title || ''}`.trim();
-        if (!cleanQ) return;
-        showToast(`Carregando "${track.title || cleanQ}"...`);
-        try {
-          if (typeof searchProviderYouTube === 'function') {
-            const results = await searchProviderYouTube(cleanQ, null, { skipSuffix: true, timeoutMs: 6500 });
-            const best = Array.isArray(results) && results.find(r => r && r.videoId);
-            if (best) {
-              const resolved = {
-                ...track,
-                id: `yt_${best.videoId}`,
-                videoId: best.videoId,
-                needsYtResolve: false,
-                audioUrl: `https://soundwave.app/yt_embed?v=${encodeURIComponent(best.videoId)}`,
-                coverUrl: track.coverUrl || best.coverUrl,
-                duration: track.duration || best.duration || 0,
-                source: 'YouTube',
-                format: 'Player Oficial YouTube'
-              };
-              const ctx = Array.isArray(contextList)
-                ? contextList.map(item => (item === track || (item && item.id === track.id)) ? resolved : item)
-                : [resolved];
-              playTrack(resolved, ctx);
-              return;
-            }
-          }
-          showToast('Não foi possível encontrar essa faixa agora.');
-        } catch (_) {
-          showToast('Erro ao carregar o lançamento.');
-        }
-      };
-
-      function cleanReleaseTitle(rawName) {
-        return String(rawName || '')
-          .replace(/\s*[-–—]\s*(?:Single|EP)\s*$/i, '')
-          .replace(/\s+/g, ' ')
-          .trim();
-      }
-
-      function classifyReleaseType(rawName, trackCount) {
-        const s = String(rawName || '');
-        const cnt = Number(trackCount) || 0;
-        if (/\bep\b/i.test(s) || (cnt >= 4 && cnt <= 6)) return 'EP';
-        if (/\bsingle\b/i.test(s) || (cnt > 0 && cnt <= 3)) return 'Single';
-        return 'Álbum';
-      }
-
-      function isSpamRelease(rawName, artistName) {
-        const txt = `${rawName || ''} ${artistName || ''}`;
-        return /\b(karaoke|tribute|tributo|lullaby|piano\s*cover|8[\s-]*bit|ringtone|focus\s*collection|sollos|instrumental\s*version|sped\s*up|slowed\s*&\s*reverb|acapella\s*only|commentary)\b/i.test(txt);
-      }
-
-      function releaseArtistMatches(favName, returnedArtistName) {
-        const nFav = normalizeArtistKey(favName);
-        const nRet = normalizeArtistKey(returnedArtistName);
-        if (!nFav || !nRet) return false;
-        if (nFav === nRet) return true;
-        if (nFav.length >= 3 && nRet.includes(nFav)) return true;
-        const cFav = nFav.replace(/\s+/g, '');
-        const cRet = nRet.replace(/\s+/g, '');
-        if (cFav.length >= 4 && cRet.includes(cFav)) return true;
-        return false;
-      }
-
-      function renderNewReleasesShelf() {
-        const section = document.getElementById('discoverNewReleasesSection');
-        const row = document.getElementById('discoverNewReleasesRow');
-        if (!section || !row) return;
-
-        if (savedArtists.length === 0) {
-          section.style.display = 'none';
-          return;
-        }
-
-        if (cachedNewReleases.length === 0 && !newReleasesLoading) {
-          section.style.display = 'none';
-          return;
-        }
-
-        section.style.display = 'block';
-        row.innerHTML = '';
-
-        if (cachedNewReleases.length === 0 && newReleasesLoading) {
-          for (let i = 0; i < 3; i++) {
-            const sk = document.createElement('div');
-            sk.className = 'new-release-skeleton';
-            sk.innerHTML = `
-              <div class="new-release-skeleton-box"></div>
-              <div class="new-release-skeleton-line" style="width:82%;"></div>
-              <div class="new-release-skeleton-line" style="width:58%;"></div>
-            `;
-            row.appendChild(sk);
-          }
-          return;
-        }
-
-        cachedNewReleases.slice(0, 18).forEach((rel, idx) => {
-          const card = document.createElement('div');
-          card.className = 'new-release-card';
-          card.setAttribute('role', 'button');
-          card.setAttribute('tabindex', '0');
-          card.setAttribute('data-testid', `new_release_card_${idx}`);
-          const typeLabel = rel.albumType || 'Lançamento';
-          const artistLabel = rel.artist || 'Artista';
-          const subText = `${typeLabel} • ${artistLabel}`;
-
-          card.innerHTML = `
-            <div class="new-release-cover">
-              ${rel.coverUrl
-                ? `<img src="${escapeHtml(rel.coverUrl)}" alt="${escapeHtml(rel.title)}" loading="lazy" onerror="this.style.display='none';">`
-                : `<svg style="width:32px;height:32px;opacity:0.45;" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>`
-              }
-              <button type="button" class="new-release-play-btn" data-testid="new_release_play_${idx}" aria-label="Tocar ${escapeHtml(rel.title)}">
-                <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-              </button>
-            </div>
-            <div class="new-release-title">${escapeHtml(rel.title || 'Lançamento')}</div>
-            <div class="new-release-sub">${escapeHtml(subText)}</div>
-          `;
-
-          const playRelDirectly = (e) => {
-            if (e) e.stopPropagation();
-            if (rel.source === 'itunes' && rel.collectionId) {
-              window.playPendingReleaseTrack({
-                id: `rel_quick_${rel.collectionId}`,
-                title: rel.title,
-                artist: rel.artist,
-                album: rel.title,
-                coverUrl: rel.coverUrl || '',
-                needsYtResolve: true,
-                isVideo: true,
-                sourceKey: 'youtube',
-                availabilityType: 'youtube'
-              }, null);
-            } else if (rel.browseId && typeof window.openAlbumDetailModal === 'function') {
-              window.openAlbumDetailModal(rel);
-            }
-          };
-
-          const openRelDetail = () => {
-            if (typeof window.openAlbumDetailModal === 'function') {
-              window.openAlbumDetailModal(rel);
-            } else {
-              playRelDirectly();
-            }
-          };
-
-          card.addEventListener('click', (e) => {
-            if (e.target && e.target.closest('.new-release-play-btn')) return;
-            openRelDetail();
-          });
-          card.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              openRelDetail();
-            }
-          });
-          const playBtn = card.querySelector('.new-release-play-btn');
-          if (playBtn) {
-            playBtn.addEventListener('click', playRelDirectly);
-          }
-          row.appendChild(card);
-        });
-      }
-
-      async function loadNewReleasesForFavorites(force = false, silent = false) {
-        if (savedArtists.length === 0) {
-          cachedNewReleases = [];
-          renderNewReleasesShelf();
-          return;
-        }
-
-        const sig = getArtistsSignature(savedArtists);
-        let cachedValid = false;
-        let cachedTopFp = '';
-        try {
-          const raw = localStorage.getItem(NEW_RELEASES_CACHE_KEY);
-          if (raw) {
-            const parsed = JSON.parse(raw);
-            if (parsed && parsed.signature === sig && Array.isArray(parsed.releases) && parsed.releases.length > 0) {
-              cachedNewReleases = parsed.releases;
-              cachedTopFp = parsed.topFingerprint || '';
-              newReleasesLastCheckedTs = Number(parsed.ts) || 0;
-              cachedValid = (Date.now() - newReleasesLastCheckedTs) < NEW_RELEASES_TTL_MS;
-              renderNewReleasesShelf();
-            }
-          }
-        } catch (_) {}
-
-        if (cachedValid && !force) return;
-
-        const myToken = ++newReleasesLoadToken;
-        if (!silent || cachedNewReleases.length === 0) {
-          newReleasesLoading = true;
-          renderNewReleasesShelf();
-        }
-
-        let artistIdMap = {};
-        try {
-          const rawIds = localStorage.getItem(ITUNES_ARTIST_IDS_CACHE_KEY);
-          if (rawIds) artistIdMap = JSON.parse(rawIds) || {};
-        } catch (_) {}
-        let idMapDirty = false;
-
-        const targetArtists = savedArtists.slice(0, 16);
-        const collected = [];
-        const maxFutureMs = Date.now() + 2 * 86400 * 1000;
-
-        const fetchArtistReleases = async (art) => {
-          const aKey = normalizeArtistKey(art.name);
-          if (!aKey) return;
-          let artistId = artistIdMap[aKey] || null;
-          if (!artistId) {
-            const sData = await fetchJsonSafe(
-              `https://itunes.apple.com/search?term=${encodeURIComponent(art.name)}&media=music&entity=musicArtist&limit=4&country=BR`,
-              null,
-              6500,
-              true
-            );
-            const list = (sData && Array.isArray(sData.results)) ? sData.results : [];
-            const exact = list.find(it => normalizeArtistKey(it.artistName) === aKey)
-              || list.find(it => releaseArtistMatches(art.name, it.artistName))
-              || null;
-            if (exact && exact.artistId) {
-              artistId = String(exact.artistId);
-              artistIdMap[aKey] = artistId;
-              idMapDirty = true;
-            }
-          }
-          if (!artistId) return;
-
-          const lData = await fetchJsonSafe(
-            `https://itunes.apple.com/lookup?id=${encodeURIComponent(artistId)}&entity=album&sort=recent&limit=8&country=BR`,
-            null,
-            7000,
-            true
-          );
-          const rows = (lData && Array.isArray(lData.results)) ? lData.results : [];
-          rows.forEach(item => {
-            if (!item || item.wrapperType !== 'collection' || !item.collectionId || !item.collectionName) return;
-            if (!releaseArtistMatches(art.name, item.artistName)) return;
-            if (isSpamRelease(item.collectionName, item.artistName)) return;
-            const releaseMs = Date.parse(item.releaseDate || '') || 0;
-            if (!releaseMs || releaseMs > maxFutureMs) return;
-            const cleanTitle = cleanReleaseTitle(item.collectionName);
-            if (!cleanTitle) return;
-            const albumType = classifyReleaseType(item.collectionName, item.trackCount);
-            const coverUrl = item.artworkUrl100
-              ? String(item.artworkUrl100).replace('100x100bb', '600x600bb')
-              : '';
-            const year = String(item.releaseDate || '').slice(0, 4);
-            collected.push({
-              source: 'itunes',
-              collectionId: String(item.collectionId),
-              browseId: `itunes_${item.collectionId}`,
-              title: cleanTitle,
-              artist: String(item.artistName || art.name).trim(),
-              albumType,
-              trackCount: Number(item.trackCount) || 0,
-              coverUrl,
-              year,
-              releaseDate: item.releaseDate || '',
-              releaseDateMs: releaseMs,
-              subtitle: [albumType, item.artistName || art.name].filter(Boolean).join(' • ')
-            });
-          });
-        };
-
-        // Processa em lotes de 4 para rapidez sem sobrecarregar a rede
-        for (let i = 0; i < targetArtists.length; i += 4) {
-          if (myToken !== newReleasesLoadToken) return;
-          const batch = targetArtists.slice(i, i + 4);
-          await Promise.allSettled(batch.map(fetchArtistReleases));
-        }
-
-        if (myToken !== newReleasesLoadToken) return;
-
-        if (idMapDirty) {
-          try { localStorage.setItem(ITUNES_ARTIST_IDS_CACHE_KEY, JSON.stringify(artistIdMap)); } catch (_) {}
-        }
-
-        // Deduplica por artista principal + título limpo (mantendo o mais recente / maior nº de faixas)
-        const dedupMap = new Map();
-        collected.sort((a, b) => (b.releaseDateMs - a.releaseDateMs) || (b.trackCount - a.trackCount));
-        collected.forEach(rel => {
-          const primaryArt = normalizeArtistKey(String(rel.artist || '').split(/[&,]/)[0]);
-          const tKey = normalizeArtistKey(rel.title).replace(/\s*\(deluxe[^)]*\)|\s*\(explicit\)|\s*\(single version[^)]*\)/gi, '').trim();
-          const key = `${primaryArt}::${tKey}`;
-          if (!dedupMap.has(key)) {
-            dedupMap.set(key, rel);
-          }
-        });
-
-        let finalReleases = Array.from(dedupMap.values())
-          .sort((a, b) => b.releaseDateMs - a.releaseDateMs)
-          .slice(0, 20);
-
-        if (finalReleases.length === 0 && cachedForYouAlbums.length > 0 && cachedNewReleases.length === 0) {
-          finalReleases = cachedForYouAlbums.slice(0, 12).map(alb => ({
-            ...alb,
-            albumType: alb.albumType || 'Álbum',
-            releaseDateMs: 0
-          }));
-        }
-
-        newReleasesLoading = false;
-        newReleasesLastCheckedTs = Date.now();
-
-        if (finalReleases.length > 0) {
-          const newTopFp = finalReleases.slice(0, 12).map(r => r.collectionId || r.browseId).join(',');
-          cachedNewReleases = finalReleases;
-          try {
-            localStorage.setItem(NEW_RELEASES_CACHE_KEY, JSON.stringify({
-              signature: sig,
-              ts: newReleasesLastCheckedTs,
-              topFingerprint: newTopFp,
-              releases: finalReleases
-            }));
-          } catch (_) {}
-          if (silent && cachedTopFp && cachedTopFp !== newTopFp) {
-            showToast(`Novo lançamento disponível: ${finalReleases[0].title}`);
-          }
-        }
-
-        renderNewReleasesShelf();
       } catch (_) {}
       if (typeof navigator !== 'undefined' && navigator.onLine === false) return true;
       return AppState.networkType === 'none';
@@ -10583,16 +10510,16 @@ const GENRE_ARTISTS = {
         } catch (_) {}
       }
       return {
-        versionName: '1.5.0',
-        versionCode: 14,
+        versionName: '1.5.1',
+        versionCode: 15,
         githubRepo: localStorage.getItem('soundwave_github_repo') || 'evandrozacx/Siundeave'
       };
     }
 
     function syncSettingsVersionUI() {
       const vData = getAppVersionData();
-      const vName = vData.versionName || '1.5.0';
-      const vCode = vData.versionCode || 14;
+      const vName = vData.versionName || '1.5.1';
+      const vCode = vData.versionCode || 15;
       const settingsVerText = document.getElementById('settingsAppVersionText');
       if (settingsVerText) {
         settingsVerText.textContent = 'v' + vName;
@@ -15353,7 +15280,7 @@ const GENRE_ARTISTS = {
           window.showAppAlert({
             title: 'Sem conexão com o Soulseek',
             message: `Não foi possível acessar ${getSoulseekApiDisplayUrl()}. Verifique se o servidor está online e acessível.`,
-            detail: `${currentEndpoint}\n${reason}\n[v1.5.0 | bridge=${hasNativeHttp ? 'ok' : 'no'}]`,
+            detail: `${currentEndpoint}\n${reason}\n[v1.5.1 | bridge=${hasNativeHttp ? 'ok' : 'no'}]`,
             tone: 'warning'
           });
         }
@@ -17136,7 +17063,7 @@ const GENRE_ARTISTS = {
             }).catch(() => {});
           }
           const hasNativeHttp = Boolean(window.AndroidTorrentBridge && typeof window.AndroidTorrentBridge.httpRequestNativeAsync === 'function');
-          const errMsg = `${err && err.message ? err.message : 'Erro de rede na porta 5032'} [v1.5.0 | bridge=${hasNativeHttp ? 'ok' : 'no'}]`;
+          const errMsg = `${err && err.message ? err.message : 'Erro de rede na porta 5032'} [v1.5.1 | bridge=${hasNativeHttp ? 'ok' : 'no'}]`;
           setSoulseekTransferError(`Não foi possível puxar "${termoLimpo}"`, errMsg);
           console.warn('Erro ao baixar música do YouTube via Soulseek:', err);
           showToast(`⚠️ ${errMsg}`);
@@ -18378,8 +18305,14 @@ const GENRE_ARTISTS = {
       // Registrar Callbacks do Android MediaPlayer Nativo
       window.onNativeAudioPrepared = function(durationSecs, shouldAutoPlay = true) {
         showPlayerLoading(false);
-        AppState.nativeDuration = durationSecs;
-        if (durationSecs > 0) {
+        const isLive = Boolean(AppState.currentTrack && AppState.currentTrack.isLiveRadio);
+        AppState.nativeDuration = isLive ? 0 : durationSecs;
+        if (isLive) {
+          if (currentTimeEl) currentTimeEl.textContent = 'AO VIVO';
+          if (totalDurationEl) totalDurationEl.textContent = 'Rádio';
+          if (miniProgressBar) miniProgressBar.style.width = '100%';
+          if (timelineSlider) timelineSlider.value = 100;
+        } else if (durationSecs > 0) {
           totalDurationEl.textContent = formatTime(durationSecs);
         }
         if (shouldAutoPlay === false || window._suppressPreparePlay) {
@@ -18394,11 +18327,18 @@ const GENRE_ARTISTS = {
         updatePlayIcons(true);
         startVisualizer();
         updateNowPlayingHighlight();
+        if (typeof window.syncLiveRadioPlayingState === 'function') window.syncLiveRadioPlayingState();
         saveLastPlayedState();
-        if (AppState.currentTrack) trackSongPlay(AppState.currentTrack);
+        if (AppState.currentTrack && !isLive) trackSongPlay(AppState.currentTrack);
       };
 
       window.onNativeAudioProgress = function(currentSecs, totalSecs) {
+        if (AppState.currentTrack && AppState.currentTrack.isLiveRadio) {
+          if (currentTimeEl) currentTimeEl.textContent = 'AO VIVO';
+          if (totalDurationEl) totalDurationEl.textContent = 'Rádio';
+          if (miniProgressBar) miniProgressBar.style.width = '100%';
+          return;
+        }
         if (activeAudioMode === 'native' && totalSecs > 0) {
           AppState.nativeDuration = totalSecs;
           AppState.lastNativeSecs = currentSecs;
@@ -19135,22 +19075,37 @@ const GENRE_ARTISTS = {
       }
 
       const isBlob = String(streamUrl).startsWith('blob:');
+      const isLiveRadio = Boolean(track && track.isLiveRadio);
 
-      // No Android, executa via player nativo com cache e decodificação acelerada (< 200ms)
-      if (!isBlob && window.AndroidTorrentBridge && typeof window.AndroidTorrentBridge.playAudioNative === 'function') {
-        activeAudioMode = 'native';
-        try {
-          if (typeof window.AndroidTorrentBridge.setPlaybackSpeedNative === 'function') {
-            window.AndroidTorrentBridge.setPlaybackSpeedNative(AppState.playbackRate);
+      // No Android, executa via player nativo (rádios ao vivo usam modo sem cache em disco!)
+      if (!isBlob && window.AndroidTorrentBridge) {
+        if (isLiveRadio && typeof window.AndroidTorrentBridge.playLiveRadioNative === 'function') {
+          activeAudioMode = 'native';
+          const ok = window.AndroidTorrentBridge.playLiveRadioNative(streamUrl);
+          if (ok) {
+            AppState.isPlaying = true;
+            updatePlayIcons(true);
+            startVisualizer();
+            updateNowPlayingHighlight();
+            if (typeof window.syncLiveRadioPlayingState === 'function') window.syncLiveRadioPlayingState();
+            return;
           }
-        } catch (_) {}
-        const ok = window.AndroidTorrentBridge.playAudioNative(streamUrl);
-        if (ok) {
-          AppState.isPlaying = true;
-          updatePlayIcons(true);
-          startVisualizer();
-          updateNowPlayingHighlight();
-          return;
+        } else if (!isLiveRadio && typeof window.AndroidTorrentBridge.playAudioNative === 'function') {
+          activeAudioMode = 'native';
+          try {
+            if (typeof window.AndroidTorrentBridge.setPlaybackSpeedNative === 'function') {
+              window.AndroidTorrentBridge.setPlaybackSpeedNative(AppState.playbackRate);
+            }
+          } catch (_) {}
+          const ok = window.AndroidTorrentBridge.playAudioNative(streamUrl);
+          if (ok) {
+            AppState.isPlaying = true;
+            updatePlayIcons(true);
+            startVisualizer();
+            updateNowPlayingHighlight();
+            if (typeof window.syncLiveRadioPlayingState === 'function') window.syncLiveRadioPlayingState();
+            return;
+          }
         }
       }
 
@@ -19934,6 +19889,9 @@ const GENRE_ARTISTS = {
       if (tvSpStatusDot) {
         tvSpStatusDot.classList.toggle('paused', !playingState);
       }
+      if (typeof window.syncLiveRadioPlayingState === 'function') {
+        window.syncLiveRadioPlayingState();
+      }
 
       // Sincroniza também os botões de play/pause nos cards da lista
       document.querySelectorAll('.song-card').forEach(card => {
@@ -19981,6 +19939,10 @@ const GENRE_ARTISTS = {
           clearCarouselMarquee(miniDeviceText);
           if (isYouTubeTrack) {
             miniDeviceText.textContent = (track.channelTitle || track.artist || 'Artista').replace(/\s*-\s*Topic$/i, '').replace(/VEVO$/i, '').trim();
+          } else if (track.isLiveRadio) {
+            miniDeviceText.textContent = track.liveNowPlaying
+              ? `AO VIVO • ${track.liveNowPlaying}`
+              : `AO VIVO • ${track.artist || 'Rádio'}`;
           } else if (track.isPreview) {
             miniDeviceText.textContent = `${track.artist || 'Artista'} • Prévia`;
           } else {
@@ -20100,6 +20062,10 @@ const GENRE_ARTISTS = {
           clearCarouselMarquee(modalArtist);
           if (isYouTubeTrack) {
             modalArtist.textContent = track.channelTitle || track.artist || 'YouTube';
+          } else if (track.isLiveRadio) {
+            modalArtist.textContent = track.liveNowPlaying
+              ? `${track.liveNowPlaying}`
+              : (track.artist || 'Rádio ao vivo');
           } else if (track.isPreview) {
             modalArtist.textContent = track.artist || 'Artista';
           } else {
@@ -20107,12 +20073,14 @@ const GENRE_ARTISTS = {
           }
         }
         updateNetworkBadgeUI();
-        if (modalBadgeFormat) modalBadgeFormat.textContent = isYouTubeTrack ? (AppState.ytAudioOnlyMode ? "🍃 Som (144p)" : "🎬 Vídeo YouTube") : (track.format || "MP3");
-        if (modalBadgeSize) modalBadgeSize.textContent = isYouTubeTrack ? (track.versionCategory || "Economia de Dados") : (track.size || "Áudio");
+        if (modalBadgeFormat) modalBadgeFormat.textContent = track.isLiveRadio ? '🔴 AO VIVO' : (isYouTubeTrack ? (AppState.ytAudioOnlyMode ? "🍃 Som (144p)" : "🎬 Vídeo YouTube") : (track.format || "MP3"));
+        if (modalBadgeSize) modalBadgeSize.textContent = track.isLiveRadio ? (track.city || 'Brasil') : (isYouTubeTrack ? (track.versionCategory || "Economia de Dados") : (track.size || "Áudio"));
         if (modalBadgeSeeders) {
-          modalBadgeSeeders.textContent = isYouTubeTrack
-            ? (AppState.ytAudioOnlyMode ? `🍃 Modo Som (144p economizador)` : `▶ Player Vídeo YouTube`)
-            : (track.isPreview ? `🎧 Prévia Oficial (${track.source || '30s'})` : `▶ ${track.source || 'Áudio Completo'}`);
+          modalBadgeSeeders.textContent = track.isLiveRadio
+            ? `📡 Transmissão ao vivo${track.bitrate ? ' • ' + track.bitrate + ' kbps' : ''}`
+            : (isYouTubeTrack
+              ? (AppState.ytAudioOnlyMode ? `🍃 Modo Som (144p economizador)` : `▶ Player Vídeo YouTube`)
+              : (track.isPreview ? `🎧 Prévia Oficial (${track.source || '30s'})` : `▶ ${track.source || 'Áudio Completo'}`));
         }
 
         const isVideoModeActive = Boolean(isYouTubeTrack && !AppState.ytAudioOnlyMode);
@@ -28130,6 +28098,337 @@ const GENRE_ARTISTS = {
             });
           }
         }
+        renderNewReleasesShelf();
+      }
+
+      // Helper global para tocar faixas de lançamentos resolvendo no YouTube sob demanda
+      window.playPendingReleaseTrack = async function(track, contextList = null) {
+        if (!track) return;
+        const cleanQ = `${track.artist || ''} ${track.title || ''}`.trim();
+        if (!cleanQ) return;
+        showToast(`Carregando "${track.title || cleanQ}"...`);
+        try {
+          if (typeof searchProviderYouTube === 'function') {
+            const results = await searchProviderYouTube(cleanQ, null, { skipSuffix: true, timeoutMs: 6500 });
+            const best = Array.isArray(results) && results.find(r => r && r.videoId);
+            if (best) {
+              const resolved = {
+                ...track,
+                id: `yt_${best.videoId}`,
+                videoId: best.videoId,
+                needsYtResolve: false,
+                audioUrl: `https://soundwave.app/yt_embed?v=${encodeURIComponent(best.videoId)}`,
+                coverUrl: track.coverUrl || best.coverUrl,
+                duration: track.duration || best.duration || 0,
+                source: 'YouTube',
+                format: 'Player Oficial YouTube'
+              };
+              const ctx = Array.isArray(contextList)
+                ? contextList.map(item => (item === track || (item && item.id === track.id)) ? resolved : item)
+                : [resolved];
+              playTrack(resolved, ctx);
+              return;
+            }
+          }
+          showToast('Não foi possível encontrar essa faixa agora.');
+        } catch (_) {
+          showToast('Erro ao carregar o lançamento.');
+        }
+      };
+
+      function cleanReleaseTitle(rawName) {
+        return String(rawName || '')
+          .replace(/\s*[-–—]\s*(?:Single|EP)\s*$/i, '')
+          .replace(/\s+/g, ' ')
+          .trim();
+      }
+
+      function classifyReleaseType(rawName, trackCount) {
+        const s = String(rawName || '');
+        const cnt = Number(trackCount) || 0;
+        if (/\bep\b/i.test(s) || (cnt >= 4 && cnt <= 6)) return 'EP';
+        if (/\bsingle\b/i.test(s) || (cnt > 0 && cnt <= 3)) return 'Single';
+        return 'Álbum';
+      }
+
+      function isSpamRelease(rawName, artistName) {
+        const txt = `${rawName || ''} ${artistName || ''}`;
+        return /\b(karaoke|tribute|tributo|lullaby|piano\s*cover|8[\s-]*bit|ringtone|focus\s*collection|sollos|instrumental\s*version|sped\s*up|slowed\s*&\s*reverb|acapella\s*only|commentary)\b/i.test(txt);
+      }
+
+      function releaseArtistMatches(favName, returnedArtistName) {
+        const nFav = normalizeArtistKey(favName);
+        const nRet = normalizeArtistKey(returnedArtistName);
+        if (!nFav || !nRet) return false;
+        if (nFav === nRet) return true;
+        if (nFav.length >= 3 && nRet.includes(nFav)) return true;
+        const cFav = nFav.replace(/\s+/g, '');
+        const cRet = nRet.replace(/\s+/g, '');
+        if (cFav.length >= 4 && cRet.includes(cFav)) return true;
+        return false;
+      }
+
+      function renderNewReleasesShelf() {
+        const section = document.getElementById('discoverNewReleasesSection');
+        const row = document.getElementById('discoverNewReleasesRow');
+        if (!section || !row) return;
+
+        if (savedArtists.length === 0) {
+          section.style.display = 'none';
+          return;
+        }
+
+        if (cachedNewReleases.length === 0 && !newReleasesLoading) {
+          section.style.display = 'none';
+          return;
+        }
+
+        section.style.display = 'block';
+        row.innerHTML = '';
+
+        if (cachedNewReleases.length === 0 && newReleasesLoading) {
+          for (let i = 0; i < 3; i++) {
+            const sk = document.createElement('div');
+            sk.className = 'new-release-skeleton';
+            sk.innerHTML = `
+              <div class="new-release-skeleton-box"></div>
+              <div class="new-release-skeleton-line" style="width:82%;"></div>
+              <div class="new-release-skeleton-line" style="width:58%;"></div>
+            `;
+            row.appendChild(sk);
+          }
+          return;
+        }
+
+        cachedNewReleases.slice(0, 18).forEach((rel, idx) => {
+          const card = document.createElement('div');
+          card.className = 'new-release-card';
+          card.setAttribute('role', 'button');
+          card.setAttribute('tabindex', '0');
+          card.setAttribute('data-testid', `new_release_card_${idx}`);
+          const typeLabel = rel.albumType || 'Lançamento';
+          const artistLabel = rel.artist || 'Artista';
+          const subText = `${typeLabel} • ${artistLabel}`;
+
+          card.innerHTML = `
+            <div class="new-release-cover">
+              ${rel.coverUrl
+                ? `<img src="${escapeHtml(rel.coverUrl)}" alt="${escapeHtml(rel.title)}" loading="lazy" onerror="this.style.display='none';">`
+                : `<svg style="width:32px;height:32px;opacity:0.45;" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>`
+              }
+              <button type="button" class="new-release-play-btn" data-testid="new_release_play_${idx}" aria-label="Tocar ${escapeHtml(rel.title)}">
+                <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+              </button>
+            </div>
+            <div class="new-release-title">${escapeHtml(rel.title || 'Lançamento')}</div>
+            <div class="new-release-sub">${escapeHtml(subText)}</div>
+          `;
+
+          const playRelDirectly = (e) => {
+            if (e) e.stopPropagation();
+            if (rel.source === 'itunes' && rel.collectionId) {
+              window.playPendingReleaseTrack({
+                id: `rel_quick_${rel.collectionId}`,
+                title: rel.title,
+                artist: rel.artist,
+                album: rel.title,
+                coverUrl: rel.coverUrl || '',
+                needsYtResolve: true,
+                isVideo: true,
+                sourceKey: 'youtube',
+                availabilityType: 'youtube'
+              }, null);
+            } else if (rel.browseId && typeof window.openAlbumDetailModal === 'function') {
+              window.openAlbumDetailModal(rel);
+            }
+          };
+
+          const openRelDetail = () => {
+            if (typeof window.openAlbumDetailModal === 'function') {
+              window.openAlbumDetailModal(rel);
+            } else {
+              playRelDirectly();
+            }
+          };
+
+          card.addEventListener('click', (e) => {
+            if (e.target && e.target.closest('.new-release-play-btn')) return;
+            openRelDetail();
+          });
+          card.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              openRelDetail();
+            }
+          });
+          const playBtn = card.querySelector('.new-release-play-btn');
+          if (playBtn) {
+            playBtn.addEventListener('click', playRelDirectly);
+          }
+          row.appendChild(card);
+        });
+      }
+
+      async function loadNewReleasesForFavorites(force = false, silent = false) {
+        if (savedArtists.length === 0) {
+          cachedNewReleases = [];
+          renderNewReleasesShelf();
+          return;
+        }
+
+        const sig = getArtistsSignature(savedArtists);
+        let cachedValid = false;
+        let cachedTopFp = '';
+        try {
+          const raw = localStorage.getItem(NEW_RELEASES_CACHE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.signature === sig && Array.isArray(parsed.releases) && parsed.releases.length > 0) {
+              cachedNewReleases = parsed.releases;
+              cachedTopFp = parsed.topFingerprint || '';
+              newReleasesLastCheckedTs = Number(parsed.ts) || 0;
+              cachedValid = (Date.now() - newReleasesLastCheckedTs) < NEW_RELEASES_TTL_MS;
+              renderNewReleasesShelf();
+            }
+          }
+        } catch (_) {}
+
+        if (cachedValid && !force) return;
+
+        const myToken = ++newReleasesLoadToken;
+        if (!silent || cachedNewReleases.length === 0) {
+          newReleasesLoading = true;
+          renderNewReleasesShelf();
+        }
+
+        let artistIdMap = {};
+        try {
+          const rawIds = localStorage.getItem(ITUNES_ARTIST_IDS_CACHE_KEY);
+          if (rawIds) artistIdMap = JSON.parse(rawIds) || {};
+        } catch (_) {}
+        let idMapDirty = false;
+
+        const targetArtists = savedArtists.slice(0, 16);
+        const collected = [];
+        const maxFutureMs = Date.now() + 2 * 86400 * 1000;
+
+        const fetchArtistReleases = async (art) => {
+          const aKey = normalizeArtistKey(art.name);
+          if (!aKey) return;
+          let artistId = artistIdMap[aKey] || null;
+          if (!artistId) {
+            const sData = await fetchJsonSafe(
+              `https://itunes.apple.com/search?term=${encodeURIComponent(art.name)}&media=music&entity=musicArtist&limit=4&country=BR`,
+              null,
+              6500,
+              true
+            );
+            const list = (sData && Array.isArray(sData.results)) ? sData.results : [];
+            const exact = list.find(it => normalizeArtistKey(it.artistName) === aKey)
+              || list.find(it => releaseArtistMatches(art.name, it.artistName))
+              || null;
+            if (exact && exact.artistId) {
+              artistId = String(exact.artistId);
+              artistIdMap[aKey] = artistId;
+              idMapDirty = true;
+            }
+          }
+          if (!artistId) return;
+
+          const lData = await fetchJsonSafe(
+            `https://itunes.apple.com/lookup?id=${encodeURIComponent(artistId)}&entity=album&sort=recent&limit=8&country=BR`,
+            null,
+            7000,
+            true
+          );
+          const rows = (lData && Array.isArray(lData.results)) ? lData.results : [];
+          rows.forEach(item => {
+            if (!item || item.wrapperType !== 'collection' || !item.collectionId || !item.collectionName) return;
+            if (!releaseArtistMatches(art.name, item.artistName)) return;
+            if (isSpamRelease(item.collectionName, item.artistName)) return;
+            const releaseMs = Date.parse(item.releaseDate || '') || 0;
+            if (!releaseMs || releaseMs > maxFutureMs) return;
+            const cleanTitle = cleanReleaseTitle(item.collectionName);
+            if (!cleanTitle) return;
+            const albumType = classifyReleaseType(item.collectionName, item.trackCount);
+            const coverUrl = item.artworkUrl100
+              ? String(item.artworkUrl100).replace('100x100bb', '600x600bb')
+              : '';
+            const year = String(item.releaseDate || '').slice(0, 4);
+            collected.push({
+              source: 'itunes',
+              collectionId: String(item.collectionId),
+              browseId: `itunes_${item.collectionId}`,
+              title: cleanTitle,
+              artist: String(item.artistName || art.name).trim(),
+              albumType,
+              trackCount: Number(item.trackCount) || 0,
+              coverUrl,
+              year,
+              releaseDate: item.releaseDate || '',
+              releaseDateMs: releaseMs,
+              subtitle: [albumType, item.artistName || art.name].filter(Boolean).join(' • ')
+            });
+          });
+        };
+
+        // Processa em lotes de 4 para rapidez sem sobrecarregar a rede
+        for (let i = 0; i < targetArtists.length; i += 4) {
+          if (myToken !== newReleasesLoadToken) return;
+          const batch = targetArtists.slice(i, i + 4);
+          await Promise.allSettled(batch.map(fetchArtistReleases));
+        }
+
+        if (myToken !== newReleasesLoadToken) return;
+
+        if (idMapDirty) {
+          try { localStorage.setItem(ITUNES_ARTIST_IDS_CACHE_KEY, JSON.stringify(artistIdMap)); } catch (_) {}
+        }
+
+        // Deduplica por artista principal + título limpo (mantendo o mais recente / maior nº de faixas)
+        const dedupMap = new Map();
+        collected.sort((a, b) => (b.releaseDateMs - a.releaseDateMs) || (b.trackCount - a.trackCount));
+        collected.forEach(rel => {
+          const primaryArt = normalizeArtistKey(String(rel.artist || '').split(/[&,]/)[0]);
+          const tKey = normalizeArtistKey(rel.title).replace(/\s*\(deluxe[^)]*\)|\s*\(explicit\)|\s*\(single version[^)]*\)/gi, '').trim();
+          const key = `${primaryArt}::${tKey}`;
+          if (!dedupMap.has(key)) {
+            dedupMap.set(key, rel);
+          }
+        });
+
+        let finalReleases = Array.from(dedupMap.values())
+          .sort((a, b) => b.releaseDateMs - a.releaseDateMs)
+          .slice(0, 20);
+
+        if (finalReleases.length === 0 && cachedForYouAlbums.length > 0 && cachedNewReleases.length === 0) {
+          finalReleases = cachedForYouAlbums.slice(0, 12).map(alb => ({
+            ...alb,
+            albumType: alb.albumType || 'Álbum',
+            releaseDateMs: 0
+          }));
+        }
+
+        newReleasesLoading = false;
+        newReleasesLastCheckedTs = Date.now();
+
+        if (finalReleases.length > 0) {
+          const newTopFp = finalReleases.slice(0, 12).map(r => r.collectionId || r.browseId).join(',');
+          cachedNewReleases = finalReleases;
+          try {
+            localStorage.setItem(NEW_RELEASES_CACHE_KEY, JSON.stringify({
+              signature: sig,
+              ts: newReleasesLastCheckedTs,
+              topFingerprint: newTopFp,
+              releases: finalReleases
+            }));
+          } catch (_) {}
+          if (silent && cachedTopFp && cachedTopFp !== newTopFp) {
+            showToast(`Novo lançamento disponível: ${finalReleases[0].title}`);
+          }
+        }
+
+        renderNewReleasesShelf();
       }
 
       function renderFavoritesFollowedStrip() {
@@ -29527,6 +29826,429 @@ const GENRE_ARTISTS = {
       });
       return order.map(k => (typeof k === 'string' && bestByKey.has(k)) ? bestByKey.get(k).tr : k).filter(Boolean);
     };
+
+    /* =====================================================================
+       SEÇÃO AO VIVO — PRINCIPAIS RÁDIOS AO VIVO DO BRASIL (LOGO + ICY META)
+       ===================================================================== */
+    (function initLiveRadioBrasilSection() {
+      const RADIO_CACHE_KEY = 'soundwave_live_radios_br_v1';
+      const RADIO_TTL_MS = 60 * 60 * 1000;
+      const icyCallbacks = {};
+
+      window.onRadioIcyMetaFetched = function(callbackId, rawJson) {
+        const cb = icyCallbacks[callbackId];
+        if (!cb) return;
+        delete icyCallbacks[callbackId];
+        try {
+          cb(rawJson ? JSON.parse(rawJson) : null);
+        } catch (_) {
+          cb(null);
+        }
+      };
+
+      const CURATED_BR_RADIOS = [
+        {
+          id: 'br_jovem_pan_sp',
+          name: 'Jovem Pan 100.9 FM',
+          streamUrl: 'https://stream.zeno.fm/c45wbq2us3buv',
+          logoUrl: 'https://img.radios.com.br/radio/lg/radio8829_1708517690.png',
+          genre: 'Entretenimento & Notícias',
+          city: 'São Paulo',
+          bitrate: 128
+        },
+        {
+          id: 'br_mix_sp',
+          name: 'Mix FM 106.3',
+          streamUrl: 'https://playerservices.streamtheworld.com/api/livestream-redirect/MIXFM_SAOPAULOAAC.aac',
+          logoUrl: 'https://img.radios.com.br/radio/lg/radio13955_1720711597.png',
+          genre: 'Pop & Hits',
+          city: 'São Paulo',
+          bitrate: 64
+        },
+        {
+          id: 'br_89_rock',
+          name: '89 FM A Rádio Rock',
+          streamUrl: 'https://playerservices.streamtheworld.com/api/livestream-redirect/RADIO_89FM_ADP.aac?dist=site-89fm',
+          logoUrl: 'https://www.radiorock.com.br/wp-content/themes/89FM/static/img/logo89.png',
+          genre: 'Rock & Clássicos',
+          city: 'São Paulo',
+          bitrate: 128
+        },
+        {
+          id: 'br_fm_o_dia',
+          name: 'FM O Dia 99.7',
+          streamUrl: 'https://wz7.servidoresbrasil.com:8274/stream',
+          logoUrl: 'https://img.radios.com.br/radio/lg/radio229211_1706128532.jpeg',
+          genre: 'Pagode & Pop',
+          city: 'Rio de Janeiro',
+          bitrate: 128
+        },
+        {
+          id: 'br_jb_fm',
+          name: 'JB FM 99.9',
+          streamUrl: 'https://26573.live.streamtheworld.com/JBFMAAC.aac',
+          logoUrl: 'https://img.radios.com.br/radio/lg/radio13654_1668607474.jpg',
+          genre: 'MPB & Flashback',
+          city: 'Rio de Janeiro',
+          bitrate: 64
+        },
+        {
+          id: 'br_saudade_fm',
+          name: 'Saudade FM 99.7',
+          streamUrl: 'https://playerservices.streamtheworld.com/api/livestream-redirect/SAUDADE_FMAAC.aac',
+          logoUrl: 'https://img.radios.com.br/radio/lg/radio8_1626274312.png',
+          genre: 'Clássicos & Flashback',
+          city: 'Santos',
+          bitrate: 64
+        },
+        {
+          id: 'br_bh_fm',
+          name: 'BH FM 102.1',
+          streamUrl: 'https://playerservices.streamtheworld.com/api/livestream-redirect/BHFMAAC.aac',
+          logoUrl: 'https://i.postimg.cc/ncT9hqH6/04008003142.png',
+          genre: 'Funk, Pop & Pagode',
+          city: 'Belo Horizonte',
+          bitrate: 128
+        },
+        {
+          id: 'br_sertaneja_106',
+          name: 'Sertaneja 106.7',
+          streamUrl: 'https://sc4s.cdn.upx.com:8067/stream',
+          logoUrl: 'https://assets.clubefm.com.br/uploads/site/logo/2/106-sertaneja-4fff3e1f118ab621432fa4d74136e042e86b6eedbabf561ded0dfd61123d980e.png',
+          genre: 'Sertanejo',
+          city: 'São Paulo',
+          bitrate: 128
+        },
+        {
+          id: 'br_80_hits',
+          name: '80 Hits Brasil',
+          streamUrl: 'https://stm5.painelcast.com:7662/stream',
+          logoUrl: 'https://i.ibb.co/5x1yHdR0/LOGO2025.png',
+          genre: 'MPB & Anos 80',
+          city: 'Brasília',
+          bitrate: 64
+        },
+        {
+          id: 'br_classic_rock',
+          name: 'The Classic Rock',
+          streamUrl: 'https://stream.zeno.fm/nbq1aq62gd0uv',
+          logoUrl: 'https://cdn.onlineradiobox.com/img/l/5/94775.v6.png',
+          genre: 'Classic Rock',
+          city: 'Minas Gerais',
+          bitrate: 128
+        },
+        {
+          id: 'br_jp_floripa',
+          name: 'Jovem Pan Floripa',
+          streamUrl: 'https://live.paineldj.com.br/proxy/jfloripa?mp=/stream',
+          logoUrl: 'https://jpimg.com.br/uploads/2024/02/avatar-florianopolis-rgb-500x500.png',
+          genre: 'Hits & Dance',
+          city: 'Florianópolis',
+          bitrate: 128
+        },
+        {
+          id: 'br_bons_tempos',
+          name: 'Bons Tempos FM',
+          streamUrl: 'https://server02.ouvir.radio.br:8050/stream',
+          logoUrl: 'https://static.radios.com.br/img/apple-touch-icon.png',
+          genre: 'Românticas & Nostalgia',
+          city: 'Brasil',
+          bitrate: 48
+        }
+      ];
+
+      let stations = CURATED_BR_RADIOS.slice();
+      const liveMetaMap = new Map();
+      let icyPollTimer = null;
+
+      function stationInitials(name) {
+        return String(name || 'FM')
+          .replace(/\b(r[aá]dio|fm|am|sp|rj|bh)\b/gi, '')
+          .trim()
+          .split(/\s+/)
+          .filter(Boolean)
+          .slice(0, 2)
+          .map(w => w[0])
+          .join('')
+          .toUpperCase() || 'FM';
+      }
+
+      function formatRadioTags(tagsStr) {
+        const clean = String(tagsStr || '').split(',').map(t => t.trim()).filter(Boolean);
+        if (clean.length === 0) return 'Ao vivo';
+        const dict = {
+          news: 'Notícias', journalism: 'Jornalismo', sport: 'Esportes',
+          pop: 'Pop', rock: 'Rock', 'classic rock': 'Classic Rock',
+          sertanejo: 'Sertanejo', pagode: 'Pagode', samba: 'Samba',
+          mpb: 'MPB', flashback: 'Flashback', jazz: 'Jazz',
+          chr: 'Hits', dance: 'Dance', electronic: 'Eletrônica',
+          entertainment: 'Entretenimento', 'adult contemporary': 'Adulto'
+        };
+        const mapped = clean.slice(0, 2).map(t => dict[t.toLowerCase()] || (t.charAt(0).toUpperCase() + t.slice(1)));
+        return mapped.join(' & ');
+      }
+
+      function buildStationTrackObj(st) {
+        const liveTitle = liveMetaMap.get(st.id) || '';
+        const fallbackSub = [st.genre, st.city].filter(Boolean).join(' • ') || 'Rádio ao vivo';
+        return {
+          id: `radio_${st.id}`,
+          radioStationId: st.id,
+          title: st.name,
+          artist: fallbackSub,
+          channelTitle: st.name,
+          album: 'Ao vivo',
+          liveNowPlaying: liveTitle,
+          city: st.city || 'Brasil',
+          bitrate: st.bitrate || 0,
+          coverUrl: st.logoUrl || '',
+          audioUrl: st.streamUrl,
+          source: 'Rádio Ao Vivo',
+          sourceKey: 'live_radio',
+          contentType: 'audio',
+          availabilityType: 'live_radio',
+          isLiveRadio: true,
+          isVideo: false,
+          isPreview: false,
+          canPlayDirect: true,
+          canDownloadDirect: false,
+          format: 'AO VIVO',
+          size: st.bitrate ? `${st.bitrate} kbps` : 'Stream',
+          duration: 0,
+          actionType: 'live_radio'
+        };
+      }
+
+      function fetchIcyMeta(streamUrl) {
+        return new Promise((resolve) => {
+          if (!streamUrl || !window.AndroidTorrentBridge || typeof window.AndroidTorrentBridge.fetchRadioIcyMetaAsync !== 'function') {
+            resolve(null);
+            return;
+          }
+          const cbId = 'icy_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+          const timer = setTimeout(() => {
+            delete icyCallbacks[cbId];
+            resolve(null);
+          }, 5500);
+          icyCallbacks[cbId] = (data) => {
+            clearTimeout(timer);
+            resolve(data);
+          };
+          try {
+            window.AndroidTorrentBridge.fetchRadioIcyMetaAsync(streamUrl, cbId);
+          } catch (_) {
+            clearTimeout(timer);
+            delete icyCallbacks[cbId];
+            resolve(null);
+          }
+        });
+      }
+
+      function updateSingleCardSubtitle(stationId) {
+        const subEl = document.querySelector(`.live-radio-card[data-station-id="${stationId}"] .live-radio-sub`);
+        if (!subEl) return;
+        const st = stations.find(s => s.id === stationId);
+        if (!st) return;
+        const liveTitle = liveMetaMap.get(stationId) || '';
+        subEl.textContent = liveTitle || [st.genre, st.city].filter(Boolean).join(' • ') || 'Rádio ao vivo';
+      }
+
+      function startActiveRadioPolling() {
+        if (icyPollTimer) {
+          clearInterval(icyPollTimer);
+          icyPollTimer = null;
+        }
+        const pollOnce = async () => {
+          const cur = AppState.currentTrack;
+          if (!cur || !cur.isLiveRadio || !cur.audioUrl || !AppState.isPlaying) return;
+          const info = await fetchIcyMeta(cur.audioUrl);
+          if (info && info.title && AppState.currentTrack && AppState.currentTrack.id === cur.id) {
+            const cleaned = String(info.title).trim();
+            if (cleaned && cleaned !== AppState.currentTrack.liveNowPlaying) {
+              AppState.currentTrack.liveNowPlaying = cleaned;
+              if (cur.radioStationId) {
+                liveMetaMap.set(cur.radioStationId, cleaned);
+                updateSingleCardSubtitle(cur.radioStationId);
+              }
+              const miniDeviceText = document.getElementById('miniDeviceText');
+              if (miniDeviceText) miniDeviceText.textContent = `AO VIVO • ${cleaned}`;
+              const modalArtistEl = document.getElementById('modalArtist');
+              if (modalArtistEl) modalArtistEl.textContent = cleaned;
+            }
+          }
+        };
+        setTimeout(pollOnce, 1800);
+        icyPollTimer = setInterval(pollOnce, 25000);
+      }
+
+      window.syncLiveRadioPlayingState = function() {
+        const cur = AppState.currentTrack;
+        const activeId = (cur && cur.isLiveRadio) ? cur.radioStationId : '';
+        const isPlaying = Boolean(AppState.isPlaying && activeId);
+        document.querySelectorAll('.live-radio-card').forEach(card => {
+          const stId = card.getAttribute('data-station-id') || '';
+          const match = Boolean(activeId && stId === activeId);
+          card.classList.toggle('is-live-playing', match && isPlaying);
+          const path = card.querySelector('.live-radio-play-btn svg path');
+          if (path) {
+            path.setAttribute('d', (match && isPlaying) ? 'M6 19h4V5H6v14zm8-14v14h4V5h-4z' : 'M8 5v14l11-7z');
+          }
+        });
+      };
+
+      function renderLiveRadios() {
+        const row = document.getElementById('discoverLiveRadioRow');
+        if (!row) return;
+        row.innerHTML = '';
+
+        const cur = AppState.currentTrack;
+        const activeId = (cur && cur.isLiveRadio) ? cur.radioStationId : '';
+        const isPlayingNow = Boolean(AppState.isPlaying && activeId);
+
+        stations.forEach((st, idx) => {
+          const isThisActive = Boolean(activeId && activeId === st.id && isPlayingNow);
+          const liveTitle = liveMetaMap.get(st.id) || '';
+          const subText = liveTitle || [st.genre, st.city].filter(Boolean).join(' • ') || 'Rádio ao vivo';
+          const fallback = stationInitials(st.name);
+
+          const card = document.createElement('div');
+          card.className = 'live-radio-card' + (isThisActive ? ' is-live-playing' : '');
+          card.setAttribute('role', 'button');
+          card.setAttribute('tabindex', '0');
+          card.setAttribute('data-station-id', st.id);
+          card.setAttribute('data-testid', `live_radio_card_${idx}`);
+          card.innerHTML = `
+            <div class="live-radio-cover">
+              ${st.logoUrl
+                ? `<img src="${escapeHtml(st.logoUrl)}" alt="${escapeHtml(st.name)}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='block';"><span class="live-radio-fallback-logo" style="display:none;">${escapeHtml(fallback)}</span>`
+                : `<span class="live-radio-fallback-logo">${escapeHtml(fallback)}</span>`
+              }
+              <span class="live-radio-badge">Ao vivo</span>
+              <button type="button" class="live-radio-play-btn" data-testid="live_radio_play_${idx}" aria-label="${isThisActive ? 'Pausar' : 'Ouvir'} ${escapeHtml(st.name)}">
+                <svg viewBox="0 0 24 24"><path d="${isThisActive ? 'M6 19h4V5H6v14zm8-14v14h4V5h-4z' : 'M8 5v14l11-7z'}"/></svg>
+              </button>
+            </div>
+            <div class="live-radio-title">${escapeHtml(st.name)}</div>
+            <div class="live-radio-sub">${escapeHtml(subText)}</div>
+          `;
+
+          const toggleStation = (e) => {
+            if (e) e.stopPropagation();
+            if (AppState.currentTrack && AppState.currentTrack.isLiveRadio && AppState.currentTrack.radioStationId === st.id && AppState.isPlaying) {
+              if (typeof window.pausePlaybackExplicit === 'function') window.pausePlaybackExplicit();
+              window.syncLiveRadioPlayingState();
+              return;
+            }
+            const radioTrack = buildStationTrackObj(st);
+            const allTracks = stations.map(buildStationTrackObj);
+            playTrack(radioTrack, allTracks);
+            startActiveRadioPolling();
+          };
+
+          card.addEventListener('click', toggleStation);
+          card.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              toggleStation(e);
+            }
+          });
+          const btn = card.querySelector('.live-radio-play-btn');
+          if (btn) btn.addEventListener('click', toggleStation);
+
+          row.appendChild(card);
+        });
+      }
+
+      async function probeVisibleIcyMetadata() {
+        const subset = stations.slice(0, 6);
+        await Promise.allSettled(subset.map(async (st) => {
+          const info = await fetchIcyMeta(st.streamUrl);
+          if (info && info.title) {
+            liveMetaMap.set(st.id, String(info.title).trim());
+            updateSingleCardSubtitle(st.id);
+          }
+        }));
+      }
+
+      async function syncStationsFromApi(force = false) {
+        if (!force) {
+          try {
+            const raw = localStorage.getItem(RADIO_CACHE_KEY);
+            if (raw) {
+              const parsed = JSON.parse(raw);
+              if (parsed && Array.isArray(parsed.stations) && parsed.stations.length >= 6) {
+                stations = parsed.stations;
+                renderLiveRadios();
+                if ((Date.now() - (parsed.ts || 0)) < RADIO_TTL_MS) {
+                  probeVisibleIcyMetadata();
+                  return;
+                }
+              }
+            }
+          } catch (_) {}
+        }
+
+        try {
+          const data = await fetchJsonSafe(
+            'https://de1.api.radio-browser.info/json/stations/bycountrycodeexact/BR?order=clickcount&reverse=true&limit=45&hidebroken=true',
+            null,
+            7000,
+            true
+          );
+          if (Array.isArray(data) && data.length > 0) {
+            const merged = CURATED_BR_RADIOS.slice();
+            const seenUrls = new Set(merged.map(s => s.streamUrl.toLowerCase().split('?')[0]));
+            const seenNames = new Set(merged.map(s => s.name.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 14)));
+
+            data.forEach(item => {
+              if (!item || !item.url_resolved || !item.name) return;
+              const u = String(item.url_resolved).trim();
+              const codec = String(item.codec || '').toUpperCase();
+              if (!u.startsWith('https://')) return;
+              if (u.toLowerCase().includes('.m3u8') || codec === 'FLV') return;
+              if (item.lastcheckok === 0) return;
+              const normUrl = u.toLowerCase().split('?')[0];
+              const normName = String(item.name).toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 14);
+              if (seenUrls.has(normUrl) || seenNames.has(normName)) return;
+              if (/smooth jazz lounge|eurodance/i.test(item.name)) return;
+              seenUrls.add(normUrl);
+              seenNames.add(normName);
+              merged.push({
+                id: 'rb_' + (item.stationuuid ? String(item.stationuuid).slice(0, 10) : normName),
+                name: String(item.name).trim(),
+                streamUrl: u,
+                logoUrl: String(item.favicon || '').startsWith('https://') ? String(item.favicon) : '',
+                genre: formatRadioTags(item.tags),
+                city: String(item.state || 'Brasil').trim() || 'Brasil',
+                bitrate: Number(item.bitrate) || 0
+              });
+            });
+
+            stations = merged.slice(0, 18);
+            try {
+              localStorage.setItem(RADIO_CACHE_KEY, JSON.stringify({
+                ts: Date.now(),
+                stations
+              }));
+            } catch (_) {}
+            renderLiveRadios();
+          }
+        } catch (_) {}
+        probeVisibleIcyMetadata();
+      }
+
+      document.addEventListener('DOMContentLoaded', () => {
+        renderLiveRadios();
+        const refreshBtn = document.getElementById('refreshLiveRadioBtn');
+        if (refreshBtn) {
+          refreshBtn.addEventListener('click', () => {
+            showToast('Atualizando rádios e programação ao vivo...');
+            syncStationsFromApi(true);
+          });
+        }
+        setTimeout(() => syncStationsFromApi(false), 900);
+      });
+    })();
 
     // Run on startup
     window.addEventListener('DOMContentLoaded', init);
