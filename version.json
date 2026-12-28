@@ -1,8 +1,8 @@
 {
-  "versionCode": 10,
-  "versionName": "1.4.6",
-  "releaseName": "SoundWave v1.4.6",
+  "versionCode": 11,
+  "versionName": "1.4.7",
+  "releaseName": "SoundWave v1.4.7",
   "releaseDate": "2026-12-28",
-  "changelog": "• Barra superior com nome e versão removida para liberar mais espaço na tela\n• Número da versão movido para dentro de Configurações com atalho para atualizações\n• Seção Recomendado redesenhada em lista horizontal de 4 faixas por coluna com menu de opções",
+  "changelog": "• Todas as listas de músicas (Pesquisa, Playlists, Favoritos, Offline, Início e Descobrir) padronizadas no mesmo visual limpo e numerado dos Álbuns\n• Tipografia uniforme com título em destaque, artista e duração na linha de baixo e menu rápido à direita\n• Correção nos atalhos \"Tocar a seguir\" e \"Baixar áudio (Soulseek)\" dentro da tela de Playlist",
   "apkName": "soundwave-pwa/soundwave.apk"
 }

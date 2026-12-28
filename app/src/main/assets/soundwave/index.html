@@ -928,34 +928,54 @@
       }
     }
 
-    /* Song Grid / Cards (Spotify Row Style) */
+    /* Song Grid / Flat Tracklist (Unified Album Tracklist Style) */
     .song-list {
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 2px;
     }
 
     .song-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      border-radius: var(--radius-md);
-      padding: 10px 12px;
+      background: transparent;
+      border: none;
+      border-radius: 12px;
+      padding: 8px 4px 8px 8px;
       display: flex;
       flex-direction: row;
       align-items: center;
-      gap: 12px;
-      transition: transform 0.15s ease, border-color 0.2s ease, background 0.2s ease;
+      gap: 10px;
+      min-height: 60px;
+      transition: background 0.14s ease;
       position: relative;
+      box-shadow: none;
     }
 
-    .song-card:hover {
-      background: var(--bg-card-hover);
-      border-color: rgba(var(--accent-rgb), 0.3);
+    .song-card:hover,
+    .song-card:active {
+      background: rgba(255, 255, 255, 0.06);
     }
 
     .song-card.now-playing {
-      border-color: var(--accent-cyan);
-      background: rgba(var(--accent-rgb), 0.12);
+      background: var(--accent-soft);
+      border: none;
+    }
+
+    .song-track-num,
+    .pl-track-num {
+      width: 28px;
+      text-align: center;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-dim);
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .song-card.now-playing .song-track-num,
+    .song-card.now-playing .card-title,
+    .pl-track-row.now-playing .pl-track-num,
+    .pl-track-row.now-playing .pl-track-title {
+      color: var(--accent-cyan);
     }
 
     .song-card.offline-unavailable {
@@ -4894,8 +4914,12 @@
       box-shadow: 0 0 10px rgba(var(--accent-rgb), 0.7);
     }
     .song-card.now-playing {
-      border-color: var(--accent-border) !important;
-      background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.12) 0%, var(--bg-card) 72%) !important;
+      border: none !important;
+      background: var(--accent-soft) !important;
+    }
+    .song-card.now-playing .song-track-num,
+    .song-card.now-playing .card-title {
+      color: var(--accent-cyan);
     }
     .lyrics-line-item.active,
     .lyric-line.active {
@@ -5516,7 +5540,26 @@
     }
 
     /* Cards, Busca, Chips, Offline, Favoritos & Playlists */
-    body.light-theme .song-card,
+    body.light-theme .song-card {
+      background: transparent;
+      border: none;
+      box-shadow: none;
+    }
+    body.light-theme .song-card:hover,
+    body.light-theme .song-card:active {
+      background: rgba(15, 23, 42, 0.05);
+    }
+    body.light-theme .song-card.now-playing {
+      background: var(--accent-soft) !important;
+    }
+    body.light-theme .song-card.now-playing .card-title,
+    body.light-theme .song-card.now-playing .song-track-num {
+      color: var(--accent-blue) !important;
+    }
+    body.light-theme .song-track-num,
+    body.light-theme .pl-track-num {
+      color: #64748B;
+    }
     body.light-theme .playlist-item-card,
     body.light-theme .home-stat-card,
     body.light-theme .home-artist-card,
@@ -5525,7 +5568,6 @@
       border-color: rgba(15, 23, 42, 0.08);
       box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
     }
-    body.light-theme .song-card:hover,
     body.light-theme .playlist-item-card:hover {
       background: #F8FAFC;
     }
@@ -7091,24 +7133,29 @@
       transform: scale(0.96);
     }
     .pl-track-row {
+      position: relative;
       display: flex;
       align-items: center;
-      gap: 12px;
-      padding: 7px 4px 7px 6px;
+      gap: 10px;
+      padding: 8px 4px 8px 8px;
       border-radius: 12px;
       cursor: pointer;
-      min-height: 62px;
+      min-height: 60px;
       transition: background 0.14s ease;
     }
     .pl-track-row:active {
-      background: rgba(255, 255, 255, 0.07);
+      background: rgba(255, 255, 255, 0.06);
     }
-    .pl-track-row.now-playing .pl-track-title {
+    .pl-track-row.now-playing {
+      background: var(--accent-soft);
+    }
+    .pl-track-row.now-playing .pl-track-title,
+    .pl-track-row.now-playing .pl-track-num {
       color: var(--accent-cyan);
     }
     .pl-track-thumb {
-      width: 48px;
-      height: 48px;
+      width: 44px;
+      height: 44px;
       border-radius: 8px;
       overflow: hidden;
       background: rgba(255, 255, 255, 0.08);
@@ -7131,6 +7178,7 @@
     .pl-track-title {
       font-size: 0.92rem;
       font-weight: 700;
+      line-height: 1.25;
       color: #FFFFFF;
       white-space: nowrap;
       overflow: hidden;
@@ -7217,7 +7265,11 @@
     body.light-theme .pl-recs-title {
       color: #0F172A !important;
     }
-    body.light-theme .pl-track-row.now-playing .pl-track-title {
+    body.light-theme .pl-track-row.now-playing {
+      background: var(--accent-soft);
+    }
+    body.light-theme .pl-track-row.now-playing .pl-track-title,
+    body.light-theme .pl-track-row.now-playing .pl-track-num {
       color: var(--accent-blue) !important;
     }
     body.light-theme .pl-hero-wrap {
@@ -8389,11 +8441,11 @@
             </div>
             <div style="min-width:0;flex:1;">
               <h3 class="settings-row-title">Versão do Aplicativo</h3>
-              <p id="settingsAppVersionDesc" class="settings-row-desc">SoundWave v1.4.6 (Build 10)</p>
+              <p id="settingsAppVersionDesc" class="settings-row-desc">SoundWave v1.4.7 (Build 11)</p>
             </div>
           </div>
           <button type="button" id="settingsVersionCheckBtn" data-testid="settings_version_check_btn" class="settings-pill-btn" title="Verificar atualizações">
-            <span id="settingsAppVersionText">v1.4.6</span>
+            <span id="settingsAppVersionText">v1.4.7</span>
           </button>
         </div>
       </div>
@@ -9986,16 +10038,16 @@ const GENRE_ARTISTS = {
         } catch (_) {}
       }
       return {
-        versionName: '1.4.6',
-        versionCode: 10,
+        versionName: '1.4.7',
+        versionCode: 11,
         githubRepo: localStorage.getItem('soundwave_github_repo') || 'evandrozacx/Siundeave'
       };
     }
 
     function syncSettingsVersionUI() {
       const vData = getAppVersionData();
-      const vName = vData.versionName || '1.4.6';
-      const vCode = vData.versionCode || 10;
+      const vName = vData.versionName || '1.4.7';
+      const vCode = vData.versionCode || 11;
       const settingsVerText = document.getElementById('settingsAppVersionText');
       if (settingsVerText) {
         settingsVerText.textContent = 'v' + vName;
@@ -10888,8 +10940,8 @@ const GENRE_ARTISTS = {
           `;
         } else {
           const recents3Context = tagCustomPlaylistContext(recents3, { id: null, name: 'Recentes' });
-          recents3.forEach((track) => {
-            const card = createSongCard(track, true, isTrackInLibrary(track), null, false, true, recents3Context);
+          recents3.forEach((track, idx) => {
+            const card = createSongCard(track, true, isTrackInLibrary(track), idx + 1, false, true, recents3Context);
             recList.appendChild(card);
           });
         }
@@ -11011,13 +11063,13 @@ const GENRE_ARTISTS = {
           return;
         }
 
-        tracksToDisplay.forEach(track => {
+        tracksToDisplay.forEach((track, idx) => {
           const isFavTab = !query;
           const card = createSongCard(
             track,
             true,
             isTrackInLibrary(track),
-            null,
+            idx + 1,
             false,
             isFavTab,
             isFavTab ? AppState.favorites : null
@@ -12434,8 +12486,8 @@ const GENRE_ARTISTS = {
           ? 'Offline • Salvas no App'
           : (activeOfflineFilter === 'device' ? 'Offline • Celular' : 'Offline'));
       const offlineContext = tagCustomPlaylistContext(visibleTracks, { id: null, name: offlineOriginLabel });
-      visibleTracks.forEach(track => {
-        const card = createSongCard(track, false, false, null, false, true, offlineContext);
+      visibleTracks.forEach((track, idx) => {
+        const card = createSongCard(track, false, false, idx + 1, false, true, offlineContext);
         fragment.appendChild(card);
       });
       listEl.appendChild(fragment);
@@ -12835,7 +12887,7 @@ const GENRE_ARTISTS = {
 
       const plContext = tagCustomPlaylistContext(tracks, pl);
       tracks.forEach((track, idx) => {
-        const card = createSongCard(track, true, isTrackInLibrary(track), null, false, true, plContext);
+        const card = createSongCard(track, true, isTrackInLibrary(track), idx + 1, false, true, plContext);
         const rmBtn = document.createElement('button');
         rmBtn.type = 'button';
         rmBtn.className = 'playlist-track-remove-btn';
@@ -14756,7 +14808,7 @@ const GENRE_ARTISTS = {
           window.showAppAlert({
             title: 'Sem conexão com o Soulseek',
             message: `Não foi possível acessar ${getSoulseekApiDisplayUrl()}. Verifique se o servidor está online e acessível.`,
-            detail: `${currentEndpoint}\n${reason}\n[v1.4.6 | bridge=${hasNativeHttp ? 'ok' : 'no'}]`,
+            detail: `${currentEndpoint}\n${reason}\n[v1.4.7 | bridge=${hasNativeHttp ? 'ok' : 'no'}]`,
             tone: 'warning'
           });
         }
@@ -16539,7 +16591,7 @@ const GENRE_ARTISTS = {
             }).catch(() => {});
           }
           const hasNativeHttp = Boolean(window.AndroidTorrentBridge && typeof window.AndroidTorrentBridge.httpRequestNativeAsync === 'function');
-          const errMsg = `${err && err.message ? err.message : 'Erro de rede na porta 5032'} [v1.4.6 | bridge=${hasNativeHttp ? 'ok' : 'no'}]`;
+          const errMsg = `${err && err.message ? err.message : 'Erro de rede na porta 5032'} [v1.4.7 | bridge=${hasNativeHttp ? 'ok' : 'no'}]`;
           setSoulseekTransferError(`Não foi possível puxar "${termoLimpo}"`, errMsg);
           console.warn('Erro ao baixar música do YouTube via Soulseek:', err);
           showToast(`⚠️ ${errMsg}`);
@@ -17064,9 +17116,9 @@ const GENRE_ARTISTS = {
         return;
       }
 
-      filteredTracks.forEach(track => {
+      filteredTracks.forEach((track, idx) => {
         const inLib = isTrackInLibrary(track);
-        const card = createSongCard(track, true, inLib, null, false, false);
+        const card = createSongCard(track, true, inLib, idx + 1, false, false);
         searchResultsList.appendChild(card);
       });
 
@@ -17137,9 +17189,9 @@ const GENRE_ARTISTS = {
       const isFullDirectAudio = Boolean(hasPlayableAudio && !isPreviewTrack && !isLocalTrack && !isYouTubeVideo);
       const canDownloadAudio = Boolean(track.canDownloadDirect && (track.downloadUrl || track.audioUrl) && !isLocalTrack && !isYouTubeVideo);
 
-      const rankBadge = rank !== null ? `
-        <div class="rank-badge ${rank === 1 ? 'top-1' : rank === 2 ? 'top-2' : rank === 3 ? 'top-3' : ''}" style="width:28px;height:28px;font-size:0.8rem;margin-right:8px;flex-shrink:0;">#${rank}</div>
-      ` : '';
+      const rankBadge = rank !== null
+        ? `<div class="song-track-num">${rank}</div>`
+        : `<div class="song-track-num">•</div>`;
 
       const safeTrackIdAttr = String(track.id).replace(/'/g, "\\'");
 
@@ -17215,22 +17267,17 @@ const GENRE_ARTISTS = {
       const downloadMenuLabel = isSoulseekItem ? 'Baixar no Servidor' : (isYouTubeVideo ? 'Baixar via Soulseek' : 'Download');
 
       card.innerHTML = `
-        <div class="card-top" style="display:flex; align-items:center; gap:12px; flex:1; min-width:0;">
+        <div class="card-top" style="display:flex; align-items:center; gap:10px; flex:1; min-width:0;">
           ${rankBadge}
-          <div class="cover-art" style="position:relative;width:52px;height:52px;border-radius:8px;flex-shrink:0;overflow:hidden;box-shadow:0 3px 10px rgba(0,0,0,0.3);border:1px solid rgba(255,255,255,0.08);background:#1a1a1a;">
-            ${coverContent}
-          </div>
           <div class="card-info" style="flex:1;min-width:0;">
-            <div style="display:flex;align-items:center;gap:6px;min-width:0;">
-              <h4 class="card-title" style="margin:0;font-size:0.92rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(track.title)}</h4>
-            </div>
-            <p class="card-artist" style="margin:2px 0 0 0;font-size:0.76rem;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(channelOrArtistLabel)}${escapeHtml(albumLabel)}${escapeHtml(durationLabel)}</p>
+            <h4 class="card-title" style="margin:0;font-size:0.92rem;font-weight:700;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(track.title)}</h4>
+            <p class="card-artist" style="margin:2px 0 0 0;font-size:0.77rem;font-weight:400;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(channelOrArtistLabel)}${escapeHtml(albumLabel)}${escapeHtml(durationLabel)}</p>
             ${badgesHtml}
           </div>
         </div>
-        <div class="card-actions-row" style="display:flex;align-items:center;gap:4px;flex-shrink:0;">
+        <div class="card-actions-row" style="display:flex;align-items:center;flex-shrink:0;">
           <div class="card-more-wrapper">
-            <button type="button" class="card-more-btn" aria-label="Mais opções" title="Opções">
+            <button type="button" class="card-more-btn" aria-label="Mais opções" title="Opções" style="width:44px;height:48px;min-width:44px;min-height:48px;display:flex;align-items:center;justify-content:center;">
               <svg viewBox="0 0 24 24"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>
             </button>
             <div class="card-dropdown-menu">
@@ -20221,7 +20268,7 @@ const GENRE_ARTISTS = {
       }
       emptyLibraryState.style.display = 'none';
 
-      filtered.forEach(track => {
+      filtered.forEach((track, idx) => {
         let contextForTrack = filtered;
         if (AppState.activeLibraryFilter === 'local' || AppState.activeLibraryFilter === 'all') {
           const trackFolder = track.folder || track.album || 'Pasta Raiz / Smartphone';
@@ -20230,7 +20277,7 @@ const GENRE_ARTISTS = {
             contextForTrack = sameFolderTracks;
           }
         }
-        const card = createSongCard(track, true, isTrackInLibrary(track), null, false, false, contextForTrack);
+        const card = createSongCard(track, true, isTrackInLibrary(track), idx + 1, false, false, contextForTrack);
         libraryList.appendChild(card);
       });
 
@@ -20367,14 +20414,14 @@ const GENRE_ARTISTS = {
               </div>
               <svg class="folder-arrow" style="width:20px;height:20px;fill:var(--text-dim);transition:transform 0.2s;transform:rotate(-90deg);flex-shrink:0;" viewBox="0 0 24 24"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/></svg>
             </div>
-            <div class="folder-content song-list" style="margin-top:10px;display:none;flex-direction:column;gap:8px;"></div>
+            <div class="folder-content song-list" style="margin-top:6px;display:none;flex-direction:column;gap:2px;"></div>
           `;
 
           const folderContent = folderCard.querySelector('.folder-content');
           folderTracks._originLabel = folderName || 'Biblioteca';
-          folderTracks.forEach(tr => {
+          folderTracks.forEach((tr, idx) => {
             try {
-              const card = createSongCard(tr, true, true, null, false, false, folderTracks);
+              const card = createSongCard(tr, true, true, idx + 1, false, false, folderTracks);
               if (card && folderContent) folderContent.appendChild(card);
             } catch (errCard) {
               console.warn('Erro ao criar card de musica na pasta:', errCard);
@@ -23656,7 +23703,7 @@ const GENRE_ARTISTS = {
             if (indepListEl) {
               indepListEl.innerHTML = '';
               indepList.slice(0, 8).forEach((item, idx) => {
-                const card = applyDiscoverCardFadeIn(createSongCard(item, false, false, null, false, true, indepList), idx);
+                const card = applyDiscoverCardFadeIn(createSongCard(item, false, false, idx + 1, false, true, indepList), idx);
                 indepListEl.appendChild(card);
               });
             }
@@ -23778,7 +23825,7 @@ const GENRE_ARTISTS = {
           releasesListEl.innerHTML = '<p style="font-size:0.8rem;color:var(--text-dim);padding:8px 0;">Consultando destaques oficiais do YouTube...</p>';
         } else {
           list.forEach((item, idx) => {
-            const card = applyDiscoverCardFadeIn(createSongCard(item, false, false, null, false, true, weeklySequence), idx);
+            const card = applyDiscoverCardFadeIn(createSongCard(item, false, false, idx + 1, false, true, weeklySequence), idx);
             releasesListEl.appendChild(card);
           });
         }
@@ -23793,7 +23840,7 @@ const GENRE_ARTISTS = {
           ytNewsListEl.innerHTML = '<p style="font-size:0.8rem;color:var(--text-dim);padding:8px 0;">Buscando vídeos de canais oficiais do YouTube...</p>';
         } else {
           list.forEach((item, idx) => {
-            const card = applyDiscoverCardFadeIn(createSongCard(item, false, false, null, false, true, newsSequence), idx);
+            const card = applyDiscoverCardFadeIn(createSongCard(item, false, false, idx + 1, false, true, newsSequence), idx);
             ytNewsListEl.appendChild(card);
           });
         }
@@ -23808,7 +23855,7 @@ const GENRE_ARTISTS = {
           coversListEl.innerHTML = '<p style="font-size:0.8rem;color:var(--text-dim);padding:8px 0;">Nenhuma versão oficial disponível no momento.</p>';
         } else {
           list.forEach((item, idx) => {
-            const card = applyDiscoverCardFadeIn(createSongCard(item, false, false, null, false, true, coversSequence), idx);
+            const card = applyDiscoverCardFadeIn(createSongCard(item, false, false, idx + 1, false, true, coversSequence), idx);
             coversListEl.appendChild(card);
           });
         }
@@ -23857,7 +23904,7 @@ const GENRE_ARTISTS = {
           indepListEl.innerHTML = '<p style="font-size:0.8rem;color:var(--text-dim);padding:8px 0;">Explorando produções autorais abertas...</p>';
         } else {
           list.forEach((item, idx) => {
-            const card = applyDiscoverCardFadeIn(createSongCard(item, false, false, null, false, true, list), idx);
+            const card = applyDiscoverCardFadeIn(createSongCard(item, false, false, idx + 1, false, true, list), idx);
             indepListEl.appendChild(card);
           });
         }
@@ -24125,7 +24172,7 @@ const GENRE_ARTISTS = {
           track.canPlayDirect = true;
           track.format = 'YouTube Streaming';
 
-          const songCard = createSongCard(track, false, false, null, false, true, tracks);
+          const songCard = createSongCard(track, false, false, idx + 1, false, true, tracks);
           songCard.style.animationDelay = `${Math.min(idx * 15, 360)}ms`;
           songCard.classList.add('discover-fade-in');
 
@@ -24339,7 +24386,7 @@ const GENRE_ARTISTS = {
           track.canPlayDirect = true;
           track.format = 'YouTube Streaming';
 
-          const card = createSongCard(track, false, false, null, false, true, tracks);
+          const card = createSongCard(track, false, false, idx + 1, false, true, tracks);
           card.style.animationDelay = `${Math.min(idx * 15, 360)}ms`;
           card.classList.add('discover-fade-in');
 
@@ -28083,11 +28130,7 @@ const GENRE_ARTISTS = {
           const row = document.createElement('div');
           row.className = `pl-track-row${isCurrent ? ' now-playing' : ''}`;
           row.innerHTML = `
-            <div class="pl-track-thumb">
-              ${track.coverUrl
-                ? `<img src="${escapeHtml(track.coverUrl)}" alt="" loading="lazy" onerror="this.remove();">`
-                : '<svg style="width:20px;height:20px;fill:currentColor;opacity:0.6;" viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>'}
-            </div>
+            <div class="pl-track-num">${displayIdx + 1}</div>
             <div class="pl-track-meta">
               <div class="pl-track-title">${escapeHtml(track.title || 'Sem título')}</div>
               <div class="pl-track-sub">${escapeHtml(subLine)}</div>
@@ -28141,15 +28184,13 @@ const GENRE_ARTISTS = {
           row.querySelector('.menu-play-next-btn')?.addEventListener('click', (e) => {
             e.stopPropagation();
             closeAllDropdowns();
-            if (typeof window.addTrackToQueue === 'function') window.addTrackToQueue(track, true);
-            else if (typeof addToQueue === 'function') addToQueue(track, true);
+            if (typeof window.playTrackNextInQueue === 'function') window.playTrackNextInQueue(track);
             else showToast('Adicionada para tocar a seguir.');
           });
           row.querySelector('.menu-add-queue-btn')?.addEventListener('click', (e) => {
             e.stopPropagation();
             closeAllDropdowns();
-            if (typeof window.addTrackToQueue === 'function') window.addTrackToQueue(track, false);
-            else if (typeof addToQueue === 'function') addToQueue(track, false);
+            if (typeof window.addTrackToQueue === 'function') window.addTrackToQueue(track);
             else showToast('Adicionada à fila.');
           });
           row.querySelector('.menu-fav-btn')?.addEventListener('click', (e) => {
@@ -28161,8 +28202,7 @@ const GENRE_ARTISTS = {
           row.querySelector('.menu-dl-btn')?.addEventListener('click', (e) => {
             e.stopPropagation();
             closeAllDropdowns();
-            if (typeof downloadTrackViaSoulseek === 'function') downloadTrackViaSoulseek(track);
-            else if (typeof window.downloadYouTubeTrackViaSoulseek === 'function') window.downloadYouTubeTrackViaSoulseek(track);
+            if (typeof downloadYouTubeTrackViaSoulseek === 'function') downloadYouTubeTrackViaSoulseek(track);
             else showToast('Use a busca Soulseek para baixar esta faixa.');
           });
           row.querySelector('.menu-rm-pl-btn')?.addEventListener('click', (e) => {
