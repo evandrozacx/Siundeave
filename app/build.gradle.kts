@@ -16,8 +16,8 @@ android {
     applicationId = "com.aistudio.soundwave.musica.fix"
     minSdk = 24
     targetSdk = 36
-    versionCode = 12
-    versionName = "1.4.8"
+    versionCode = 13
+    versionName = "1.4.9"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }

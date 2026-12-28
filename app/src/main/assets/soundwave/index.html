@@ -7336,11 +7336,13 @@
       display: grid;
       grid-auto-flow: column;
       grid-template-rows: repeat(var(--rec-rows, 4), auto);
-      grid-auto-columns: calc(100% - 50px);
-      gap: 4px 12px;
+      grid-auto-columns: calc(100% - 48px);
+      gap: 4px 20px;
       overflow-x: auto;
       overflow-y: hidden;
       scroll-snap-type: x mandatory;
+      scroll-padding-left: 16px;
+      scroll-padding-inline-start: 16px;
       -webkit-overflow-scrolling: touch;
       scrollbar-width: none;
       padding: 2px 16px 6px 16px;
@@ -8441,11 +8443,11 @@
             </div>
             <div style="min-width:0;flex:1;">
               <h3 class="settings-row-title">Versão do Aplicativo</h3>
-              <p id="settingsAppVersionDesc" class="settings-row-desc">SoundWave v1.4.8 (Build 12)</p>
+              <p id="settingsAppVersionDesc" class="settings-row-desc">SoundWave v1.4.9 (Build 13)</p>
             </div>
           </div>
           <button type="button" id="settingsVersionCheckBtn" data-testid="settings_version_check_btn" class="settings-pill-btn" title="Verificar atualizações">
-            <span id="settingsAppVersionText">v1.4.8</span>
+            <span id="settingsAppVersionText">v1.4.9</span>
           </button>
         </div>
       </div>
@@ -10038,16 +10040,16 @@ const GENRE_ARTISTS = {
         } catch (_) {}
       }
       return {
-        versionName: '1.4.8',
-        versionCode: 12,
+        versionName: '1.4.9',
+        versionCode: 13,
         githubRepo: localStorage.getItem('soundwave_github_repo') || 'evandrozacx/Siundeave'
       };
     }
 
     function syncSettingsVersionUI() {
       const vData = getAppVersionData();
-      const vName = vData.versionName || '1.4.8';
-      const vCode = vData.versionCode || 12;
+      const vName = vData.versionName || '1.4.9';
+      const vCode = vData.versionCode || 13;
       const settingsVerText = document.getElementById('settingsAppVersionText');
       if (settingsVerText) {
         settingsVerText.textContent = 'v' + vName;
@@ -14808,7 +14810,7 @@ const GENRE_ARTISTS = {
           window.showAppAlert({
             title: 'Sem conexão com o Soulseek',
             message: `Não foi possível acessar ${getSoulseekApiDisplayUrl()}. Verifique se o servidor está online e acessível.`,
-            detail: `${currentEndpoint}\n${reason}\n[v1.4.8 | bridge=${hasNativeHttp ? 'ok' : 'no'}]`,
+            detail: `${currentEndpoint}\n${reason}\n[v1.4.9 | bridge=${hasNativeHttp ? 'ok' : 'no'}]`,
             tone: 'warning'
           });
         }
@@ -16591,7 +16593,7 @@ const GENRE_ARTISTS = {
             }).catch(() => {});
           }
           const hasNativeHttp = Boolean(window.AndroidTorrentBridge && typeof window.AndroidTorrentBridge.httpRequestNativeAsync === 'function');
-          const errMsg = `${err && err.message ? err.message : 'Erro de rede na porta 5032'} [v1.4.8 | bridge=${hasNativeHttp ? 'ok' : 'no'}]`;
+          const errMsg = `${err && err.message ? err.message : 'Erro de rede na porta 5032'} [v1.4.9 | bridge=${hasNativeHttp ? 'ok' : 'no'}]`;
           setSoulseekTransferError(`Não foi possível puxar "${termoLimpo}"`, errMsg);
           console.warn('Erro ao baixar música do YouTube via Soulseek:', err);
           showToast(`⚠️ ${errMsg}`);
@@ -17206,11 +17208,14 @@ const GENRE_ARTISTS = {
         </div>
       `;
 
-      // Construir linha de Artista • Álbum • Duração (aparência limpa de capa de álbum musical)
-      const rawArtist = (isYouTubeVideo ? (track.artist || track.channelTitle || 'YouTube') : (track.artist || 'Artista'))
-        .replace(/\s*-\s*Topic$/i, '')
-        .replace(/VEVO$/i, '')
-        .trim();
+      // Construir título e linha de Artista • Álbum • Duração (aparência limpa sem repetir artista no título)
+      const ytCleanDisplay = (isYouTubeVideo && typeof window.parseCleanTrackDisplay === 'function')
+        ? window.parseCleanTrackDisplay(track)
+        : null;
+      const displayTrackTitle = ytCleanDisplay ? ytCleanDisplay.title : (track.title || 'Sem título');
+      const rawArtist = ytCleanDisplay
+        ? ytCleanDisplay.artist
+        : (track.artist || 'Artista').replace(/\s*-\s*Topic$/i, '').replace(/VEVO$/i, '').trim();
       const channelOrArtistLabel = rawArtist || 'Artista';
       const albumLabel = (!isYouTubeVideo && track.album && track.album !== track.title && track.album !== 'Pasta Raiz') ? ` • ${track.album}` : '';
       const durationLabel = (track.duration && track.duration > 0) ? ` • ${formatTime(track.duration)}` : '';
@@ -17270,7 +17275,7 @@ const GENRE_ARTISTS = {
         <div class="card-top" style="display:flex; align-items:center; gap:10px; flex:1; min-width:0;">
           ${rankBadge}
           <div class="card-info" style="flex:1;min-width:0;">
-            <h4 class="card-title" style="margin:0;font-size:0.92rem;font-weight:700;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(track.title)}</h4>
+            <h4 class="card-title" style="margin:0;font-size:0.92rem;font-weight:700;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(displayTrackTitle)}</h4>
             <p class="card-artist" style="margin:2px 0 0 0;font-size:0.77rem;font-weight:400;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(channelOrArtistLabel)}${escapeHtml(albumLabel)}${escapeHtml(durationLabel)}</p>
             ${badgesHtml}
           </div>
@@ -28134,18 +28139,24 @@ const GENRE_ARTISTS = {
           );
           const isSaved = isTrackFavorite(track);
           const durText = track.durationText || (Number(track.duration) > 0 ? formatTime(track.duration) : '');
-          const subLine = `${track.artist || 'Artista desconhecido'}${durText ? ' • ' + durText : ''}`;
+          const isPlYt = Boolean(track.isVideo || track.sourceKey === 'youtube' || track.availabilityType === 'youtube');
+          const plClean = (isPlYt && typeof window.parseCleanTrackDisplay === 'function')
+            ? window.parseCleanTrackDisplay(track)
+            : null;
+          const plTitleText = plClean ? plClean.title : (track.title || 'Sem título');
+          const plArtistText = plClean ? plClean.artist : (track.artist || 'Artista desconhecido');
+          const subLine = `${plArtistText}${durText ? ' • ' + durText : ''}`;
 
           const row = document.createElement('div');
           row.className = `pl-track-row${isCurrent ? ' now-playing' : ''}`;
           row.innerHTML = `
             <div class="pl-track-num">${displayIdx + 1}</div>
             <div class="pl-track-meta">
-              <div class="pl-track-title">${escapeHtml(track.title || 'Sem título')}</div>
+              <div class="pl-track-title">${escapeHtml(plTitleText)}</div>
               <div class="pl-track-sub">${escapeHtml(subLine)}</div>
             </div>
             <div class="card-more-wrapper">
-              <button type="button" class="card-more-btn" aria-label="Opções de ${escapeHtml(track.title || 'música')}" style="width:48px;height:48px;min-width:48px;min-height:48px;display:flex;align-items:center;justify-content:center;">
+              <button type="button" class="card-more-btn" aria-label="Opções de ${escapeHtml(plTitleText)}" style="width:48px;height:48px;min-width:48px;min-height:48px;display:flex;align-items:center;justify-content:center;">
                 <svg viewBox="0 0 24 24"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>
               </button>
               <div class="card-dropdown-menu">
@@ -28659,74 +28670,208 @@ const GENRE_ARTISTS = {
        LIMPEZA DE TÍTULO/ARTISTA & DEDUPLICAÇÃO PARA RECOMENDADOS
        ===================================================================== */
     window.parseCleanTrackDisplay = function(track) {
-      const rawTitle = String((track && track.title) || '').trim();
-      const rawArtist = String((track && (track.artist || track.channelTitle)) || '')
-        .replace(/\s*-\s*Topic$/i, '')
-        .replace(/\s*VEVO$/i, '')
-        .replace(/\s*Official$/i, '')
+      const decodeEntities = (str) => String(str || '')
+        .replace(/&amp;/gi, '&')
+        .replace(/&quot;/gi, '"')
+        .replace(/&apos;/gi, "'")
+        .replace(/&#x27;/gi, "'")
+        .replace(/&lt;/gi, '<')
+        .replace(/&gt;/gi, '>')
+        .replace(/&nbsp;/gi, ' ')
+        .replace(/&#(\d+);/g, (_, n) => {
+          const code = parseInt(n, 10);
+          return Number.isFinite(code) && code > 0 && code < 65535 ? String.fromCharCode(code) : '';
+        })
+        .replace(/&#x([0-9a-f]+);/gi, (_, h) => {
+          const code = parseInt(h, 16);
+          return Number.isFinite(code) && code > 0 && code < 65535 ? String.fromCharCode(code) : '';
+        });
+
+      const normalizeText = (str) => decodeEntities(str)
+        .replace(/\u00A0/g, ' ')
+        .replace(/[\u2010-\u2015\u2212\uFE58\uFE63\uFF0D]/g, '-')
+        .replace(/\s+/g, ' ')
         .trim();
 
-      const stripNoise = (str) => String(str || '')
-        .replace(/\s*[\(\[]\s*(?:official\s*(?:music\s*)?(?:video|audio|lyric(?:s)?(?:\s*video)?|visualizer|hd|4k|clip)|clipe\s*oficial|v[ií]deo\s*oficial|[aá]udio\s*oficial|lyric(?:s)?(?:\s*video)?|letra|legendad[oa]|hd|4k|explicit|ao\s*vivo\s*oficial|full\s*audio)\s*[\)\]]/gi, '')
+      const stripNoise = (str) => normalizeText(str)
+        .replace(/\s*[\(\[]\s*(?:official\s*(?:music\s*)?(?:video|audio|lyric(?:s)?(?:\s*video)?|visualizer|hd|4k|clip|mv)|clipe\s*oficial|v[ií]deo\s*oficial|[aá]udio\s*oficial|music\s*video|lyric(?:s)?(?:\s*video)?|letra|legendad[oa]|hd|4k|explicit|ao\s*vivo\s*oficial|full\s*audio)\s*[\)\]]/gi, '')
+        .replace(/\s*(?:[-|]|\/\/)\s*(?:official\s*(?:music\s*)?(?:video|audio|lyric(?:s)?(?:\s*video)?|visualizer|mv)|clipe\s*oficial|v[ií]deo\s*oficial|[aá]udio\s*oficial|audio|lyric(?:s)?(?:\s*video)?|visualizer|legendad[oa]|letra|hd|4k)\s*$/gi, '')
         .replace(/\s*\|\s*(?:official\s*(?:video|audio|music\s*video)|clipe\s*oficial|v[ií]deo\s*oficial|[aá]udio\s*oficial|legendad[oa]|letra).*$/i, '')
         .replace(/\s+/g, ' ')
         .trim();
 
-      const normalize = (s) => String(s || '')
+      const normalize = (s) => normalizeText(s)
         .toLowerCase()
         .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
         .replace(/[^a-z0-9]+/g, ' ')
         .trim();
 
+      const compact = (s) => normalize(s).replace(/\s+/g, '');
+
+      const rawTitle = normalizeText((track && track.title) || '');
+      const rawArtistInput = normalizeText((track && (track.artist || track.channelTitle)) || '');
+      const hadVevoSuffix = /\bVEVO$/i.test(rawArtistInput) || /VEVO$/i.test(rawArtistInput);
+      const rawArtist = rawArtistInput
+        .replace(/\s*-\s*Topic$/i, '')
+        .replace(/\s*VEVO$/i, '')
+        .replace(/\s*(?:Official|Oficial)$/i, '')
+        .trim();
+
       const isJunkChannel = (name) => /\b(legenda|legendas|legendado|lyrics|lyric|tradu[cç][aã]o|traducao|letra|letras|fan|f[aã]|clips|shorts|status|karaok[eê])\b/i.test(String(name || ''));
+      const isGenericChannel = (name) => !name || /^(?:youtube|canal\s+(?:do\s+)?youtube)$/i.test(name);
+      const isLabelChannel = (name) => /\b(music|records|entertainment|vevo|topic|oficial|official|label|estudio|studio|gravadora|tv|channel|hits|playlist)\b/i.test(String(name || ''));
+      const isModifierRightSide = (s) => /^(?:official|oficial|audio|[aá]udio|video|v[ií]deo|clipe|music\s*video|ao\s*vivo|live|acoustic|ac[uú]stico|remix|sped\s*up|slowed|instrumental|karaok[eê]|lyrics?|letra|legendad[oa]|cover|reaction|trailer|teaser|vers[aã]o|version|edit|radio\s*edit|extended|unplugged|part\.?\s*\d*|pt\.?\s*\d*|parte\s*\d*|full\s*audio|visualizer|mv)(?:\b|$)/i.test(String(s || '').trim());
+      const isNonArtistPrefix = (s) => /^(?:ao\s*vivo|live|part\.?|parte|feat\.?|ft\.?|ep|pt\.?|vol\.?|track|faixa|intro|outro|cap\.?|epis[oó]dio|#?\d+)\b/i.test(String(s || '').trim());
+
+      const isLikelyYouTube = Boolean(
+        track && (track.isVideo || track.sourceKey === 'youtube' || track.availabilityType === 'youtube' || track.channelTitle || /youtube/i.test(String(track.source || '')))
+      );
+
+      // Tokeniza artistas em canais colaborativos ("Olivia Rodrigo e Chappell Roan", "Drake & 21 Savage")
+      const splitArtistTokens = (name) => String(name || '')
+        .split(/\s+(?:e|and|x|feat\.?|ft\.?|with|com)\s+|\s*[&,\/]\s*/i)
+        .map(t => t.trim())
+        .filter(t => t.length >= 2);
+
+      const favNames = [];
+      try {
+        if (typeof window.getFavoriteArtists === 'function') {
+          const favs = window.getFavoriteArtists();
+          if (Array.isArray(favs)) {
+            favs.forEach(a => {
+              const nm = typeof a === 'string' ? a : (a && a.name);
+              if (nm) favNames.push(normalizeText(nm));
+            });
+          }
+        }
+      } catch (_) {}
+
+      const artistMatchesCandidate = (candidate, artistStr) => {
+        const nCand = normalize(candidate);
+        const cCand = compact(candidate);
+        const nArt = normalize(artistStr);
+        const cArt = compact(artistStr);
+        if (!nCand || !nArt) return false;
+        if (nCand === nArt || cCand === cArt) return true;
+        if (nArt.length >= 3 && (nCand.includes(nArt) || nArt.includes(nCand))) return true;
+        if (cArt.length >= 4 && (cCand.includes(cArt) || cArt.includes(cCand))) return true;
+        const candTokens = splitArtistTokens(candidate);
+        const artTokens = splitArtistTokens(artistStr);
+        for (const ct of candTokens) {
+          const cCt = compact(ct);
+          if (cCt.length < 3) continue;
+          for (const at of artTokens) {
+            const cAt = compact(at);
+            if (cAt.length >= 3 && (cCt === cAt || cCt.includes(cAt) || cAt.includes(cCt))) {
+              return true;
+            }
+          }
+        }
+        return false;
+      };
+
+      const matchesAnyFavArtist = (candidate) => {
+        const cCand = compact(candidate);
+        if (cCand.length < 3) return false;
+        return favNames.some(fn => artistMatchesCandidate(candidate, fn));
+      };
 
       let cleanTitle = stripNoise(rawTitle);
       let cleanArtist = rawArtist || 'YouTube';
+      let artistWasSpaceless = hadVevoSuffix && rawArtist.length > 0 && !/\s/.test(rawArtist);
 
-      const sepMatch = cleanTitle.match(/^(.+?)\s+(?:[-–—|])\s+(.+)$/);
-      if (sepMatch) {
-        const left = sepMatch[1].trim();
-        const right = stripNoise(sepMatch[2].trim());
-        const nLeft = normalize(left);
-        const nArtist = normalize(rawArtist);
-        const leftMatchesArtist = Boolean(
-          nArtist && (nLeft === nArtist || nLeft.includes(nArtist) || nArtist.includes(nLeft))
-        );
-        const looksLikeArtistPrefix = right.length >= 2 && left.length <= 42 && !/^(ao vivo|live|part|feat|ft)\b/i.test(left);
+      for (let pass = 0; pass < 2; pass++) {
+        // Suporta "Artista - Música", "Artista | Música", e "Artista: Música" (quando esquerda bate com artista)
+        let sepMatch = cleanTitle.match(/^(.+?)\s+([-|])\s+(.+)$/);
+        let tightSep = false;
+        if (!sepMatch) {
+          sepMatch = cleanTitle.match(/^(.+?)\s*([-|])\s*(.+)$/);
+          tightSep = Boolean(sepMatch);
+        }
+        let colonMatch = null;
+        if (!sepMatch) {
+          colonMatch = cleanTitle.match(/^([^:]{2,48}):\s+(.+)$/);
+        }
 
-        if (leftMatchesArtist || (looksLikeArtistPrefix && isJunkChannel(rawArtist))) {
-          cleanTitle = right;
-          if (isJunkChannel(rawArtist) || !rawArtist) {
-            cleanArtist = left;
-          } else if (nLeft.length > 0 && nArtist && !nLeft.includes(nArtist) && nArtist.includes(nLeft)) {
-            cleanArtist = rawArtist;
-          }
-        } else if (looksLikeArtistPrefix && /^(?:.*\s(?:&|feat\.?|ft\.?|x)\s.*)$/i.test(left)) {
-          cleanTitle = right;
-          cleanArtist = left;
-        } else if (looksLikeArtistPrefix && left.split(/\s+/).length <= 4 && !/^(ep|pt|vol|part)\b/i.test(left)) {
-          const nRight = normalize(right);
-          if (!(nArtist && nRight.includes(nArtist)) && (!rawArtist || rawArtist.toLowerCase() === 'youtube' || /music|records|entertainment|oficial|official|vevo/i.test(rawArtist))) {
+        if (sepMatch) {
+          const left = sepMatch[1].trim();
+          const right = stripNoise(sepMatch[3].trim());
+          const leftMatchesArtist = artistMatchesCandidate(left, rawArtist);
+          const leftMatchesFav = matchesAnyFavArtist(left);
+          const rightMatchesArtist = artistMatchesCandidate(right, rawArtist) || matchesAnyFavArtist(right);
+          const leftHasCollab = /\s(?:&|feat\.?|ft\.?|x|e)\s/i.test(left);
+          const looksLikeArtistPrefix = right.length >= 2 &&
+            left.length >= 2 && left.length <= 48 &&
+            left.split(/\s+/).length <= 6 &&
+            !isNonArtistPrefix(left) &&
+            !isModifierRightSide(right);
+
+          if (leftMatchesArtist || leftMatchesFav) {
             cleanTitle = right;
-            cleanArtist = left;
+            if (isJunkChannel(rawArtist) || isGenericChannel(rawArtist)) {
+              cleanArtist = left;
+              artistWasSpaceless = false;
+            } else if (artistWasSpaceless && /\s/.test(left) && compact(left) === compact(rawArtist)) {
+              cleanArtist = left;
+              artistWasSpaceless = false;
+            }
+            continue;
+          }
+
+          if (looksLikeArtistPrefix && !tightSep && (isJunkChannel(rawArtist) || isGenericChannel(rawArtist) || isLabelChannel(rawArtistInput) || leftHasCollab || isLikelyYouTube)) {
+            if (!rightMatchesArtist) {
+              cleanTitle = right;
+              if (isJunkChannel(rawArtist) || isGenericChannel(rawArtist) || isLabelChannel(rawArtistInput)) {
+                cleanArtist = left;
+                artistWasSpaceless = false;
+              }
+              continue;
+            }
+          }
+
+          // Caso invertido: "Música - Artista"
+          if (!tightSep && rightMatchesArtist && left.length >= 2 && !isNonArtistPrefix(left)) {
+            cleanTitle = stripNoise(left);
+            if (isJunkChannel(rawArtist) || isGenericChannel(rawArtist)) {
+              cleanArtist = right;
+              artistWasSpaceless = false;
+            } else if (artistWasSpaceless && /\s/.test(right) && compact(right) === compact(rawArtist)) {
+              cleanArtist = right;
+              artistWasSpaceless = false;
+            }
+            continue;
+          }
+        } else if (colonMatch) {
+          const left = colonMatch[1].trim();
+          const right = stripNoise(colonMatch[2].trim());
+          if (right.length >= 2 && (artistMatchesCandidate(left, rawArtist) || matchesAnyFavArtist(left))) {
+            cleanTitle = right;
+            if (isJunkChannel(rawArtist) || isGenericChannel(rawArtist) || (artistWasSpaceless && /\s/.test(left) && compact(left) === compact(rawArtist))) {
+              cleanArtist = left;
+              artistWasSpaceless = false;
+            }
+            continue;
           }
         }
+        break;
       }
 
+      // Remoção final de prefixo/sufixo explícito do artista no título
       if (cleanArtist) {
         const escArtist = cleanArtist.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        const trailRe = new RegExp(`\\s*[-–—|]\\s*${escArtist}\\s*$`, 'i');
+        const trailRe = new RegExp(`\\s*[-|:]\\s*${escArtist}\\s*$`, 'i');
         if (trailRe.test(cleanTitle)) cleanTitle = cleanTitle.replace(trailRe, '').trim();
-        const leadColonRe = new RegExp(`^${escArtist}\\s*[:\\-]\\s*`, 'i');
-        if (leadColonRe.test(cleanTitle)) cleanTitle = cleanTitle.replace(leadColonRe, '').trim();
+        const leadRe = new RegExp(`^${escArtist}\\s*[-|:]\\s*`, 'i');
+        if (leadRe.test(cleanTitle)) cleanTitle = cleanTitle.replace(leadRe, '').trim();
       }
 
+      cleanTitle = stripNoise(cleanTitle);
       if (!cleanTitle) cleanTitle = rawTitle || 'Música';
 
       return {
         title: cleanTitle,
         artist: cleanArtist || 'YouTube',
-        dedupKey: `${normalize(cleanArtist)}::${normalize(cleanTitle)}`,
+        dedupKey: `${compact(cleanArtist)}::${normalize(cleanTitle)}`,
         titleKey: normalize(cleanTitle),
         isJunkChannel: isJunkChannel(rawArtist)
       };

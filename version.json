@@ -1,8 +1,8 @@
 {
-  "versionCode": 12,
-  "versionName": "1.4.8",
-  "releaseName": "SoundWave v1.4.8",
+  "versionCode": 13,
+  "versionName": "1.4.9",
+  "releaseName": "SoundWave v1.4.9",
   "releaseDate": "2026-12-28",
-  "changelog": "• Recomendados agora mostram apenas o nome limpo da música em cima e o artista embaixo, sem repetir o nome do artista\n• Remoção automática de sufixos do YouTube (Clipe Oficial, Lyrics, etc.) e músicas duplicadas priorizando canais oficiais",
+  "changelog": "• Limpeza aprimorada de títulos para todos os artistas (incluindo canais VEVO sem espaço, parcerias, legendas/fãs, entidades HTML e travessões)\n• Padronização de título limpo também nas listas de busca e playlists do YouTube\n• Correção de alinhamento do carrossel horizontal Recomendado (sem cortar os 3 pontinhos à esquerda)",
   "apkName": "soundwave-pwa/soundwave.apk"
 }
