@@ -1,8 +1,8 @@
 {
-  "versionCode": 9,
-  "versionName": "1.4.5",
-  "releaseName": "SoundWave v1.4.5",
+  "versionCode": 10,
+  "versionName": "1.4.6",
+  "releaseName": "SoundWave v1.4.6",
   "releaseDate": "2026-12-28",
-  "changelog": "• Nova tela de Playlist em tela cheia com capa grande (ou colagem 2x2) e gradiente colorido dinâmico\n• Botões Reproduzir e Aleatório em destaque, ações rápidas, busca interna e ordenação personalizada\n• Seção \"Músicas recomendadas\" baseada na playlist com botão + para adicionar na hora",
+  "changelog": "• Barra superior com nome e versão removida para liberar mais espaço na tela\n• Número da versão movido para dentro de Configurações com atalho para atualizações\n• Seção Recomendado redesenhada em lista horizontal de 4 faixas por coluna com menu de opções",
   "apkName": "soundwave-pwa/soundwave.apk"
 }

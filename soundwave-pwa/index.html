@@ -215,7 +215,7 @@
     /* Main Container */
     main {
       flex: 1;
-      padding: 16px 16px 180px;
+      padding: 10px 16px 180px;
       max-width: 1024px;
       width: 100%;
       margin: 0 auto;
@@ -3236,11 +3236,13 @@
     /* DISCOVER SEARCH BAR & MODERN EDITORIAL GENRE GRID */
     .discover-sticky-search-wrap {
       position: sticky;
-      top: 52px;
+      top: 0;
       z-index: 40;
       background: rgba(9, 9, 11, 0.94);
-      padding: 8px 16px 10px;
-      margin: -16px -16px 6px -16px;
+      backdrop-filter: blur(18px) saturate(140%);
+      -webkit-backdrop-filter: blur(18px) saturate(140%);
+      padding: 10px 16px 10px;
+      margin: -10px -16px 6px -16px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.05);
       transform: translateZ(0);
       -webkit-backface-visibility: hidden;
@@ -3724,17 +3726,12 @@
 
     body.tv-mode {
       --tv-sidebar-w: 204px;
-      --tv-header-h: 58px;
+      --tv-header-h: 0px;
       overflow-x: hidden;
     }
 
     body.tv-mode header {
-      margin-left: var(--tv-sidebar-w);
-      width: calc(100% - var(--tv-sidebar-w));
-      height: var(--tv-header-h);
-      min-height: var(--tv-header-h);
-      padding: 8px 28px;
-      box-sizing: border-box;
+      display: none !important;
     }
 
     body.tv-mode .bottom-nav-bar {
@@ -4097,13 +4094,13 @@
       margin-left: var(--tv-sidebar-w);
       width: calc(100% - var(--tv-sidebar-w));
       max-width: none;
-      padding: 18px 28px 36px;
+      padding: 14px 28px 36px;
       box-sizing: border-box;
     }
 
     body.tv-mode #discoverStickySearchWrap {
-      top: var(--tv-header-h);
-      margin: -18px -28px 16px -28px !important;
+      top: 0;
+      margin: -14px -28px 14px -28px !important;
       padding: 12px 28px !important;
       background: rgba(11, 13, 18, 0.96);
       backdrop-filter: blur(14px);
@@ -7270,27 +7267,366 @@
       color: #0F172A !important;
       border-color: rgba(15, 23, 42, 0.14) !important;
     }
+
+    /* =====================================================================
+       RECOMENDADO — CARROSSEL HORIZONTAL DE 4 FAIXAS POR COLUNA
+       ===================================================================== */
+    .fav-recs-heading {
+      font-size: 1.24rem;
+      font-weight: 800;
+      color: var(--text-main);
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      margin: 0;
+    }
+
+    .fav-recs-pager {
+      display: grid;
+      grid-auto-flow: column;
+      grid-template-rows: repeat(var(--rec-rows, 4), auto);
+      grid-auto-columns: calc(100% - 50px);
+      gap: 4px 12px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      padding: 2px 16px 6px 16px;
+      margin: 0 -16px;
+    }
+
+    .fav-recs-pager::-webkit-scrollbar {
+      display: none;
+    }
+
+    .fav-recs-pager.is-loading {
+      display: block;
+      padding: 10px 16px;
+    }
+
+    .fav-rec-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 5px 2px 5px 0;
+      border-radius: 10px;
+      cursor: pointer;
+      min-width: 0;
+      min-height: 58px;
+      background: transparent;
+      border: none;
+      text-align: left;
+      color: inherit;
+      transition: background 0.14s ease, transform 0.12s ease;
+    }
+
+    .fav-rec-row:nth-child(4n+1) {
+      scroll-snap-align: start;
+    }
+
+    .fav-rec-row:active {
+      background: rgba(255, 255, 255, 0.06);
+      transform: scale(0.992);
+    }
+
+    .fav-rec-row.is-playing .fav-rec-row-title {
+      color: var(--accent-cyan);
+    }
+
+    .fav-rec-thumb {
+      width: 48px;
+      height: 48px;
+      border-radius: 8px;
+      overflow: hidden;
+      flex-shrink: 0;
+      background: var(--bg-elevated);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-dim);
+    }
+
+    .fav-rec-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .fav-rec-info {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .fav-rec-row-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .fav-rec-row-artist {
+      font-size: 0.77rem;
+      font-weight: 400;
+      color: var(--text-muted);
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .fav-rec-more-btn {
+      width: 44px;
+      height: 48px;
+      min-width: 44px;
+      min-height: 48px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      padding: 0;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+
+    .fav-rec-more-btn:hover,
+    .fav-rec-more-btn:active {
+      background: rgba(255, 255, 255, 0.09);
+      color: var(--text-main);
+    }
+
+    .fav-rec-more-btn svg {
+      width: 20px;
+      height: 20px;
+      fill: currentColor;
+    }
+
+    @media (min-width: 720px) {
+      .fav-recs-pager {
+        grid-auto-columns: 340px;
+        gap: 6px 20px;
+      }
+    }
+
+    body.tv-mode .fav-recs-pager {
+      grid-auto-columns: 360px;
+      margin: 0 -28px;
+      padding: 4px 28px 8px 28px;
+    }
+
+    body.light-theme .fav-recs-heading {
+      color: #0F172A !important;
+    }
+
+    body.light-theme .fav-rec-row:active {
+      background: rgba(15, 23, 42, 0.06);
+    }
+
+    body.light-theme .fav-rec-thumb {
+      background: #E2E8F0;
+      border-color: rgba(15, 23, 42, 0.08);
+      color: #64748B;
+    }
+
+    body.light-theme .fav-rec-row-title {
+      color: #0F172A;
+    }
+
+    body.light-theme .fav-rec-row.is-playing .fav-rec-row-title {
+      color: var(--accent-cyan);
+    }
+
+    body.light-theme .fav-rec-row-artist {
+      color: #475569;
+    }
+
+    body.light-theme .fav-rec-more-btn {
+      color: #64748B;
+    }
+
+    body.light-theme .fav-rec-more-btn:hover,
+    body.light-theme .fav-rec-more-btn:active {
+      background: rgba(15, 23, 42, 0.08);
+      color: #0F172A;
+    }
+
+    /* Action sheet de faixa recomendada */
+    .rec-sheet-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1200;
+      background: rgba(0, 0, 0, 0.62);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .rec-sheet-overlay.open {
+      display: flex;
+    }
+
+    .rec-sheet-box {
+      width: 100%;
+      max-width: 480px;
+      background: #17171C;
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      border-radius: 22px;
+      padding: 10px 10px calc(12px + env(safe-area-inset-bottom, 0px));
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+    }
+
+    .rec-sheet-handle {
+      width: 38px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.22);
+      margin: 2px auto 12px;
+    }
+
+    .rec-sheet-track-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 4px 10px 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      margin-bottom: 6px;
+    }
+
+    .rec-sheet-track-cover {
+      width: 48px;
+      height: 48px;
+      border-radius: 9px;
+      overflow: hidden;
+      background: #23232B;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .rec-sheet-track-cover img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .rec-sheet-track-meta {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .rec-sheet-track-title {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: #FFFFFF;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .rec-sheet-track-artist {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
+    }
+
+    .rec-sheet-item {
+      width: 100%;
+      min-height: 48px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: none;
+      background: transparent;
+      color: #F1F5F9;
+      font-size: 0.90rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.14s ease;
+    }
+
+    .rec-sheet-item:hover,
+    .rec-sheet-item:active {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .rec-sheet-item svg {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+      color: var(--text-muted);
+    }
+
+    .rec-sheet-item.is-active {
+      color: var(--accent-cyan);
+    }
+
+    .rec-sheet-item.is-active svg {
+      color: var(--accent-cyan);
+    }
+
+    body.light-theme .rec-sheet-box {
+      background: #FFFFFF;
+      border-color: rgba(15, 23, 42, 0.10);
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.22);
+    }
+
+    body.light-theme .rec-sheet-handle {
+      background: rgba(15, 23, 42, 0.18);
+    }
+
+    body.light-theme .rec-sheet-track-head {
+      border-bottom-color: rgba(15, 23, 42, 0.08);
+    }
+
+    body.light-theme .rec-sheet-track-title {
+      color: #0F172A;
+    }
+
+    body.light-theme .rec-sheet-track-cover {
+      background: #E2E8F0;
+    }
+
+    body.light-theme .rec-sheet-item {
+      color: #0F172A;
+    }
+
+    body.light-theme .rec-sheet-item:hover,
+    body.light-theme .rec-sheet-item:active {
+      background: rgba(15, 23, 42, 0.06);
+    }
+
+    body.light-theme .rec-sheet-item svg {
+      color: #475569;
+    }
+
+    body.light-theme .rec-sheet-item.is-active,
+    body.light-theme .rec-sheet-item.is-active svg {
+      color: var(--accent-cyan);
+    }
   </style>
 </head>
 <body>
-
-  <!-- Top App Bar -->
-  <header>
-    <div class="brand">
-      <div class="brand-logo">
-        <svg viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>
-      </div>
-      <div>
-        <h1 class="brand-title">SoundWave</h1>
-      </div>
-    </div>
-    <div class="header-badges">
-      <button type="button" class="badge-status" id="checkUpdateHeaderBtn" title="Verificar atualizações no GitHub">
-        <svg style="width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;opacity:0.85;" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
-        <span id="appHeaderVersionText">v1.1.0</span>
-      </button>
-    </div>
-  </header>
 
   <div id="offlineBanner">Modo Offline Ativado — Reproduzindo Biblioteca Local e Cache</div>
 
@@ -7410,12 +7746,12 @@
           </div>
         </div>
 
-        <div id="discoverForYouSection" style="display:none;margin:16px 0 6px 0;">
+        <div id="discoverForYouSection" style="display:none;margin:18px 0 8px 0;">
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
-            <div class="discover-section-eyebrow" style="margin-bottom:0;">Recomendados para você</div>
+            <h2 class="fav-recs-heading">Recomendado</h2>
             <button type="button" id="refreshForYouBtn" data-testid="refresh_for_you_btn" class="albums-see-all-btn">Atualizar</button>
           </div>
-          <div id="discoverForYouRow" class="albums-horizontal-strip"></div>
+          <div id="discoverForYouRow" class="fav-recs-pager"></div>
         </div>
 
         <div id="discoverFavAlbumsSection" style="display:none;margin:16px 0 6px 0;">
@@ -8044,6 +8380,21 @@
             </div>
           </div>
           <button type="button" id="openGitHubConfigFromSettingsBtn" data-testid="settings_github_update_btn" class="settings-pill-btn">Configurar</button>
+        </div>
+
+        <div class="settings-row">
+          <div class="settings-row-left">
+            <div class="settings-row-icon">
+              <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            </div>
+            <div style="min-width:0;flex:1;">
+              <h3 class="settings-row-title">Versão do Aplicativo</h3>
+              <p id="settingsAppVersionDesc" class="settings-row-desc">SoundWave v1.4.6 (Build 10)</p>
+            </div>
+          </div>
+          <button type="button" id="settingsVersionCheckBtn" data-testid="settings_version_check_btn" class="settings-pill-btn" title="Verificar atualizações">
+            <span id="settingsAppVersionText">v1.4.6</span>
+          </button>
         </div>
       </div>
     </section>
@@ -8736,6 +9087,44 @@
       </div>
       <input type="text" id="addTracksSearchInput" class="sheet-input" placeholder="Buscar nos favoritos e offline..." autocomplete="off" style="margin:8px 0;">
       <div id="addTracksPickerList" style="display:flex;flex-direction:column;gap:8px;overflow-y:auto;flex:1;min-height:120px;"></div>
+    </div>
+  </div>
+
+  <!-- BOTTOM ACTION SHEET FOR RECOMMENDED TRACKS -->
+  <div id="recTrackActionSheet" class="rec-sheet-overlay" role="dialog" aria-modal="true" aria-label="Opções da música">
+    <div class="rec-sheet-box">
+      <div class="rec-sheet-handle"></div>
+      <div class="rec-sheet-track-head">
+        <div class="rec-sheet-track-cover" id="recSheetCover"></div>
+        <div class="rec-sheet-track-meta">
+          <div class="rec-sheet-track-title" id="recSheetTitle">Música</div>
+          <div class="rec-sheet-track-artist" id="recSheetArtist">Artista</div>
+        </div>
+      </div>
+      <button type="button" class="rec-sheet-item" id="recSheetPlayBtn" data-testid="rec_sheet_play_btn">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+        <span>Reproduzir agora</span>
+      </button>
+      <button type="button" class="rec-sheet-item" id="recSheetPlayNextBtn" data-testid="rec_sheet_play_next_btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
+        <span>Tocar a seguir</span>
+      </button>
+      <button type="button" class="rec-sheet-item" id="recSheetAddQueueBtn" data-testid="rec_sheet_add_queue_btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="15" y2="18"/><line x1="19" y1="15" x2="19" y2="21"/><line x1="16" y1="18" x2="22" y2="18"/></svg>
+        <span>Adicionar à fila</span>
+      </button>
+      <button type="button" class="rec-sheet-item" id="recSheetFavBtn" data-testid="rec_sheet_fav_btn">
+        <svg id="recSheetFavIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        <span id="recSheetFavLabel">Favoritar</span>
+      </button>
+      <button type="button" class="rec-sheet-item" id="recSheetAddPlaylistBtn" data-testid="rec_sheet_add_playlist_btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 19H3"/><path d="M15 12H3"/><path d="M15 5H3"/><line x1="18" y1="14" x2="18" y2="20"/><line x1="15" y1="17" x2="21" y2="17"/></svg>
+        <span>Adicionar à playlist</span>
+      </button>
+      <button type="button" class="rec-sheet-item" id="recSheetDownloadBtn" data-testid="rec_sheet_download_btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span>Baixar via Soulseek</span>
+      </button>
     </div>
   </div>
 
@@ -9597,10 +9986,28 @@ const GENRE_ARTISTS = {
         } catch (_) {}
       }
       return {
-        versionName: '1.1.0',
-        versionCode: 2,
+        versionName: '1.4.6',
+        versionCode: 10,
         githubRepo: localStorage.getItem('soundwave_github_repo') || 'evandrozacx/Siundeave'
       };
+    }
+
+    function syncSettingsVersionUI() {
+      const vData = getAppVersionData();
+      const vName = vData.versionName || '1.4.6';
+      const vCode = vData.versionCode || 10;
+      const settingsVerText = document.getElementById('settingsAppVersionText');
+      if (settingsVerText) {
+        settingsVerText.textContent = 'v' + vName;
+      }
+      const settingsVerDesc = document.getElementById('settingsAppVersionDesc');
+      if (settingsVerDesc) {
+        settingsVerDesc.textContent = `SoundWave v${vName} (Build ${vCode})`;
+      }
+      const modalPill = document.getElementById('modalCurrentVersionPill');
+      if (modalPill) {
+        modalPill.textContent = `v${vName} (Build ${vCode})`;
+      }
     }
 
     function checkAppUpdateAsync(customRepo = null) {
@@ -9659,10 +10066,7 @@ const GENRE_ARTISTS = {
 
     async function checkAppUpdateAutomatically(isManual = false) {
       const vData = getAppVersionData();
-      const headerVer = document.getElementById('appHeaderVersionText');
-      if (headerVer && vData.versionName) {
-        headerVer.textContent = 'v' + vData.versionName;
-      }
+      syncSettingsVersionUI();
 
       if (isManual) {
         showToast('🔍 Verificando atualizações no GitHub...');
@@ -9821,9 +10225,11 @@ const GENRE_ARTISTS = {
         });
       }
 
-      const checkUpdateHeaderBtn = document.getElementById('checkUpdateHeaderBtn');
-      if (checkUpdateHeaderBtn) {
-        checkUpdateHeaderBtn.addEventListener('click', () => {
+      syncSettingsVersionUI();
+
+      const settingsVersionCheckBtn = document.getElementById('settingsVersionCheckBtn');
+      if (settingsVersionCheckBtn) {
+        settingsVersionCheckBtn.addEventListener('click', () => {
           openRepoConfig();
         });
       }
@@ -10017,6 +10423,7 @@ const GENRE_ARTISTS = {
       restoreLastPlayedState();
 
       setupAppUpdateSystem();
+      syncSettingsVersionUI();
       setupSoulseekSettings();
       setupSpotifyStyleDiscoverGrid();
       if (typeof window.initFavoriteArtistsFeature === 'function') {
@@ -14349,7 +14756,7 @@ const GENRE_ARTISTS = {
           window.showAppAlert({
             title: 'Sem conexão com o Soulseek',
             message: `Não foi possível acessar ${getSoulseekApiDisplayUrl()}. Verifique se o servidor está online e acessível.`,
-            detail: `${currentEndpoint}\n${reason}\n[v1.4.5 | bridge=${hasNativeHttp ? 'ok' : 'no'}]`,
+            detail: `${currentEndpoint}\n${reason}\n[v1.4.6 | bridge=${hasNativeHttp ? 'ok' : 'no'}]`,
             tone: 'warning'
           });
         }
@@ -16132,7 +16539,7 @@ const GENRE_ARTISTS = {
             }).catch(() => {});
           }
           const hasNativeHttp = Boolean(window.AndroidTorrentBridge && typeof window.AndroidTorrentBridge.httpRequestNativeAsync === 'function');
-          const errMsg = `${err && err.message ? err.message : 'Erro de rede na porta 5032'} [v1.4.5 | bridge=${hasNativeHttp ? 'ok' : 'no'}]`;
+          const errMsg = `${err && err.message ? err.message : 'Erro de rede na porta 5032'} [v1.4.6 | bridge=${hasNativeHttp ? 'ok' : 'no'}]`;
           setSoulseekTransferError(`Não foi possível puxar "${termoLimpo}"`, errMsg);
           console.warn('Erro ao baixar música do YouTube via Soulseek:', err);
           showToast(`⚠️ ${errMsg}`);
@@ -19465,6 +19872,11 @@ const GENRE_ARTISTS = {
       if (openMenus.length > 0) {
         closeAllDropdowns();
         if (typeof window.restoreTvFocusAfterDropdown === 'function') window.restoreTvFocusAfterDropdown();
+        return true;
+      }
+      const recSheetEl = document.getElementById('recTrackActionSheet');
+      if (recSheetEl && recSheetEl.classList.contains('open')) {
+        recSheetEl.classList.remove('open');
         return true;
       }
       const favArtistsModalEl = document.getElementById('favoriteArtistsModal');
@@ -25116,7 +25528,6 @@ const GENRE_ARTISTS = {
       function collectTvFocusables(scope) {
         const selector = [
           '.bottom-nav-item',
-          '#checkUpdateHeaderBtn',
           '#discoverSearchShortcut',
           '#discoverChooseFavArtistsBtn',
           '#discoverEditFavArtistsBtn',
@@ -25126,6 +25537,7 @@ const GENRE_ARTISTS = {
           '#homeEditFavArtistsBtn',
           '#favoritesEditFavArtistsBtn',
           '#settingsManageFavArtistsBtn',
+          '#settingsVersionCheckBtn',
           '#albumFollowArtistBtn',
           '#plModalBackBtn',
           '#plModalToggleSearchBtn',
@@ -25143,6 +25555,8 @@ const GENRE_ARTISTS = {
           '.pl-rec-add-btn',
           '#plRecsRefreshBtn',
           '.fav-strip-artist',
+          '.fav-rec-row',
+          '.fav-rec-more-btn',
           '.fav-rec-card',
           '.search-fav-chip',
           '#closeFavArtistsModalBtn',
@@ -26981,30 +27395,62 @@ const GENRE_ARTISTS = {
             forYouSection.style.display = 'block';
             forYouRow.innerHTML = '';
             if (cachedForYouTracks.length === 0 && recsLoading) {
-              forYouRow.innerHTML = '<div style="font-size:0.78rem;color:var(--text-dim);padding:12px 0;">Preparando recomendações para você...</div>';
+              forYouRow.classList.add('is-loading');
+              forYouRow.innerHTML = '<div style="font-size:0.82rem;color:var(--text-dim);padding:6px 0;">Preparando recomendações para você...</div>';
             } else {
-              cachedForYouTracks.slice(0, 14).forEach(track => {
-                const card = document.createElement('button');
-                card.type = 'button';
-                card.className = 'fav-rec-card';
-                card.innerHTML = `
-                  <div class="fav-rec-cover">
-                    ${track.coverUrl ? `<img src="${escapeHtml(track.coverUrl)}" alt="${escapeHtml(track.title)}" loading="lazy" onerror="this.style.display='none';">` : ''}
-                    <div class="fav-rec-play-badge">
-                      <svg style="width:14px;height:14px;fill:currentColor;margin-left:1px;" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-                    </div>
+              forYouRow.classList.remove('is-loading');
+              const recItems = cachedForYouTracks.slice(0, 20);
+              const rowCount = Math.min(4, Math.max(1, recItems.length));
+              forYouRow.style.setProperty('--rec-rows', String(rowCount));
+              const recContext = tagCustomPlaylistContext(recItems, {
+                id: 'fav_artists_foryou',
+                name: 'Recomendado'
+              });
+              const curTrack = AppState.currentTrack;
+              const curId = curTrack ? (curTrack.videoId || curTrack.id || '') : '';
+
+              recItems.forEach((track, idx) => {
+                const trId = track.videoId || track.id || '';
+                const isPlayingRow = Boolean(curId && trId && curId === trId);
+                const row = document.createElement('div');
+                row.className = 'fav-rec-row' + (isPlayingRow ? ' is-playing' : '');
+                row.setAttribute('role', 'button');
+                row.setAttribute('tabindex', '0');
+                row.setAttribute('data-testid', `fav_rec_row_${idx}`);
+                row.innerHTML = `
+                  <div class="fav-rec-thumb">
+                    ${track.coverUrl
+                      ? `<img src="${escapeHtml(track.coverUrl)}" alt="${escapeHtml(track.title)}" loading="lazy" onerror="this.style.display='none';">`
+                      : `<svg style="width:20px;height:20px;opacity:0.5;" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>`
+                    }
                   </div>
-                  <div class="fav-rec-title">${escapeHtml(track.title)}</div>
-                  <div class="fav-rec-artist">${escapeHtml(track.artist || 'YouTube')}</div>
+                  <div class="fav-rec-info">
+                    <div class="fav-rec-row-title">${escapeHtml(track.title)}</div>
+                    <div class="fav-rec-row-artist">${escapeHtml(track.artist || 'YouTube')}</div>
+                  </div>
+                  <button type="button" class="fav-rec-more-btn" aria-label="Mais opções de ${escapeHtml(track.title)}">
+                    <svg viewBox="0 0 24 24"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>
+                  </button>
                 `;
-                card.addEventListener('click', () => {
-                  const ctx = tagCustomPlaylistContext(cachedForYouTracks, {
-                    id: 'fav_artists_foryou',
-                    name: 'Recomendados para você'
-                  });
-                  playTrack(track, ctx);
+                row.addEventListener('click', () => {
+                  playTrack(recContext[idx], recContext);
+                  renderForYouShelves();
                 });
-                forYouRow.appendChild(card);
+                row.addEventListener('keydown', (e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    playTrack(recContext[idx], recContext);
+                    renderForYouShelves();
+                  }
+                });
+                const moreBtn = row.querySelector('.fav-rec-more-btn');
+                if (moreBtn) {
+                  moreBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    openRecTrackActionSheet(recContext[idx], recContext);
+                  });
+                }
+                forYouRow.appendChild(row);
               });
             }
           }
@@ -27118,7 +27564,7 @@ const GENRE_ARTISTS = {
           try {
             if (typeof searchProviderYouTube === 'function') {
               const items = await searchProviderYouTube(art.name, null, { skipSuffix: true, timeoutMs: 6200 });
-              (items || []).slice(0, 5).forEach(tr => {
+              (items || []).slice(0, 6).forEach(tr => {
                 if (tr && tr.videoId && !trackMap.has(tr.videoId)) {
                   trackMap.set(tr.videoId, tr);
                 }
@@ -28046,6 +28492,108 @@ const GENRE_ARTISTS = {
         if (sortLabel) sortLabel.textContent = SORT_MODES[currentSortIdx].label;
         const pl = getCurrentPlaylist();
         if (pl) renderTracksList(pl);
+      });
+    })();
+
+    /* =====================================================================
+       ACTION SHEET DE OPÇÕES PARA FAIXAS RECOMENDADAS
+       ===================================================================== */
+    (function initRecTrackActionSheet() {
+      const sheet = document.getElementById('recTrackActionSheet');
+      const coverEl = document.getElementById('recSheetCover');
+      const titleEl = document.getElementById('recSheetTitle');
+      const artistEl = document.getElementById('recSheetArtist');
+      const playBtn = document.getElementById('recSheetPlayBtn');
+      const playNextBtn = document.getElementById('recSheetPlayNextBtn');
+      const addQueueBtn = document.getElementById('recSheetAddQueueBtn');
+      const favBtn = document.getElementById('recSheetFavBtn');
+      const favIcon = document.getElementById('recSheetFavIcon');
+      const favLabel = document.getElementById('recSheetFavLabel');
+      const addPlaylistBtn = document.getElementById('recSheetAddPlaylistBtn');
+      const downloadBtn = document.getElementById('recSheetDownloadBtn');
+
+      let activeTrack = null;
+      let activeContext = null;
+
+      function closeSheet() {
+        if (sheet) sheet.classList.remove('open');
+        activeTrack = null;
+        activeContext = null;
+      }
+
+      function syncFavUI(track) {
+        if (!favBtn || !favLabel || !favIcon) return;
+        const fav = Boolean(track && typeof isTrackFavorite === 'function' && isTrackFavorite(track));
+        favBtn.classList.toggle('is-active', fav);
+        favLabel.textContent = fav ? 'Remover dos favoritos' : 'Favoritar';
+        favIcon.setAttribute('fill', fav ? 'currentColor' : 'none');
+      }
+
+      window.openRecTrackActionSheet = function(track, contextList = null) {
+        if (!sheet || !track) return;
+        activeTrack = track;
+        activeContext = Array.isArray(contextList) ? contextList : [track];
+        if (coverEl) {
+          coverEl.innerHTML = track.coverUrl
+            ? `<img src="${escapeHtml(track.coverUrl)}" alt="" onerror="this.style.display='none';">`
+            : `<svg style="width:20px;height:20px;opacity:0.5;color:var(--text-dim);" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>`;
+        }
+        if (titleEl) titleEl.textContent = track.title || 'Música';
+        if (artistEl) artistEl.textContent = track.artist || 'YouTube';
+        syncFavUI(track);
+        sheet.classList.add('open');
+      };
+
+      sheet?.addEventListener('click', (e) => {
+        if (e.target === sheet) closeSheet();
+      });
+
+      playBtn?.addEventListener('click', () => {
+        if (!activeTrack) return;
+        const tr = activeTrack;
+        const ctx = activeContext || [tr];
+        closeSheet();
+        playTrack(tr, ctx);
+      });
+
+      playNextBtn?.addEventListener('click', () => {
+        if (!activeTrack) return;
+        const tr = activeTrack;
+        closeSheet();
+        if (typeof window.playTrackNextInQueue === 'function') window.playTrackNextInQueue(tr);
+      });
+
+      addQueueBtn?.addEventListener('click', () => {
+        if (!activeTrack) return;
+        const tr = activeTrack;
+        closeSheet();
+        if (typeof window.addTrackToQueue === 'function') window.addTrackToQueue(tr);
+      });
+
+      favBtn?.addEventListener('click', () => {
+        if (!activeTrack) return;
+        const tr = activeTrack;
+        if (typeof toggleFavorite === 'function') toggleFavorite(tr);
+        syncFavUI(tr);
+        closeSheet();
+      });
+
+      addPlaylistBtn?.addEventListener('click', () => {
+        if (!activeTrack) return;
+        const tr = activeTrack;
+        closeSheet();
+        if (typeof window.openAddToPlaylistModal === 'function') window.openAddToPlaylistModal(tr);
+      });
+
+      downloadBtn?.addEventListener('click', () => {
+        if (!activeTrack) return;
+        const tr = activeTrack;
+        closeSheet();
+        if (typeof downloadYouTubeTrackViaSoulseek === 'function') {
+          downloadYouTubeTrackViaSoulseek(tr);
+        } else {
+          showToast('Use a busca Soulseek para baixar esta faixa.');
+        }
       });
     })();
 
