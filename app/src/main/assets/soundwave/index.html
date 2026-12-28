@@ -887,13 +887,15 @@
     }
 
     .section-title {
-      font-size: 1.25rem;
-      font-weight: 700;
-      letter-spacing: -0.01em;
+      font-size: 1.24rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
       color: var(--text-main);
       display: flex;
       align-items: center;
       gap: 8px;
+      margin: 0;
     }
 
     .section-count {
@@ -8237,7 +8239,7 @@
 
         <div id="discoverFavArtistsSection" style="display:none;margin:14px 0 8px 0;">
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
-            <div class="discover-section-eyebrow" style="margin-bottom:0;">Seus Artistas Favoritos</div>
+            <h2 class="section-title" style="margin:0;">Seus Artistas Favoritos</h2>
             <button type="button" id="discoverEditFavArtistsBtn" data-testid="discover_edit_fav_artists_btn" class="albums-see-all-btn">Editar</button>
           </div>
           <div id="discoverFavArtistsRow" class="fav-strip-scroll"></div>
@@ -8280,14 +8282,14 @@
 
         <div id="discoverFavAlbumsSection" style="display:none;margin:16px 0 6px 0;">
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
-            <div class="discover-section-eyebrow" style="margin-bottom:0;">Álbuns dos seus artistas</div>
+            <h2 class="section-title" style="margin:0;">Álbuns dos seus artistas</h2>
           </div>
           <div id="discoverFavAlbumsRow" class="albums-horizontal-strip"></div>
         </div>
 
         <!-- GRADE DE CARDS DE GÊNEROS -->
         <div style="margin: 14px 0 10px 0;">
-          <div class="discover-section-eyebrow">Explorar por Gênero</div>
+          <h2 class="section-title" style="margin:0 0 10px 0;">Explorar por Gênero</h2>
           <div class="discover-genre-grid" id="discoverGenreGrid">
             <div class="genre-tile-card active" data-genre="brasil">
               <span class="genre-tile-title"><span class="genre-tile-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span><span>Brasil Hits</span></span>
@@ -8336,7 +8338,7 @@
         <!-- TOP ÁLBUNS (YOUTUBE MUSIC) -->
         <div id="discoverTopAlbumsSection" style="margin-top:20px;">
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
-            <div class="discover-section-eyebrow" style="margin-bottom:0;">Top Álbuns</div>
+            <h2 class="section-title" style="margin:0;">Top Álbuns</h2>
             <button type="button" id="seeAllTopAlbumsBtn" data-testid="see_all_top_albums_btn" class="albums-see-all-btn">Ver todos</button>
           </div>
           <div id="discoverTopAlbumsRow" class="albums-horizontal-strip">
@@ -8631,7 +8633,7 @@
 
       <div id="searchAlbumsShelf" style="display:none;margin-bottom:14px;">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
-          <div class="discover-section-eyebrow" style="margin-bottom:0;">Álbuns</div>
+          <h2 class="section-title" style="margin:0;">Álbuns</h2>
           <button type="button" id="searchSeeAllAlbumsBtn" class="albums-see-all-btn">Ver álbuns</button>
         </div>
         <div id="searchAlbumsShelfRow" class="albums-horizontal-strip"></div>
