@@ -8441,11 +8441,11 @@
             </div>
             <div style="min-width:0;flex:1;">
               <h3 class="settings-row-title">Versão do Aplicativo</h3>
-              <p id="settingsAppVersionDesc" class="settings-row-desc">SoundWave v1.4.7 (Build 11)</p>
+              <p id="settingsAppVersionDesc" class="settings-row-desc">SoundWave v1.4.8 (Build 12)</p>
             </div>
           </div>
           <button type="button" id="settingsVersionCheckBtn" data-testid="settings_version_check_btn" class="settings-pill-btn" title="Verificar atualizações">
-            <span id="settingsAppVersionText">v1.4.7</span>
+            <span id="settingsAppVersionText">v1.4.8</span>
           </button>
         </div>
       </div>
@@ -10038,16 +10038,16 @@ const GENRE_ARTISTS = {
         } catch (_) {}
       }
       return {
-        versionName: '1.4.7',
-        versionCode: 11,
+        versionName: '1.4.8',
+        versionCode: 12,
         githubRepo: localStorage.getItem('soundwave_github_repo') || 'evandrozacx/Siundeave'
       };
     }
 
     function syncSettingsVersionUI() {
       const vData = getAppVersionData();
-      const vName = vData.versionName || '1.4.7';
-      const vCode = vData.versionCode || 11;
+      const vName = vData.versionName || '1.4.8';
+      const vCode = vData.versionCode || 12;
       const settingsVerText = document.getElementById('settingsAppVersionText');
       if (settingsVerText) {
         settingsVerText.textContent = 'v' + vName;
@@ -14808,7 +14808,7 @@ const GENRE_ARTISTS = {
           window.showAppAlert({
             title: 'Sem conexão com o Soulseek',
             message: `Não foi possível acessar ${getSoulseekApiDisplayUrl()}. Verifique se o servidor está online e acessível.`,
-            detail: `${currentEndpoint}\n${reason}\n[v1.4.7 | bridge=${hasNativeHttp ? 'ok' : 'no'}]`,
+            detail: `${currentEndpoint}\n${reason}\n[v1.4.8 | bridge=${hasNativeHttp ? 'ok' : 'no'}]`,
             tone: 'warning'
           });
         }
@@ -16591,7 +16591,7 @@ const GENRE_ARTISTS = {
             }).catch(() => {});
           }
           const hasNativeHttp = Boolean(window.AndroidTorrentBridge && typeof window.AndroidTorrentBridge.httpRequestNativeAsync === 'function');
-          const errMsg = `${err && err.message ? err.message : 'Erro de rede na porta 5032'} [v1.4.7 | bridge=${hasNativeHttp ? 'ok' : 'no'}]`;
+          const errMsg = `${err && err.message ? err.message : 'Erro de rede na porta 5032'} [v1.4.8 | bridge=${hasNativeHttp ? 'ok' : 'no'}]`;
           setSoulseekTransferError(`Não foi possível puxar "${termoLimpo}"`, errMsg);
           console.warn('Erro ao baixar música do YouTube via Soulseek:', err);
           showToast(`⚠️ ${errMsg}`);
@@ -27446,7 +27446,10 @@ const GENRE_ARTISTS = {
               forYouRow.innerHTML = '<div style="font-size:0.82rem;color:var(--text-dim);padding:6px 0;">Preparando recomendações para você...</div>';
             } else {
               forYouRow.classList.remove('is-loading');
-              const recItems = cachedForYouTracks.slice(0, 20);
+              const recItems = (typeof window.dedupeRecommendedTracks === 'function'
+                ? window.dedupeRecommendedTracks(cachedForYouTracks)
+                : cachedForYouTracks
+              ).slice(0, 20);
               const rowCount = Math.min(4, Math.max(1, recItems.length));
               forYouRow.style.setProperty('--rec-rows', String(rowCount));
               const recContext = tagCustomPlaylistContext(recItems, {
@@ -27459,6 +27462,9 @@ const GENRE_ARTISTS = {
               recItems.forEach((track, idx) => {
                 const trId = track.videoId || track.id || '';
                 const isPlayingRow = Boolean(curId && trId && curId === trId);
+                const clean = typeof window.parseCleanTrackDisplay === 'function'
+                  ? window.parseCleanTrackDisplay(track)
+                  : { title: track.title || 'Música', artist: track.artist || 'YouTube' };
                 const row = document.createElement('div');
                 row.className = 'fav-rec-row' + (isPlayingRow ? ' is-playing' : '');
                 row.setAttribute('role', 'button');
@@ -27467,15 +27473,15 @@ const GENRE_ARTISTS = {
                 row.innerHTML = `
                   <div class="fav-rec-thumb">
                     ${track.coverUrl
-                      ? `<img src="${escapeHtml(track.coverUrl)}" alt="${escapeHtml(track.title)}" loading="lazy" onerror="this.style.display='none';">`
+                      ? `<img src="${escapeHtml(track.coverUrl)}" alt="${escapeHtml(clean.title)}" loading="lazy" onerror="this.style.display='none';">`
                       : `<svg style="width:20px;height:20px;opacity:0.5;" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>`
                     }
                   </div>
                   <div class="fav-rec-info">
-                    <div class="fav-rec-row-title">${escapeHtml(track.title)}</div>
-                    <div class="fav-rec-row-artist">${escapeHtml(track.artist || 'YouTube')}</div>
+                    <div class="fav-rec-row-title">${escapeHtml(clean.title)}</div>
+                    <div class="fav-rec-row-artist">${escapeHtml(clean.artist)}</div>
                   </div>
-                  <button type="button" class="fav-rec-more-btn" aria-label="Mais opções de ${escapeHtml(track.title)}">
+                  <button type="button" class="fav-rec-more-btn" aria-label="Mais opções de ${escapeHtml(clean.title)}">
                     <svg viewBox="0 0 24 24"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>
                   </button>
                 `;
@@ -27637,7 +27643,10 @@ const GENRE_ARTISTS = {
         await Promise.allSettled([...trackTasks, ...albumTasks]);
 
         recsLoading = false;
-        const tracks = shuffleCopy(Array.from(trackMap.values()));
+        const rawTracks = shuffleCopy(Array.from(trackMap.values()));
+        const tracks = typeof window.dedupeRecommendedTracks === 'function'
+          ? window.dedupeRecommendedTracks(rawTracks)
+          : rawTracks;
         const albums = shuffleCopy(Array.from(albumMap.values()));
 
         if (tracks.length > 0) {
@@ -28242,7 +28251,13 @@ const GENRE_ARTISTS = {
         }
 
         recsListEl.innerHTML = '';
-        available.slice(0, 8).forEach(rec => {
+        const cleanRecs = typeof window.dedupeRecommendedTracks === 'function'
+          ? window.dedupeRecommendedTracks(available)
+          : available;
+        cleanRecs.slice(0, 8).forEach(rec => {
+          const clean = typeof window.parseCleanTrackDisplay === 'function'
+            ? window.parseCleanTrackDisplay(rec)
+            : { title: rec.title || 'Música', artist: rec.artist || 'YouTube' };
           const row = document.createElement('div');
           row.className = 'pl-track-row';
           row.innerHTML = `
@@ -28252,10 +28267,10 @@ const GENRE_ARTISTS = {
                 : '<svg style="width:20px;height:20px;fill:currentColor;opacity:0.6;" viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>'}
             </div>
             <div class="pl-track-meta">
-              <div class="pl-track-title">${escapeHtml(rec.title || 'Música')}</div>
-              <div class="pl-track-sub">${escapeHtml(rec.artist || 'YouTube')}</div>
+              <div class="pl-track-title">${escapeHtml(clean.title)}</div>
+              <div class="pl-track-sub">${escapeHtml(clean.artist)}</div>
             </div>
-            <button type="button" class="pl-rec-add-btn" aria-label="Adicionar ${escapeHtml(rec.title)} na playlist" title="Adicionar na playlist">
+            <button type="button" class="pl-rec-add-btn" aria-label="Adicionar ${escapeHtml(clean.title)} na playlist" title="Adicionar na playlist">
               <svg style="width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
             </button>
           `;
@@ -28578,8 +28593,11 @@ const GENRE_ARTISTS = {
             ? `<img src="${escapeHtml(track.coverUrl)}" alt="" onerror="this.style.display='none';">`
             : `<svg style="width:20px;height:20px;opacity:0.5;color:var(--text-dim);" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>`;
         }
-        if (titleEl) titleEl.textContent = track.title || 'Música';
-        if (artistEl) artistEl.textContent = track.artist || 'YouTube';
+        const clean = typeof window.parseCleanTrackDisplay === 'function'
+          ? window.parseCleanTrackDisplay(track)
+          : { title: track.title || 'Música', artist: track.artist || 'YouTube' };
+        if (titleEl) titleEl.textContent = clean.title;
+        if (artistEl) artistEl.textContent = clean.artist;
         syncFavUI(track);
         sheet.classList.add('open');
       };
@@ -28636,6 +28654,107 @@ const GENRE_ARTISTS = {
         }
       });
     })();
+
+    /* =====================================================================
+       LIMPEZA DE TÍTULO/ARTISTA & DEDUPLICAÇÃO PARA RECOMENDADOS
+       ===================================================================== */
+    window.parseCleanTrackDisplay = function(track) {
+      const rawTitle = String((track && track.title) || '').trim();
+      const rawArtist = String((track && (track.artist || track.channelTitle)) || '')
+        .replace(/\s*-\s*Topic$/i, '')
+        .replace(/\s*VEVO$/i, '')
+        .replace(/\s*Official$/i, '')
+        .trim();
+
+      const stripNoise = (str) => String(str || '')
+        .replace(/\s*[\(\[]\s*(?:official\s*(?:music\s*)?(?:video|audio|lyric(?:s)?(?:\s*video)?|visualizer|hd|4k|clip)|clipe\s*oficial|v[ií]deo\s*oficial|[aá]udio\s*oficial|lyric(?:s)?(?:\s*video)?|letra|legendad[oa]|hd|4k|explicit|ao\s*vivo\s*oficial|full\s*audio)\s*[\)\]]/gi, '')
+        .replace(/\s*\|\s*(?:official\s*(?:video|audio|music\s*video)|clipe\s*oficial|v[ií]deo\s*oficial|[aá]udio\s*oficial|legendad[oa]|letra).*$/i, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+      const normalize = (s) => String(s || '')
+        .toLowerCase()
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9]+/g, ' ')
+        .trim();
+
+      const isJunkChannel = (name) => /\b(legenda|legendas|legendado|lyrics|lyric|tradu[cç][aã]o|traducao|letra|letras|fan|f[aã]|clips|shorts|status|karaok[eê])\b/i.test(String(name || ''));
+
+      let cleanTitle = stripNoise(rawTitle);
+      let cleanArtist = rawArtist || 'YouTube';
+
+      const sepMatch = cleanTitle.match(/^(.+?)\s+(?:[-–—|])\s+(.+)$/);
+      if (sepMatch) {
+        const left = sepMatch[1].trim();
+        const right = stripNoise(sepMatch[2].trim());
+        const nLeft = normalize(left);
+        const nArtist = normalize(rawArtist);
+        const leftMatchesArtist = Boolean(
+          nArtist && (nLeft === nArtist || nLeft.includes(nArtist) || nArtist.includes(nLeft))
+        );
+        const looksLikeArtistPrefix = right.length >= 2 && left.length <= 42 && !/^(ao vivo|live|part|feat|ft)\b/i.test(left);
+
+        if (leftMatchesArtist || (looksLikeArtistPrefix && isJunkChannel(rawArtist))) {
+          cleanTitle = right;
+          if (isJunkChannel(rawArtist) || !rawArtist) {
+            cleanArtist = left;
+          } else if (nLeft.length > 0 && nArtist && !nLeft.includes(nArtist) && nArtist.includes(nLeft)) {
+            cleanArtist = rawArtist;
+          }
+        } else if (looksLikeArtistPrefix && /^(?:.*\s(?:&|feat\.?|ft\.?|x)\s.*)$/i.test(left)) {
+          cleanTitle = right;
+          cleanArtist = left;
+        } else if (looksLikeArtistPrefix && left.split(/\s+/).length <= 4 && !/^(ep|pt|vol|part)\b/i.test(left)) {
+          const nRight = normalize(right);
+          if (!(nArtist && nRight.includes(nArtist)) && (!rawArtist || rawArtist.toLowerCase() === 'youtube' || /music|records|entertainment|oficial|official|vevo/i.test(rawArtist))) {
+            cleanTitle = right;
+            cleanArtist = left;
+          }
+        }
+      }
+
+      if (cleanArtist) {
+        const escArtist = cleanArtist.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const trailRe = new RegExp(`\\s*[-–—|]\\s*${escArtist}\\s*$`, 'i');
+        if (trailRe.test(cleanTitle)) cleanTitle = cleanTitle.replace(trailRe, '').trim();
+        const leadColonRe = new RegExp(`^${escArtist}\\s*[:\\-]\\s*`, 'i');
+        if (leadColonRe.test(cleanTitle)) cleanTitle = cleanTitle.replace(leadColonRe, '').trim();
+      }
+
+      if (!cleanTitle) cleanTitle = rawTitle || 'Música';
+
+      return {
+        title: cleanTitle,
+        artist: cleanArtist || 'YouTube',
+        dedupKey: `${normalize(cleanArtist)}::${normalize(cleanTitle)}`,
+        titleKey: normalize(cleanTitle),
+        isJunkChannel: isJunkChannel(rawArtist)
+      };
+    };
+
+    window.dedupeRecommendedTracks = function(tracks) {
+      if (!Array.isArray(tracks)) return [];
+      const bestByKey = new Map();
+      const order = [];
+      tracks.forEach(tr => {
+        if (!tr) return;
+        const info = window.parseCleanTrackDisplay(tr);
+        const key = info.dedupKey || info.titleKey;
+        if (!key) {
+          order.push(tr);
+          return;
+        }
+        const existing = bestByKey.get(key);
+        if (!existing) {
+          bestByKey.set(key, { tr, info });
+          order.push(key);
+        } else if (existing.info.isJunkChannel && !info.isJunkChannel) {
+          // Prefere canal oficial ao invés de canal de legendas/fã
+          bestByKey.set(key, { tr, info });
+        }
+      });
+      return order.map(k => (typeof k === 'string' && bestByKey.has(k)) ? bestByKey.get(k).tr : k).filter(Boolean);
+    };
 
     // Run on startup
     window.addEventListener('DOMContentLoaded', init);

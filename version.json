@@ -1,8 +1,8 @@
 {
-  "versionCode": 11,
-  "versionName": "1.4.7",
-  "releaseName": "SoundWave v1.4.7",
+  "versionCode": 12,
+  "versionName": "1.4.8",
+  "releaseName": "SoundWave v1.4.8",
   "releaseDate": "2026-12-28",
-  "changelog": "• Todas as listas de músicas (Pesquisa, Playlists, Favoritos, Offline, Início e Descobrir) padronizadas no mesmo visual limpo e numerado dos Álbuns\n• Tipografia uniforme com título em destaque, artista e duração na linha de baixo e menu rápido à direita\n• Correção nos atalhos \"Tocar a seguir\" e \"Baixar áudio (Soulseek)\" dentro da tela de Playlist",
+  "changelog": "• Recomendados agora mostram apenas o nome limpo da música em cima e o artista embaixo, sem repetir o nome do artista\n• Remoção automática de sufixos do YouTube (Clipe Oficial, Lyrics, etc.) e músicas duplicadas priorizando canais oficiais",
   "apkName": "soundwave-pwa/soundwave.apk"
 }
