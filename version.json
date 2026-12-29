@@ -1,8 +1,8 @@
 {
-  "versionCode": 25,
-  "versionName": "1.6.4",
-  "releaseName": "SoundWave v1.6.4",
+  "versionCode": 26,
+  "versionName": "1.6.5",
+  "releaseName": "SoundWave v1.6.5",
   "releaseDate": "2026-12-29",
-  "changelog": "• Nova seção de Podcasts ao vivo na aba Podcasts: faixa horizontal exibida automaticamente em Em alta quando há transmissões acontecendo agora e aba dedicada Ao vivo com contagem de espectadores\n• Player adaptado para transmissões ao vivo com selo AO VIVO, ocultação de controles de avanço/velocidade e tela de recarga caso a transmissão encerre\n• Busca real de lives no YouTube usando filtro de transmissões ao vivo em tempo real",
+  "changelog": "• Removida a aba global Ao vivo e a faixa genérica que misturava transmissões fora do Brasil ou de outros assuntos\n• Verificação de ao vivo restrita aos seus Podcasts Favoritos (e ao programa aberto), conferindo se o canal é realmente o podcast oficial\n• Podcasts favoritos que estão ao vivo ganham borda vermelha e selo AO VIVO no ícone e sobem para o topo da faixa de favoritos, de Em alta, de Favoritos e da lista de episódios do programa",
   "apkName": "soundwave-pwa/soundwave.apk"
 }

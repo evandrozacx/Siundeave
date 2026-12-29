@@ -9453,6 +9453,37 @@
     body.light-theme .podcast-video-card.is-live-card {
       border-color: rgba(220, 38, 38, 0.32);
     }
+    .fav-strip-avatar-wrap {
+      position: relative;
+      display: inline-flex;
+      flex-shrink: 0;
+    }
+    .fav-strip-artist.is-live .fav-strip-avatar {
+      border: 2.5px solid #EF4444 !important;
+      box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.25);
+    }
+    .fav-strip-live-pill {
+      position: absolute;
+      bottom: -4px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: #DC2626;
+      color: #FFFFFF;
+      font-size: 0.52rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      line-height: 1.1;
+      border: 1.5px solid var(--bg-dark);
+      white-space: nowrap;
+      z-index: 3;
+      pointer-events: none;
+    }
+    body.light-theme .fav-strip-live-pill {
+      border-color: #F8FAFC;
+    }
   </style>
 </head>
 <body>
@@ -10050,11 +10081,11 @@
             </div>
             <div style="min-width:0;flex:1;">
               <h3 class="settings-row-title">Versão do Aplicativo</h3>
-              <p id="settingsAppVersionDesc" class="settings-row-desc">SoundWave v1.6.4 (Build 25)</p>
+              <p id="settingsAppVersionDesc" class="settings-row-desc">SoundWave v1.6.5 (Build 26)</p>
             </div>
           </div>
           <button type="button" id="settingsVersionCheckBtn" data-testid="settings_version_check_btn" class="settings-pill-btn" title="Verificar atualizações">
-            <span id="settingsAppVersionText">v1.6.4</span>
+            <span id="settingsAppVersionText">v1.6.5</span>
           </button>
         </div>
       </div>
@@ -10085,7 +10116,6 @@
 
       <div class="podcast-cats-row" id="podcastCategoriesRow">
         <button type="button" class="podcast-cat-chip active" data-podcat="todos">Em alta</button>
-        <button type="button" class="podcast-cat-chip is-live-chip" data-podcat="aovivo" data-testid="podcast_cat_aovivo"><span class="podcast-live-dot"></span>Ao vivo</button>
         <button type="button" class="podcast-cat-chip" data-podcat="favoritos">Favoritos</button>
         <button type="button" class="podcast-cat-chip" data-podcat="salvos">Salvos</button>
         <button type="button" class="podcast-cat-chip" data-podcat="historias">Histórias</button>
@@ -10113,15 +10143,6 @@
           <button type="button" id="podcastsEditFavBtn" data-testid="podcasts_edit_fav_btn" class="albums-see-all-btn">Editar</button>
         </div>
         <div id="podcastsFavRow" class="fav-strip-scroll"></div>
-      </div>
-
-      <!-- Seção Podcasts Ao Vivo (exibida automaticamente quando há transmissões ao vivo) -->
-      <div id="podcastsLiveNowSection" style="display:none;margin:22px 0 6px 0;" data-testid="podcasts_live_now_section">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;">
-          <h2 class="section-title podcast-live-section-title"><span class="podcast-live-dot"></span>Podcasts ao vivo</h2>
-          <button type="button" id="podcastsSeeAllLiveBtn" data-testid="podcasts_see_all_live_btn" class="albums-see-all-btn">Ver todos</button>
-        </div>
-        <div id="podcastsLiveNowStrip" class="podcast-live-strip"></div>
       </div>
 
       <!-- Resultados de programas na busca -->
@@ -12030,16 +12051,16 @@ const GENRE_ARTISTS = {
         } catch (_) {}
       }
       return {
-        versionName: '1.6.4',
-        versionCode: 25,
+        versionName: '1.6.5',
+        versionCode: 26,
         githubRepo: localStorage.getItem('soundwave_github_repo') || 'evandrozacx/Siundeave'
       };
     }
 
     function syncSettingsVersionUI() {
       const vData = getAppVersionData();
-      const vName = vData.versionName || '1.6.4';
-      const vCode = vData.versionCode || 25;
+      const vName = vData.versionName || '1.6.5';
+      const vCode = vData.versionCode || 26;
       const settingsVerText = document.getElementById('settingsAppVersionText');
       if (settingsVerText) {
         settingsVerText.textContent = 'v' + vName;
@@ -16920,7 +16941,7 @@ const GENRE_ARTISTS = {
           window.showAppAlert({
             title: 'Sem conexão com o Soulseek',
             message: `Não foi possível acessar ${getSoulseekApiDisplayUrl()}. Verifique se o servidor está online e acessível.`,
-            detail: `${currentEndpoint}\n${reason}\n[v1.6.4 | bridge=${hasNativeHttp ? 'ok' : 'no'}]`,
+            detail: `${currentEndpoint}\n${reason}\n[v1.6.5 | bridge=${hasNativeHttp ? 'ok' : 'no'}]`,
             tone: 'warning'
           });
         }
@@ -18702,7 +18723,7 @@ const GENRE_ARTISTS = {
             }).catch(() => {});
           }
           const hasNativeHttp = Boolean(window.AndroidTorrentBridge && typeof window.AndroidTorrentBridge.httpRequestNativeAsync === 'function');
-          const errMsg = `${err && err.message ? err.message : 'Erro de rede na porta 5032'} [v1.6.4 | bridge=${hasNativeHttp ? 'ok' : 'no'}]`;
+          const errMsg = `${err && err.message ? err.message : 'Erro de rede na porta 5032'} [v1.6.5 | bridge=${hasNativeHttp ? 'ok' : 'no'}]`;
           setSoulseekTransferError(`Não foi possível puxar "${termoLimpo}"`, errMsg);
           console.warn('Erro ao baixar música do YouTube via Soulseek:', err);
           showToast(`⚠️ ${errMsg}`);
@@ -32336,7 +32357,12 @@ const GENRE_ARTISTS = {
         return 9e9;
       }
       function sortEpisodesByRecency(list) {
-        return list.slice().sort((a, b) => parsePublishedAgeSec(a) - parsePublishedAgeSec(b));
+        return list.slice().sort((a, b) => {
+          const aLive = a && a.isLive ? 1 : 0;
+          const bLive = b && b.isLive ? 1 : 0;
+          if (aLive !== bLive) return bLive - aLive;
+          return parsePublishedAgeSec(a) - parsePublishedAgeSec(b);
+        });
       }
       function isRecentEpisode(ep) {
         return Boolean(ep && (ep.isNew24h || parsePublishedAgeSec(ep) <= 7 * 86400));
@@ -32425,89 +32451,105 @@ const GENRE_ARTISTS = {
         return ep;
       }
 
-      const LIVE_PODCAST_QUERIES = [
-        'podcast ao vivo brasil',
-        'mesacast ao vivo',
-        'Podpah ao vivo',
-        'Flow Podcast ao vivo',
-        'Inteligência Ltda ao vivo',
-        'Charla Podcast ao vivo'
-      ];
-      let liveNowEpisodes = [];
-      let liveNowFetchToken = 0;
+      let favoriteLiveMap = {};
+      let favoriteLiveEpisodes = [];
+      let favoriteLiveFetchToken = 0;
 
-      async function fetchLivePodcasts(extraQueries = []) {
-        const favQs = favoritePodcasts.slice(0, 3).map(p => `${p.name} ao vivo`);
-        const queries = [...new Set([...extraQueries, ...favQs, ...LIVE_PODCAST_QUERIES])].slice(0, 6);
-        const lists = await Promise.all(queries.map(q => fetchYouTubeLiveViaBridge(q, null, 8500)));
+      function stripShowNoise(s) {
+        return normName(s)
+          .replace(/\b(podcast|oficial|official|canal|channel|tv|brasil|br)\b/g, ' ')
+          .replace(/[^a-z0-9]+/g, ' ')
+          .trim();
+      }
+
+      function doesChannelMatchShow(channelTitle, showObj) {
+        const chRaw = normName(channelTitle);
+        const chClean = stripShowNoise(channelTitle);
+        const chCompact = chClean.replace(/\s+/g, '');
+        if (!chRaw) return false;
+        const candidates = [showObj && showObj.name, showObj && showObj.author].filter(Boolean);
+        for (const cand of candidates) {
+          const tRaw = normName(cand);
+          const tClean = stripShowNoise(cand);
+          const tCompact = tClean.replace(/\s+/g, '');
+          if (!tRaw) continue;
+          if (chRaw === tRaw || chRaw.includes(tRaw)) return true;
+          if (tClean && chClean && (chClean === tClean || chCompact === tCompact)) return true;
+          if (tClean && chClean && tClean.length >= 5 && chClean.startsWith(tClean + ' ')) {
+            const rest = chClean.slice(tClean.length).trim();
+            if (!rest || /^(ao vivo|live|cortes?|clips?|extra|studio|studios)$/.test(rest)) return true;
+          }
+        }
+        return false;
+      }
+
+      async function fetchLiveForShow(showObj, timeoutMs = 7000) {
+        if (!showObj || !showObj.name) return null;
+        const rawList = await fetchYouTubeLiveViaBridge(`${showObj.name} ao vivo`, null, timeoutMs);
+        if (!Array.isArray(rawList) || rawList.length === 0) return null;
+        for (const raw of rawList) {
+          if (!raw || !raw.videoId || !raw.isLive) continue;
+          if (!doesChannelMatchShow(raw.channelTitle, showObj)) continue;
+          return normalizeYtEpisode({ ...raw, isLive: true });
+        }
+        return null;
+      }
+
+      function mergeLiveAtTop(liveList, episodes) {
         const seen = new Set();
         const out = [];
-        lists.forEach(list => {
-          if (!Array.isArray(list)) return;
-          list.forEach(raw => {
-            const ep = normalizeYtEpisode({ ...raw, isLive: true });
-            if (!ep || seen.has(ep.videoId)) return;
+        (Array.isArray(liveList) ? liveList : []).forEach(ep => {
+          if (ep && ep.videoId && !seen.has(ep.videoId)) {
+            seen.add(ep.videoId);
+            out.push({ ...ep, isLive: true });
+          }
+        });
+        (Array.isArray(episodes) ? episodes : []).forEach(ep => {
+          if (ep && ep.videoId && !seen.has(ep.videoId)) {
             seen.add(ep.videoId);
             out.push(ep);
-          });
+          }
         });
         return out;
       }
 
-      function renderLiveNowStrip(list) {
-        const sec = document.getElementById('podcastsLiveNowSection');
-        const strip = document.getElementById('podcastsLiveNowStrip');
-        if (!sec || !strip) return;
-        if (activeCategory === 'aovivo' || !Array.isArray(list) || list.length === 0) {
-          sec.style.display = 'none';
-          strip.innerHTML = '';
-          return;
+      async function checkFavoritePodcastsLive(force = false) {
+        if (favoritePodcasts.length === 0) {
+          favoriteLiveMap = {};
+          favoriteLiveEpisodes = [];
+          renderFavoritesStrip();
+          return [];
         }
-        sec.style.display = 'block';
-        strip.innerHTML = '';
-        list.slice(0, 10).forEach(ep => {
-          const card = document.createElement('button');
-          card.type = 'button';
-          card.className = 'podcast-live-card';
-          card.setAttribute('data-testid', 'podcast_live_card');
-          const showCover = findCachedCover(ep.channelTitle);
-          card.innerHTML = `
-            <div class="podcast-live-card-thumb">
-              <img src="${escapeHtml(getHighResThumb(ep))}" alt="${escapeHtml(ep.title)}" loading="lazy" onerror="this.src='https://i.ytimg.com/vi/${encodeURIComponent(ep.videoId)}/mqdefault.jpg';">
-              <div class="podcast-video-scrim"></div>
-              <span class="podcast-duration-pill is-live">Ao vivo</span>
-              ${ep.viewerCountText ? `<span class="podcast-live-viewers-pill">${escapeHtml(ep.viewerCountText)}</span>` : ''}
-              <span class="podcast-play-badge" style="width:36px;height:36px;right:10px;bottom:10px;" aria-hidden="true">
-                <svg viewBox="0 0 24 24" style="width:16px;height:16px;"><path d="M8 5v14l11-7z"/></svg>
-              </span>
-            </div>
-            <div class="podcast-live-card-body">
-              <div class="podcast-show-avatar" style="width:34px;height:34px;">${showCover ? `<img src="${escapeHtml(showCover)}" alt="" onerror="this.remove();">` : escapeHtml(getInitial(ep.channelTitle))}</div>
-              <div style="flex:1;min-width:0;">
-                <h3 class="podcast-live-card-title">${escapeHtml(ep.title)}</h3>
-                <p class="podcast-live-card-sub">${escapeHtml(ep.channelTitle)}</p>
-              </div>
-            </div>
-          `;
-          card.addEventListener('click', () => openPodcastPlayerModal(ep, list));
-          strip.appendChild(card);
-        });
-      }
+        if (!force && favoriteLiveEpisodes.length > 0) {
+          return favoriteLiveEpisodes;
+        }
+        const myToken = ++favoriteLiveFetchToken;
+        const targets = favoritePodcasts.slice(0, 8);
+        const results = await Promise.all(
+          targets.map(async (p) => ({ show: p, ep: await fetchLiveForShow(p, 7000) }))
+        );
+        if (myToken !== favoriteLiveFetchToken) return favoriteLiveEpisodes;
 
-      async function refreshLiveNowStrip(force = false) {
-        if (activeCategory === 'aovivo') {
-          renderLiveNowStrip([]);
-          return;
+        const nextMap = {};
+        const nextList = [];
+        const seen = new Set();
+        results.forEach(({ show, ep }) => {
+          if (ep && !seen.has(ep.videoId)) {
+            seen.add(ep.videoId);
+            nextMap[normName(show.name)] = ep;
+            nextList.push(ep);
+          }
+        });
+        favoriteLiveMap = nextMap;
+        favoriteLiveEpisodes = nextList;
+        renderFavoritesStrip();
+
+        // Se o usuário já estiver em Em alta ou Favoritos e houver live nova, prioriza no topo
+        if (nextList.length > 0 && (activeCategory === 'todos' || activeCategory === 'favoritos') && !currentSearchQuery) {
+          currentFeedEpisodes = mergeLiveAtTop(nextList, currentFeedEpisodes);
+          renderFeed(currentFeedEpisodes, activeCategory === 'todos' || currentFeedEpisodes.length > 6);
         }
-        if (!force && liveNowEpisodes.length > 0) {
-          renderLiveNowStrip(liveNowEpisodes);
-          return;
-        }
-        const myToken = ++liveNowFetchToken;
-        const found = await fetchLivePodcasts();
-        if (myToken !== liveNowFetchToken) return;
-        liveNowEpisodes = found;
-        renderLiveNowStrip(found);
+        return nextList;
       }
 
       async function fetchVideoEpisodes(query, opts = {}) {
@@ -32610,16 +32652,26 @@ const GENRE_ARTISTS = {
         section.style.display = 'block';
         row.innerHTML = '';
 
-        favoritePodcasts.forEach(p => {
+        const orderedFavs = favoritePodcasts.slice().sort((a, b) => {
+          const aLive = favoriteLiveMap[normName(a.name)] ? 1 : 0;
+          const bLive = favoriteLiveMap[normName(b.name)] ? 1 : 0;
+          return bLive - aLive;
+        });
+
+        orderedFavs.forEach(p => {
+          const liveEp = favoriteLiveMap[normName(p.name)] || null;
           const btn = document.createElement('button');
           btn.type = 'button';
-          btn.className = 'fav-strip-artist';
+          btn.className = `fav-strip-artist${liveEp ? ' is-live' : ''}`;
           const cover = p.artworkUrl || findCachedCover(p.name);
           const avatarHtml = cover
             ? `<img src="${escapeHtml(cover)}" alt="${escapeHtml(p.name)}" onerror="this.remove();">`
             : escapeHtml(getInitial(p.name));
           btn.innerHTML = `
-            <div class="fav-strip-avatar">${avatarHtml}</div>
+            <div class="fav-strip-avatar-wrap">
+              <div class="fav-strip-avatar">${avatarHtml}</div>
+              ${liveEp ? `<span class="fav-strip-live-pill">Ao vivo</span>` : ''}
+            </div>
             <span class="fav-strip-name">${escapeHtml(p.name)}</span>
           `;
           btn.addEventListener('click', () => openPodcastShowModal(p));
@@ -32727,18 +32779,6 @@ const GENRE_ARTISTS = {
         container.innerHTML = '';
 
         if (!Array.isArray(episodes) || episodes.length === 0) {
-          if (activeCategory === 'aovivo') {
-            const box = document.createElement('div');
-            box.className = 'podcast-empty-box';
-            box.innerHTML = `
-              <p style="font-size:0.92rem;font-weight:700;margin:0;color:var(--text-main);">Nenhum podcast transmitindo ao vivo agora.</p>
-              <p style="font-size:0.8rem;margin:6px 0 0 0;">As transmissões aparecem aqui automaticamente assim que começam.</p>
-              <button type="button" class="podshow-retry-btn">Atualizar ao vivo</button>
-            `;
-            box.querySelector('.podshow-retry-btn').addEventListener('click', () => loadPodcastCategoryFeed('aovivo', true));
-            container.appendChild(box);
-            return;
-          }
           const msg = activeCategory === 'salvos'
             ? 'Você ainda não salvou nenhum episódio. Toque no botão + em qualquer vídeo para guardar aqui.'
             : activeCategory === 'favoritos' && favoritePodcasts.length === 0
@@ -32804,30 +32844,12 @@ const GENRE_ARTISTS = {
 
         if (activeCategory === 'salvos') {
           if (headingEl) headingEl.textContent = 'Episódios salvos';
-          renderLiveNowStrip([]);
           currentFeedEpisodes = savedEpisodes.slice();
           renderFeed(currentFeedEpisodes, false);
           return;
         }
 
         const myToken = ++podFeedFetchToken;
-        if (activeCategory === 'aovivo') {
-          renderLiveNowStrip([]);
-          if (headingEl) headingEl.textContent = 'Podcasts ao vivo agora';
-          renderFeedSkeleton();
-          const liveList = await fetchLivePodcasts();
-          if (myToken !== podFeedFetchToken) return;
-          liveNowEpisodes = liveList;
-          currentFeedEpisodes = liveList;
-          renderFeed(liveList, false);
-          return;
-        }
-
-        if (activeCategory === 'todos') {
-          refreshLiveNowStrip(forceRefresh);
-        } else {
-          renderLiveNowStrip([]);
-        }
         if (activeCategory === 'favoritos') {
           if (headingEl) headingEl.textContent = 'Dos seus podcasts favoritos';
           if (favoritePodcasts.length === 0) {
@@ -32837,7 +32859,10 @@ const GENRE_ARTISTS = {
           }
           renderFeedSkeleton();
           const picks = favoritePodcasts.slice(0, 4);
-          const lists = await Promise.all(picks.map(p => fetchVideoEpisodes(p.query || p.name, { preferRecent: true, minDurationSec: 300 })));
+          const [liveFound, ...lists] = await Promise.all([
+            checkFavoritePodcastsLive(forceRefresh),
+            ...picks.map(p => fetchVideoEpisodes(p.query || p.name, { preferRecent: true, minDurationSec: 300 }))
+          ]);
           if (myToken !== podFeedFetchToken) return;
           const merged = [];
           const seen = new Set();
@@ -32847,7 +32872,7 @@ const GENRE_ARTISTS = {
               merged.push(ep);
             }
           }));
-          const sorted = sortEpisodesByRecency(merged).slice(0, 24);
+          const sorted = mergeLiveAtTop(liveFound, sortEpisodesByRecency(merged)).slice(0, 24);
           currentFeedEpisodes = sorted;
           renderFeed(sorted, sorted.length > 6);
           return;
@@ -32863,8 +32888,14 @@ const GENRE_ARTISTS = {
         if (!forceRefresh) {
           const cached = readJson(cacheKey, null);
           if (cached && Array.isArray(cached.items) && cached.items.length > 0 && (Date.now() - (cached.ts || 0)) < POD_FEED_TTL_MS) {
-            currentFeedEpisodes = sortEpisodesByRecency(cached.items);
+            const baseList = sortEpisodesByRecency(cached.items);
+            currentFeedEpisodes = activeCategory === 'todos'
+              ? mergeLiveAtTop(favoriteLiveEpisodes, baseList)
+              : baseList;
             renderFeed(currentFeedEpisodes, true);
+            if (activeCategory === 'todos' && favoritePodcasts.length > 0) {
+              checkFavoritePodcastsLive(false);
+            }
             return;
           }
         }
@@ -32875,7 +32906,8 @@ const GENRE_ARTISTS = {
           const sources = favoritePodcasts.length > 0
             ? favoritePodcasts.slice(0, 2).map(p => p.query || p.name).concat(FRESH_FEED_SHOWS.slice(0, 2))
             : FRESH_FEED_SHOWS.slice(0, 3);
-          const lists = await Promise.all([
+          const [liveFound, ...lists] = await Promise.all([
+            favoritePodcasts.length > 0 ? checkFavoritePodcastsLive(forceRefresh) : Promise.resolve([]),
             fetchVideoEpisodes(CATEGORY_QUERIES.todos, { preferRecent: true, minDurationSec: 600 }),
             ...sources.map(q => fetchVideoEpisodes(`${q} podcast`, { preferRecent: true, minDurationSec: 600 }))
           ]);
@@ -32887,7 +32919,7 @@ const GENRE_ARTISTS = {
               eps.push(ep);
             }
           }));
-          eps = sortEpisodesByRecency(eps).slice(0, 24);
+          eps = mergeLiveAtTop(liveFound, sortEpisodesByRecency(eps)).slice(0, 24);
         } else {
           const query = CATEGORY_QUERIES[activeCategory] || CATEGORY_QUERIES.todos;
           eps = await fetchVideoEpisodes(query, { preferRecent: true, minDurationSec: 600 });
@@ -32895,7 +32927,7 @@ const GENRE_ARTISTS = {
           eps = sortEpisodesByRecency(eps);
         }
         currentFeedEpisodes = eps;
-        if (eps.length > 0) writeJson(cacheKey, { ts: Date.now(), items: eps });
+        if (eps.length > 0) writeJson(cacheKey, { ts: Date.now(), items: eps.filter(e => !e.isLive) });
         renderFeed(eps, true);
       }
 
@@ -33099,6 +33131,10 @@ const GENRE_ARTISTS = {
             ];
         const uniqueQueries = [...new Set(queryCandidates.map(q => q.trim()).filter(Boolean))];
 
+        const livePromise = extraTerm
+          ? Promise.resolve(null)
+          : fetchLiveForShow(activeShowObj, 6500);
+
         let found = [];
         for (const q of uniqueQueries) {
           const eps = await fetchVideoEpisodes(q, {
@@ -33110,7 +33146,10 @@ const GENRE_ARTISTS = {
           if (found.length >= 6) break;
         }
 
-        activeShowEpisodes = preferRecent ? sortEpisodesByRecency(found) : found;
+        const liveEp = await livePromise;
+        if (myToken !== showFetchToken) return;
+        const ordered = preferRecent ? sortEpisodesByRecency(found) : found;
+        activeShowEpisodes = liveEp ? mergeLiveAtTop([liveEp], ordered) : ordered;
         renderShowEpisodesList();
       }
 
@@ -33519,14 +33558,8 @@ const GENRE_ARTISTS = {
 
       const chooseFavBtn = document.getElementById('podcastsChooseFavBtn');
       const editFavBtn = document.getElementById('podcastsEditFavBtn');
-      const seeAllLiveBtn = document.getElementById('podcastsSeeAllLiveBtn');
       if (chooseFavBtn) chooseFavBtn.addEventListener('click', () => window.openFavoritePodcastsModal());
       if (editFavBtn) editFavBtn.addEventListener('click', () => window.openFavoritePodcastsModal());
-      if (seeAllLiveBtn) seeAllLiveBtn.addEventListener('click', () => {
-        if (searchInput) searchInput.value = '';
-        currentSearchQuery = '';
-        loadPodcastCategoryFeed('aovivo', false);
-      });
 
       const closeFavBtn = document.getElementById('closeFavPodcastsModalBtn');
       const skipFavBtn = document.getElementById('skipFavPodcastsModalBtn');
@@ -33537,9 +33570,12 @@ const GENRE_ARTISTS = {
         confirmFavBtn.addEventListener('click', () => {
           favoritePodcasts = draftFavSelection.map(p => ({ ...p }));
           writeJson(FAV_PODS_KEY, favoritePodcasts);
+          favoriteLiveMap = {};
+          favoriteLiveEpisodes = [];
           window.closeFavoritePodcastsModal();
           renderFavoritesStrip();
           showToast(favoritePodcasts.length > 0 ? `${favoritePodcasts.length} podcast(s) salvos!` : 'Lista de favoritos limpa');
+          if (favoritePodcasts.length > 0) checkFavoritePodcastsLive(true);
           if (activeCategory === 'favoritos') loadPodcastCategoryFeed('favoritos', true);
         });
       }
