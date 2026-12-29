@@ -2578,13 +2578,21 @@ class MainActivity : ComponentActivity() {
                       !pubLower.contains("ano") && !pubLower.contains("year")
 
                   val numMatch = Regex("(\\d+)").find(pubLower)?.groupValues?.getOrNull(1)?.toLongOrNull() ?: 1L
+                  val isWeek = pubLower.contains("semana") || pubLower.contains("week")
+                  val isMonth = pubLower.contains("mês") || pubLower.contains("mes") || pubLower.contains("month")
+                  val isYear = pubLower.contains("ano") || pubLower.contains("year")
                   val approxAgeMs = when {
+                    pubLower.contains("agora") || pubLower.contains("just now") -> 60_000L
                     pubLower.contains("segundo") || pubLower.contains("second") -> numMatch * 1000L
                     pubLower.contains("minuto") || pubLower.contains("minute") -> numMatch * 60_000L
                     pubLower.contains("hora") || pubLower.contains("hour") -> numMatch * 3_600_000L
                     pubLower.contains("dia") || pubLower.contains("day") -> numMatch * 86_400_000L
-                    else -> if (isUnder24h) 3_600_000L else 3 * 86_400_000L
+                    isWeek -> numMatch * 7L * 86_400_000L
+                    isMonth -> numMatch * 30L * 86_400_000L
+                    isYear -> numMatch * 365L * 86_400_000L
+                    else -> if (isUnder24h) 3_600_000L else 180L * 86_400_000L
                   }
+                  val approxAgeSec = approxAgeMs / 1000L
                   val approxIso = java.time.Instant.ofEpochMilli(System.currentTimeMillis() - approxAgeMs).toString()
 
                   seenIds.add(videoId)
@@ -2597,6 +2605,7 @@ class MainActivity : ComponentActivity() {
                         put("duration", durSecs)
                         put("durationText", lengthStr)
                         put("publishedTimeText", publishedTimeStr)
+                        put("publishedAgeSeconds", approxAgeSec)
                         put("publishedAt", approxIso)
                         put("isNew24h", isUnder24h)
                         put("isOfficial", isOfficial)
@@ -2868,6 +2877,256 @@ class MainActivity : ComponentActivity() {
 
         val jsonOut = resultsArray.toString()
         if (resultsArray.length() > 0 && cacheKey.length >= 2) {
+          if (ytSearchCache.size > 120) {
+            ytSearchCache.clear()
+          }
+          ytSearchCache[cacheKey] = System.currentTimeMillis() to jsonOut
+        }
+
+        withContext(Dispatchers.Main) {
+          val quotedBody = JSONObject.quote(jsonOut)
+          val quotedCb = JSONObject.quote(callbackId)
+          webView?.evaluateJavascript(
+              "if (window.onYouTubeSearchLoaded) { window.onYouTubeSearchLoaded($quotedCb, $quotedBody); }",
+              null)
+        }
+      }
+    }
+
+    @JavascriptInterface
+    fun searchYouTubeRecentVideosAsync(query: String, callbackId: String) {
+      lifecycleScope.launch(Dispatchers.IO) {
+        val cleanQuery = query.trim()
+        val cacheKey = "recent:" + cleanQuery.lowercase()
+        val now = System.currentTimeMillis()
+        val cached = if (cacheKey.length >= 9) ytSearchCache[cacheKey] else null
+        if (cached != null && (now - cached.first) < 8 * 60_000L) {
+          withContext(Dispatchers.Main) {
+            val quotedBody = JSONObject.quote(cached.second)
+            val quotedCb = JSONObject.quote(callbackId)
+            webView?.evaluateJavascript(
+                "if (window.onYouTubeSearchLoaded) { window.onYouTubeSearchLoaded($quotedCb, $quotedBody); }",
+                null)
+          }
+          return@launch
+        }
+
+        val collected = mutableListOf<JSONObject>()
+        val seenVideoIds = mutableSetOf<String>()
+
+        if (cleanQuery.length >= 2) {
+          val encoded = try { URLEncoder.encode(cleanQuery, "UTF-8") } catch (_: Exception) { "" }
+          val apiKey = try { BuildConfig.YOUTUBE_API_KEY.trim() } catch (_: Exception) { "" }
+
+          // 1. Official YouTube Data API v3 sorted by date (if configured and not blocked)
+          if (encoded.isNotEmpty() &&
+              now > ytApiKeyBlockedUntil &&
+              apiKey.isNotEmpty() &&
+              apiKey != "MY_YOUTUBE_API_KEY" &&
+              !apiKey.startsWith("YOUR_")) {
+            try {
+              val searchUrl =
+                  "https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoEmbeddable=true&order=date&maxResults=24&q=$encoded&key=$apiKey"
+              val req =
+                  Request.Builder()
+                      .url(searchUrl)
+                      .header("User-Agent", "Mozilla/5.0 (Linux; Android 14) SoundWave/2.0")
+                      .header("Accept", "application/json")
+                      .build()
+
+              val tempItems = mutableListOf<JSONObject>()
+              val idList = mutableListOf<String>()
+
+              fastSearchHttpClient.newCall(req).execute().use { resp ->
+                if (resp.isSuccessful) {
+                  val json = JSONObject(resp.body?.string() ?: "{}")
+                  val items = json.optJSONArray("items")
+                  if (items != null) {
+                    for (i in 0 until items.length()) {
+                      val item = items.optJSONObject(i) ?: continue
+                      val videoId = item.optJSONObject("id")?.optString("videoId") ?: ""
+                      val snippet = item.optJSONObject("snippet") ?: continue
+                      if (videoId.isNotEmpty() && !seenVideoIds.contains(videoId)) {
+                        seenVideoIds.add(videoId)
+                        idList.add(videoId)
+                        val title =
+                            android.text.Html.fromHtml(
+                                    snippet.optString("title", "Podcast"),
+                                    android.text.Html.FROM_HTML_MODE_LEGACY)
+                                .toString()
+                        val channelTitle = snippet.optString("channelTitle", "Podcast")
+                        val pubAt = snippet.optString("publishedAt", "")
+                        val ageSec = try {
+                          if (pubAt.isNotEmpty()) {
+                            ((now - java.time.Instant.parse(pubAt).toEpochMilli()) / 1000L).coerceAtLeast(0L)
+                          } else {
+                            Long.MAX_VALUE / 4
+                          }
+                        } catch (_: Exception) {
+                          Long.MAX_VALUE / 4
+                        }
+                        val thumbs = snippet.optJSONObject("thumbnails")
+                        val thumbUrl =
+                            thumbs?.optJSONObject("high")?.optString("url")
+                                ?: thumbs?.optJSONObject("medium")?.optString("url")
+                                ?: "https://i.ytimg.com/vi/$videoId/hqdefault.jpg"
+                        tempItems.add(
+                            JSONObject().apply {
+                              put("videoId", videoId)
+                              put("title", title)
+                              put("channelTitle", channelTitle)
+                              put("thumbnailUrl", thumbUrl)
+                              put("duration", 0)
+                              put("publishedAt", pubAt)
+                              put("publishedAgeSeconds", ageSec)
+                              put("isNew24h", ageSec <= 86_400L)
+                              put("source", "YouTube Data API v3")
+                            })
+                      }
+                    }
+                  }
+                } else if (resp.code == 400 || resp.code == 403 || resp.code == 429) {
+                  ytApiKeyBlockedUntil = System.currentTimeMillis() + 10 * 60_000L
+                }
+              }
+
+              if (idList.isNotEmpty()) {
+                val durationMap = mutableMapOf<String, Int>()
+                try {
+                  val idsCsv = URLEncoder.encode(idList.joinToString(","), "UTF-8")
+                  val detailsUrl =
+                      "https://www.googleapis.com/youtube/v3/videos?part=contentDetails&id=$idsCsv&key=$apiKey"
+                  val detailsReq =
+                      Request.Builder()
+                          .url(detailsUrl)
+                          .header("User-Agent", "Mozilla/5.0 (Linux; Android 14) SoundWave/2.0")
+                          .build()
+                  fastSearchHttpClient.newCall(detailsReq).execute().use { dResp ->
+                    if (dResp.isSuccessful) {
+                      val dItems = JSONObject(dResp.body?.string() ?: "{}").optJSONArray("items")
+                      if (dItems != null) {
+                        for (j in 0 until dItems.length()) {
+                          val dObj = dItems.optJSONObject(j) ?: continue
+                          val vId = dObj.optString("id")
+                          val secs = parseIso8601DurationToSeconds(dObj.optJSONObject("contentDetails")?.optString("duration"))
+                          if (vId.isNotEmpty() && secs > 0) durationMap[vId] = secs
+                        }
+                      }
+                    }
+                  }
+                } catch (_: Exception) {}
+                for (obj in tempItems) {
+                  val vId = obj.optString("videoId")
+                  if (durationMap.containsKey(vId)) obj.put("duration", durationMap[vId] ?: 0)
+                  collected.add(obj)
+                }
+              }
+            } catch (e: Exception) {
+              Log.w("SoundWaveYouTube", "Recent Data API v3 error: ${e.message}")
+            }
+          }
+
+          // 2. InnerTube WEB search sorted by Upload Date (CAISAhAB) + fallback relevance if sparse
+          if (collected.size < 8) {
+            val paramList = listOf("CAISAhAB", "EgIIBA==", "EgIQAQ==")
+            for (ytParams in paramList) {
+              if (collected.size >= 18) break
+              try {
+                val payload =
+                    JSONObject()
+                        .apply {
+                          put(
+                              "context",
+                              JSONObject().apply {
+                                put(
+                                    "client",
+                                    JSONObject().apply {
+                                      put("clientName", "WEB")
+                                      put("clientVersion", "2.20241120.01.00")
+                                      put("hl", "pt")
+                                      put("gl", "BR")
+                                    })
+                              })
+                          put("query", cleanQuery)
+                          put("params", ytParams)
+                        }
+                        .toString()
+                val body = payload.toRequestBody("application/json; charset=utf-8".toMediaType())
+                val innerReq =
+                    Request.Builder()
+                        .url("https://www.youtube.com/youtubei/v1/search?prettyPrint=false")
+                        .post(body)
+                        .header(
+                            "User-Agent",
+                            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36")
+                        .header("Origin", "https://www.youtube.com")
+                        .header("Referer", "https://www.youtube.com/")
+                        .header("Accept-Language", "pt-BR,pt;q=0.9,en-US;q=0.8")
+                        .build()
+
+                fastSearchHttpClient.newCall(innerReq).execute().use { resp ->
+                  if (resp.isSuccessful) {
+                    val jsonStr = resp.body?.string() ?: ""
+                    if (jsonStr.isNotEmpty()) {
+                      val extracted = mutableListOf<JSONObject>()
+                      extractVideoRenderersFromJson(JSONObject(jsonStr), extracted, seenVideoIds)
+                      collected.addAll(extracted)
+                    }
+                  }
+                }
+              } catch (e: Exception) {
+                Log.w("SoundWaveYouTube", "Recent InnerTube error ($ytParams): ${e.message}")
+              }
+            }
+          }
+
+          // 3. HTML fallback sorted by Upload Date (sp=CAISAhAB)
+          if (collected.isEmpty() && encoded.isNotEmpty()) {
+            try {
+              val ytSearchUrl = "https://www.youtube.com/results?search_query=$encoded&sp=CAISAhAB"
+              val req =
+                  Request.Builder()
+                      .url(ytSearchUrl)
+                      .header(
+                          "User-Agent",
+                          "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36")
+                      .header("Accept-Language", "pt-BR,pt;q=0.9,en-US;q=0.8")
+                      .build()
+              fastSearchHttpClient.newCall(req).execute().use { resp ->
+                if (resp.isSuccessful) {
+                  val html = resp.body?.string() ?: ""
+                  val marker = "var ytInitialData = "
+                  val startIdx = html.indexOf(marker)
+                  if (startIdx != -1) {
+                    val jsonStart = startIdx + marker.length
+                    val endIdx = html.indexOf(";</script>", jsonStart)
+                    if (endIdx != -1) {
+                      val extracted = mutableListOf<JSONObject>()
+                      extractVideoRenderersFromJson(JSONObject(html.substring(jsonStart, endIdx).trim()), extracted, seenVideoIds)
+                      collected.addAll(extracted)
+                    }
+                  }
+                }
+              }
+            } catch (e: Exception) {
+              Log.w("SoundWaveYouTube", "Recent YouTube HTML fallback error: ${e.message}")
+            }
+          }
+        }
+
+        // Sort strictly newest -> oldest
+        collected.sortBy { obj ->
+          val age = obj.optLong("publishedAgeSeconds", Long.MAX_VALUE / 4)
+          if (age >= 0L) age else Long.MAX_VALUE / 4
+        }
+
+        val resultsArray = org.json.JSONArray()
+        for (item in collected.take(24)) {
+          resultsArray.put(item)
+        }
+
+        val jsonOut = resultsArray.toString()
+        if (resultsArray.length() > 0 && cacheKey.length >= 9) {
           if (ytSearchCache.size > 120) {
             ytSearchCache.clear()
           }

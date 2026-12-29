@@ -6907,6 +6907,7 @@
 
     /* Light Theme Overrides for Favorite Artists */
     body.light-theme #favoriteArtistsModal,
+    body.light-theme #favoritePodcastsModal,
     body.light-theme .fav-artists-header,
     body.light-theme .fav-artists-search-wrap {
       background: #F8FAFC !important;
@@ -8576,6 +8577,67 @@
       border-color: var(--accent-border);
       color: var(--accent-cyan);
     }
+    .podcast-new-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--accent-blue);
+      color: var(--accent-on);
+      font-size: 0.62rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+    .podshow-controls {
+      padding: 12px 16px 6px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      background: var(--bg-dark);
+    }
+    body.light-theme .podshow-controls {
+      background: #F8FAFC;
+      border-bottom-color: rgba(15, 23, 42, 0.08);
+    }
+    .podshow-sort-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .podshow-sort-chips {
+      display: flex;
+      gap: 8px;
+    }
+    .podshow-count-label {
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+    .podshow-retry-btn {
+      margin-top: 12px;
+      min-height: 40px;
+      padding: 8px 18px;
+      border-radius: 999px;
+      border: 1px solid var(--accent-border);
+      background: var(--accent-soft);
+      color: var(--accent-cyan);
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    #favoritePodcastsModal .fav-artist-circle {
+      background: linear-gradient(145deg, rgba(var(--accent-rgb), 0.16) 0%, var(--bg-card) 100%);
+      color: var(--accent-cyan);
+    }
+    #favoritePodcastsModal .fav-artist-check svg {
+      width: 15px;
+      height: 15px;
+      fill: currentColor;
+    }
 
     /* Modal Player de Vídeo de Podcast */
     #podcastPlayerModal {
@@ -9521,11 +9583,11 @@
             </div>
             <div style="min-width:0;flex:1;">
               <h3 class="settings-row-title">Versão do Aplicativo</h3>
-              <p id="settingsAppVersionDesc" class="settings-row-desc">SoundWave v1.6.0 (Build 21)</p>
+              <p id="settingsAppVersionDesc" class="settings-row-desc">SoundWave v1.6.1 (Build 22)</p>
             </div>
           </div>
           <button type="button" id="settingsVersionCheckBtn" data-testid="settings_version_check_btn" class="settings-pill-btn" title="Verificar atualizações">
-            <span id="settingsAppVersionText">v1.6.0</span>
+            <span id="settingsAppVersionText">v1.6.1</span>
           </button>
         </div>
       </div>
@@ -9733,13 +9795,13 @@
         <svg style="width:24px;height:24px;fill:currentColor;" viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
       </button>
       <h2 id="favPodcastsModalTitle" class="fav-artists-title">Escolha seus Podcasts favoritos</h2>
-      <button type="button" id="skipFavPodcastsModalBtn" data-testid="skip_fav_podcasts_btn" class="fav-artists-skip-btn">Fechar</button>
+      <button type="button" id="skipFavPodcastsModalBtn" data-testid="skip_fav_podcasts_btn" class="fav-artists-skip-btn">Pular</button>
     </div>
 
     <div class="fav-artists-search-wrap">
       <div class="fav-artists-search-box">
         <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
-        <input type="search" id="favPodcastsSearchInput" data-testid="fav_podcasts_search_input" class="fav-artists-search-input" placeholder="Pesquisar podcast" autocomplete="off" enterkeyhint="search">
+        <input type="search" id="favPodcastsSearchInput" data-testid="fav_podcasts_search_input" class="fav-artists-search-input" placeholder="Pesquisar" autocomplete="off" enterkeyhint="search">
         <button type="button" id="favPodcastsSearchClearBtn" class="fav-artists-search-clear" aria-label="Limpar busca">&times;</button>
       </div>
     </div>
@@ -9762,7 +9824,7 @@
 
     <div class="fav-artists-footer">
       <button type="button" id="confirmFavPodcastsBtn" data-testid="confirm_fav_podcasts_btn" class="fav-artists-cta-btn">
-        SALVAR 0 PODCASTS
+        PROSSEGUIR COM 0 PODCASTS
       </button>
     </div>
   </div>
@@ -9774,7 +9836,9 @@
         <svg style="width:24px;height:24px;fill:currentColor;" viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
       </button>
       <span id="podShowTopTitle" style="flex:1;min-width:0;font-size:0.98rem;font-weight:800;color:var(--text-main);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Podcast</span>
-      <div style="width:38px;"></div>
+      <button type="button" id="podShowRefreshBtn" data-testid="pod_show_refresh_btn" class="podcast-icon-btn" title="Atualizar episódios" aria-label="Atualizar episódios">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+      </button>
     </div>
     <div class="podshow-hero">
       <div class="podshow-hero-cover" id="podShowHeroCover">P</div>
@@ -9784,9 +9848,22 @@
         <button type="button" id="podShowFollowBtn" data-testid="pod_show_follow_btn" class="podshow-follow-btn">Seguir</button>
       </div>
     </div>
-    <div style="padding:16px 16px 36px;">
-      <h3 class="section-title" style="margin:0 0 14px 0;">Episódios em vídeo</h3>
-      <div id="podShowEpisodesList" class="podcasts-feed-list"></div>
+    <div class="podshow-controls">
+      <div class="fav-artists-search-box" style="min-height:44px;">
+        <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+        <input type="search" id="podShowSearchInput" data-testid="pod_show_search_input" class="fav-artists-search-input" style="font-size:0.92rem;padding:10px 0;" placeholder="Buscar episódio neste podcast..." autocomplete="off" enterkeyhint="search">
+        <button type="button" id="podShowSearchClearBtn" class="fav-artists-search-clear" aria-label="Limpar busca de episódio">&times;</button>
+      </div>
+      <div class="podshow-sort-row">
+        <div class="podshow-sort-chips" id="podShowSortRow">
+          <button type="button" class="fav-genre-chip active" data-podsort="recent">Mais recentes</button>
+          <button type="button" class="fav-genre-chip" data-podsort="popular">Populares</button>
+        </div>
+        <span id="podShowCountLabel" class="podshow-count-label"></span>
+      </div>
+    </div>
+    <div style="padding:14px 16px 40px;">
+      <div id="podShowEpisodesList" class="podcasts-feed-list" style="margin-top:0;"></div>
     </div>
   </div>
 
@@ -11291,16 +11368,16 @@ const GENRE_ARTISTS = {
         } catch (_) {}
       }
       return {
-        versionName: '1.6.0',
-        versionCode: 21,
+        versionName: '1.6.1',
+        versionCode: 22,
         githubRepo: localStorage.getItem('soundwave_github_repo') || 'evandrozacx/Siundeave'
       };
     }
 
     function syncSettingsVersionUI() {
       const vData = getAppVersionData();
-      const vName = vData.versionName || '1.6.0';
-      const vCode = vData.versionCode || 21;
+      const vName = vData.versionName || '1.6.1';
+      const vCode = vData.versionCode || 22;
       const settingsVerText = document.getElementById('settingsAppVersionText');
       if (settingsVerText) {
         settingsVerText.textContent = 'v' + vName;
@@ -14637,6 +14714,53 @@ const GENRE_ARTISTS = {
       });
     }
 
+    function fetchYouTubeRecentViaBridge(query, signal = null, timeoutMs = 8000) {
+      return new Promise((resolve) => {
+        if (!window.AndroidTorrentBridge || typeof window.AndroidTorrentBridge.searchYouTubeRecentVideosAsync !== 'function') {
+          fetchYouTubeViaBridge(query, signal, timeoutMs).then(resolve);
+          return;
+        }
+        if (signal && signal.aborted) {
+          resolve([]);
+          return;
+        }
+        const callbackId = 'ytrec_' + Date.now() + '_' + Math.random().toString(36).substr(2, 6);
+        let settled = false;
+        const cleanup = () => {
+          clearTimeout(timer);
+          if (signal) signal.removeEventListener('abort', onAbort);
+          delete window._youtubeCallbacks[callbackId];
+        };
+        const finish = (val) => {
+          if (settled) return;
+          settled = true;
+          cleanup();
+          resolve(val);
+        };
+        const onAbort = () => finish([]);
+        const timer = setTimeout(() => finish([]), timeoutMs);
+
+        if (signal) {
+          signal.addEventListener('abort', onAbort, { once: true });
+        }
+
+        window._youtubeCallbacks[callbackId] = (dataStr) => {
+          try {
+            const parsed = JSON.parse(dataStr);
+            finish(Array.isArray(parsed) ? parsed : []);
+          } catch (_) {
+            finish([]);
+          }
+        };
+
+        try {
+          window.AndroidTorrentBridge.searchYouTubeRecentVideosAsync(query, callbackId);
+        } catch (_) {
+          finish([]);
+        }
+      });
+    }
+
     /**
      * Faz requisição JSON resiliente a CORS: utiliza a ponte nativa Kotlin (OkHttp) quando
      * disponível ou fetch padrão com timeout e AbortSignal.
@@ -16087,7 +16211,7 @@ const GENRE_ARTISTS = {
           window.showAppAlert({
             title: 'Sem conexão com o Soulseek',
             message: `Não foi possível acessar ${getSoulseekApiDisplayUrl()}. Verifique se o servidor está online e acessível.`,
-            detail: `${currentEndpoint}\n${reason}\n[v1.6.0 | bridge=${hasNativeHttp ? 'ok' : 'no'}]`,
+            detail: `${currentEndpoint}\n${reason}\n[v1.6.1 | bridge=${hasNativeHttp ? 'ok' : 'no'}]`,
             tone: 'warning'
           });
         }
@@ -17869,7 +17993,7 @@ const GENRE_ARTISTS = {
             }).catch(() => {});
           }
           const hasNativeHttp = Boolean(window.AndroidTorrentBridge && typeof window.AndroidTorrentBridge.httpRequestNativeAsync === 'function');
-          const errMsg = `${err && err.message ? err.message : 'Erro de rede na porta 5032'} [v1.6.0 | bridge=${hasNativeHttp ? 'ok' : 'no'}]`;
+          const errMsg = `${err && err.message ? err.message : 'Erro de rede na porta 5032'} [v1.6.1 | bridge=${hasNativeHttp ? 'ok' : 'no'}]`;
           setSoulseekTransferError(`Não foi possível puxar "${termoLimpo}"`, errMsg);
           console.warn('Erro ao baixar música do YouTube via Soulseek:', err);
           showToast(`⚠️ ${errMsg}`);
@@ -31353,46 +31477,55 @@ const GENRE_ARTISTS = {
       const FAV_PODS_KEY = 'soundwave_favorite_podcasts_v1';
       const SAVED_EPISODES_KEY = 'soundwave_saved_podcast_episodes_v1';
       const POD_COVERS_CACHE_KEY = 'soundwave_podcast_covers_cache_v1';
-      const POD_FEED_CACHE_KEY = 'soundwave_podcast_feed_cache_v2';
-      const POD_FEED_TTL_MS = 20 * 60 * 1000;
+      const POD_FEED_CACHE_KEY = 'soundwave_podcast_feed_cache_v3';
+      const POD_FEED_TTL_MS = 8 * 60 * 1000;
 
       const CURATED_PODCASTS = [
-        { name: 'Podpah', genre: 'conversa', query: 'Podpah podcast completo' },
-        { name: 'Flow Podcast', genre: 'conversa', query: 'Flow Podcast episódio completo' },
+        { name: 'Podpah', genre: 'conversa', query: 'Podpah' },
+        { name: 'Flow Podcast', genre: 'conversa', query: 'Flow Podcast' },
         { name: 'Mano a Mano', genre: 'conversa', query: 'Mano a Mano podcast' },
-        { name: 'Inteligência Ltda.', genre: 'conversa', query: 'Inteligência Ltda podcast completo' },
-        { name: 'Podcast 3 Irmãos', genre: 'conversa', query: 'Podcast 3 Irmãos completo' },
-        { name: 'PodDelas', genre: 'conversa', query: 'PodDelas podcast completo' },
-        { name: 'PrimoCast', genre: 'negocios', query: 'PrimoCast episódio completo' },
-        { name: 'Os Sócios', genre: 'negocios', query: 'Os Sócios Podcast completo' },
-        { name: 'Jota Jota Podcast', genre: 'negocios', query: 'Jota Jota Podcast completo' },
-        { name: 'Café com Ferri', genre: 'negocios', query: 'podcast empreendedorismo brasil' },
-        { name: 'Flow Sport Club', genre: 'esportes', query: 'Flow Sport Club completo' },
-        { name: 'Charla Podcast', genre: 'esportes', query: 'Charla Podcast completo' },
+        { name: 'Inteligência Ltda.', genre: 'conversa', query: 'Inteligência Ltda podcast' },
+        { name: 'Podcast 3 Irmãos', genre: 'conversa', query: 'Podcast 3 Irmãos' },
+        { name: 'PodDelas', genre: 'conversa', query: 'PodDelas' },
+        { name: 'PrimoCast', genre: 'negocios', query: 'PrimoCast' },
+        { name: 'Os Sócios', genre: 'negocios', query: 'Os Sócios Podcast' },
+        { name: 'Jota Jota Podcast', genre: 'negocios', query: 'Jota Jota Podcast' },
+        { name: 'Café com Ferri', genre: 'negocios', query: 'Café com Ferri podcast' },
+        { name: 'Flow Sport Club', genre: 'esportes', query: 'Flow Sport Club' },
+        { name: 'Charla Podcast', genre: 'esportes', query: 'Charla Podcast' },
         { name: 'Não Inviabilize', genre: 'historias', query: 'Não Inviabilize Déia Freitas' },
         { name: 'Relatos dos Inscritos', genre: 'historias', query: 'relatos dos inscritos podcast' },
-        { name: 'Achismos', genre: 'comedia', query: 'Achismos Maurício Meirelles podcast' },
-        { name: 'Ticaracaticast', genre: 'comedia', query: 'Ticaracaticast completo' },
+        { name: 'Achismos', genre: 'comedia', query: 'Achismos Maurício Meirelles' },
+        { name: 'Ticaracaticast', genre: 'comedia', query: 'Ticaracaticast' },
         { name: 'Psicologia na Prática', genre: 'psicologia', query: 'Psicologia na Prática podcast' },
-        { name: 'PodPeople', genre: 'psicologia', query: 'PodPeople Dra Ana Beatriz podcast' },
-        { name: 'Ciência Sem Fim', genre: 'tecnologia', query: 'Ciência Sem Fim podcast completo' },
-        { name: 'Flow Games', genre: 'tecnologia', query: 'Flow Games podcast completo' },
+        { name: 'PodPeople', genre: 'psicologia', query: 'PodPeople Dra Ana Beatriz' },
+        { name: 'Ciência Sem Fim', genre: 'tecnologia', query: 'Ciência Sem Fim' },
+        { name: 'Flow Games', genre: 'tecnologia', query: 'Flow Games' },
         { name: 'PeeWeeCast', genre: 'comedia', query: 'PeeWeeCast podcast' },
         { name: 'Mamilos', genre: 'historias', query: 'Mamilos podcast' },
-        { name: 'Venus Podcast', genre: 'conversa', query: 'Venus Podcast completo' },
-        { name: 'Lutz Podcast', genre: 'conversa', query: 'Lutz Podcast completo' }
+        { name: 'Venus Podcast', genre: 'conversa', query: 'Venus Podcast' },
+        { name: 'Lutz Podcast', genre: 'conversa', query: 'Lutz Podcast' }
       ];
 
       const CATEGORY_QUERIES = {
         todos: 'podcast completo brasil',
-        historias: 'podcast histórias reais relato completo brasil',
-        negocios: 'podcast negócios empreendedorismo completo brasil',
-        esportes: 'podcast futebol esportes completo brasil',
-        comedia: 'podcast comédia humor completo brasil',
-        psicologia: 'podcast psicologia comportamento completo brasil',
-        tecnologia: 'podcast ciência tecnologia completo brasil',
-        espiritualidade: 'podcast espiritualidade fé reflexão completo brasil'
+        historias: 'podcast histórias reais relato brasil',
+        negocios: 'podcast negócios empreendedorismo brasil',
+        esportes: 'podcast futebol esportes brasil',
+        comedia: 'podcast comédia humor brasil',
+        psicologia: 'podcast psicologia comportamento brasil',
+        tecnologia: 'podcast ciência tecnologia brasil',
+        espiritualidade: 'podcast espiritualidade fé reflexão brasil'
       };
+
+      const FRESH_FEED_SHOWS = [
+        'Podpah',
+        'Flow Podcast',
+        'Inteligência Ltda',
+        'PodDelas',
+        'Charla Podcast',
+        'Ciência Sem Fim'
+      ];
 
       let favoritePodcasts = [];
       let savedEpisodes = [];
@@ -31402,12 +31535,18 @@ const GENRE_ARTISTS = {
       let currentSearchQuery = '';
       let activePlayerEpisode = null;
       let activeShowObj = null;
+      let activeShowEpisodes = [];
+      let activeShowSort = 'recent';
+      let activeShowSearchQuery = '';
+      let showFetchToken = 0;
+      let showSearchTimer = null;
       let draftFavSelection = [];
       let activeModalGenre = 'todos';
       let modalSearchTimer = null;
       let podcastsTabLoadedOnce = false;
       let isPodcastLandscape = false;
       let podFeedFetchToken = 0;
+      let coversEnrichRunning = false;
 
       function readJson(key, fallback) {
         try {
@@ -31460,6 +31599,35 @@ const GENRE_ARTISTS = {
         if (h > 0) return `${h}:${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
         return `${m}:${String(sec).padStart(2, '0')}`;
       }
+      function parsePublishedAgeSec(ep) {
+        if (!ep) return 9e9;
+        if (typeof ep.publishedAgeSeconds === 'number' && ep.publishedAgeSeconds >= 0) {
+          return ep.publishedAgeSeconds;
+        }
+        if (ep.publishedAt) {
+          const ts = Date.parse(ep.publishedAt);
+          if (!Number.isNaN(ts)) return Math.max(0, Math.floor((Date.now() - ts) / 1000));
+        }
+        const t = String(ep.publishedTimeText || '').toLowerCase();
+        if (!t) return 9e9;
+        const m = t.match(/(\d+)/);
+        const n = m ? Number(m[1]) : 1;
+        if (t.includes('agora') || t.includes('just now')) return 60;
+        if (t.includes('segundo') || t.includes('second')) return n;
+        if (t.includes('minuto') || t.includes('minute')) return n * 60;
+        if (t.includes('hora') || t.includes('hour')) return n * 3600;
+        if (t.includes('dia') || t.includes('day')) return n * 86400;
+        if (t.includes('semana') || t.includes('week')) return n * 7 * 86400;
+        if (t.includes('mês') || t.includes('mes') || t.includes('month')) return n * 30 * 86400;
+        if (t.includes('ano') || t.includes('year')) return n * 365 * 86400;
+        return 9e9;
+      }
+      function sortEpisodesByRecency(list) {
+        return list.slice().sort((a, b) => parsePublishedAgeSec(a) - parsePublishedAgeSec(b));
+      }
+      function isRecentEpisode(ep) {
+        return Boolean(ep && (ep.isNew24h || parsePublishedAgeSec(ep) <= 7 * 86400));
+      }
       function getHighResThumb(ep) {
         if (ep.videoId) return `https://i.ytimg.com/vi/${ep.videoId}/hqdefault.jpg`;
         return ep.thumbnailUrl || '';
@@ -31479,7 +31647,7 @@ const GENRE_ARTISTS = {
                 author: String(it.artistName || '').trim(),
                 artworkUrl: art,
                 genre: String(it.primaryGenreName || 'Podcast').trim(),
-                query: `${it.collectionName} podcast completo`
+                query: String(it.collectionName).trim()
               };
               if (art) coversCache[normName(show.name)] = art;
               return show;
@@ -31495,24 +31663,34 @@ const GENRE_ARTISTS = {
       }
 
       async function enrichCuratedCovers(list) {
-        const missing = list.filter(p => !findCachedCover(p.name)).slice(0, 10);
+        if (coversEnrichRunning) return;
+        const missing = list.filter(p => !findCachedCover(p.name));
         if (missing.length === 0) return;
-        await Promise.allSettled(missing.map(async (p) => {
-          const found = await searchItunesPodcasts(p.name, 2);
-          const best = found[0];
-          if (best && best.artworkUrl) {
-            coversCache[normName(p.name)] = best.artworkUrl;
-            p.artworkUrl = best.artworkUrl;
-            if (best.author && !p.author) p.author = best.author;
+        coversEnrichRunning = true;
+        try {
+          for (let i = 0; i < missing.length; i += 6) {
+            const batch = missing.slice(i, i + 6);
+            await Promise.allSettled(batch.map(async (p) => {
+              const found = await searchItunesPodcasts(p.name, 2);
+              const best = found[0];
+              if (best && best.artworkUrl) {
+                coversCache[normName(p.name)] = best.artworkUrl;
+                p.artworkUrl = best.artworkUrl;
+                if (best.author && !p.author) p.author = best.author;
+              }
+            }));
+            saveCoversCacheDebounced();
+            renderFavPodcastsGrid();
+            renderFavoritesStrip();
           }
-        }));
-        saveCoversCacheDebounced();
-        renderFavPodcastsGrid();
+        } finally {
+          coversEnrichRunning = false;
+        }
       }
 
       function normalizeYtEpisode(raw) {
         if (!raw || !raw.videoId || !raw.title) return null;
-        return {
+        const ep = {
           videoId: String(raw.videoId),
           title: String(raw.title).trim(),
           channelTitle: String(raw.channelTitle || 'Podcast').trim(),
@@ -31520,25 +31698,40 @@ const GENRE_ARTISTS = {
           duration: Number(raw.duration) || 0,
           durationText: String(raw.durationText || '').trim(),
           publishedTimeText: String(raw.publishedTimeText || '').trim(),
+          publishedAt: String(raw.publishedAt || '').trim(),
+          publishedAgeSeconds: typeof raw.publishedAgeSeconds === 'number' ? raw.publishedAgeSeconds : undefined,
           isNew24h: Boolean(raw.isNew24h)
         };
+        if (typeof ep.publishedAgeSeconds !== 'number') {
+          const parsed = parsePublishedAgeSec(ep);
+          if (parsed < 9e9) ep.publishedAgeSeconds = parsed;
+        }
+        return ep;
       }
 
-      async function fetchVideoEpisodes(query) {
+      async function fetchVideoEpisodes(query, opts = {}) {
         if (!query) return [];
-        const rawList = await fetchYouTubeViaBridge(query, null, 7500);
+        const preferRecent = opts.preferRecent !== false;
+        const minDurationSec = Number(opts.minDurationSec) || 60;
+        const rawList = preferRecent
+          ? await fetchYouTubeRecentViaBridge(query, null, 8500)
+          : await fetchYouTubeViaBridge(query, null, 8000);
         if (!Array.isArray(rawList)) return [];
         const seen = new Set();
-        const out = [];
+        const allValid = [];
+        const fullOnly = [];
         for (const r of rawList) {
           const ep = normalizeYtEpisode(r);
           if (!ep || seen.has(ep.videoId)) continue;
-          // Filtra shorts muito curtos (< 45s) quando duração for informada
           if (ep.duration > 0 && ep.duration < 45) continue;
           seen.add(ep.videoId);
-          out.push(ep);
+          allValid.push(ep);
+          if (ep.duration === 0 || ep.duration >= minDurationSec) {
+            fullOnly.push(ep);
+          }
         }
-        return out;
+        const chosen = fullOnly.length >= 6 ? fullOnly : allValid;
+        return preferRecent ? sortEpisodesByRecency(chosen) : chosen;
       }
 
       function toggleFollowPodcastObj(showObj) {
@@ -31645,13 +31838,14 @@ const GENRE_ARTISTS = {
         row.appendChild(addBtn);
       }
 
-      function createVideoCardEl(ep) {
+      function createVideoCardEl(ep, poolList = null) {
         const card = document.createElement('article');
         card.className = 'podcast-video-card';
         card.setAttribute('data-testid', 'podcast_video_card');
         const dur = formatDurationLabel(ep);
         const saved = isEpisodeSaved(ep.videoId);
         const showCover = findCachedCover(ep.channelTitle);
+        const isNew = isRecentEpisode(ep);
         const metaParts = [ep.channelTitle];
         if (ep.publishedTimeText) metaParts.push(ep.publishedTimeText);
 
@@ -31660,7 +31854,7 @@ const GENRE_ARTISTS = {
             <img src="${escapeHtml(getHighResThumb(ep))}" alt="${escapeHtml(ep.title)}" loading="lazy" onerror="this.src='https://i.ytimg.com/vi/${encodeURIComponent(ep.videoId)}/mqdefault.jpg';">
             <div class="podcast-video-scrim"></div>
             ${dur ? `<span class="podcast-duration-pill">${escapeHtml(dur)}</span>` : ''}
-            <span class="podcast-type-pill"><span class="podcast-type-pill-dot"></span>Vídeo</span>
+            <span class="podcast-type-pill"><span class="podcast-type-pill-dot"></span>${isNew ? 'Novo' : 'Vídeo'}</span>
             <span class="podcast-play-badge" aria-hidden="true">
               <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
             </span>
@@ -31668,7 +31862,7 @@ const GENRE_ARTISTS = {
           <div class="podcast-card-body">
             <div class="podcast-show-avatar">${showCover ? `<img src="${escapeHtml(showCover)}" alt="" onerror="this.remove();">` : escapeHtml(getInitial(ep.channelTitle))}</div>
             <div class="podcast-card-meta">
-              <h3 class="podcast-card-title">${escapeHtml(ep.title)}</h3>
+              <h3 class="podcast-card-title">${isNew ? `<span class="podcast-new-pill">Novo</span>` : ''}${escapeHtml(ep.title)}</h3>
               <p class="podcast-card-sub">${escapeHtml(metaParts.join(' • '))}</p>
             </div>
             <button type="button" class="podcast-save-btn ${saved ? 'saved' : ''}" data-save-vid="${escapeHtml(ep.videoId)}" title="${saved ? 'Remover de Salvos' : 'Salvar episódio'}" aria-label="${saved ? 'Remover de Salvos' : 'Salvar episódio'}">
@@ -31691,12 +31885,12 @@ const GENRE_ARTISTS = {
             return;
           }
           const avatarEl = e.target.closest('.podcast-show-avatar');
-          if (avatarEl) {
+          if (avatarEl && !poolList) {
             e.stopPropagation();
-            openPodcastShowModal({ name: ep.channelTitle, artworkUrl: showCover, query: `${ep.channelTitle} podcast completo` });
+            openPodcastShowModal({ name: ep.channelTitle, artworkUrl: showCover, query: ep.channelTitle });
             return;
           }
-          openPodcastPlayerModal(ep, currentFeedEpisodes);
+          openPodcastPlayerModal(ep, Array.isArray(poolList) ? poolList : currentFeedEpisodes);
         });
         return card;
       }
@@ -31805,48 +31999,63 @@ const GENRE_ARTISTS = {
           }
           renderFeedSkeleton();
           const picks = favoritePodcasts.slice(0, 4);
-          const lists = await Promise.all(picks.map(p => fetchVideoEpisodes(p.query || `${p.name} podcast completo`)));
+          const lists = await Promise.all(picks.map(p => fetchVideoEpisodes(p.query || p.name, { preferRecent: true, minDurationSec: 300 })));
           if (myToken !== podFeedFetchToken) return;
           const merged = [];
           const seen = new Set();
-          const maxLen = Math.max(0, ...lists.map(l => l.length));
-          for (let i = 0; i < maxLen && merged.length < 24; i++) {
-            for (const list of lists) {
-              if (list[i] && !seen.has(list[i].videoId)) {
-                seen.add(list[i].videoId);
-                merged.push(list[i]);
-              }
+          lists.forEach(list => list.forEach(ep => {
+            if (ep && !seen.has(ep.videoId)) {
+              seen.add(ep.videoId);
+              merged.push(ep);
             }
-          }
-          currentFeedEpisodes = merged;
-          renderFeed(merged, merged.length > 6);
+          }));
+          const sorted = sortEpisodesByRecency(merged).slice(0, 24);
+          currentFeedEpisodes = sorted;
+          renderFeed(sorted, sorted.length > 6);
           return;
         }
 
         if (headingEl) {
           headingEl.textContent = activeCategory === 'todos'
-            ? 'Talvez você curta estes vídeos'
-            : `Podcasts de ${activeCategory.charAt(0).toUpperCase() + activeCategory.slice(1)}`;
+            ? 'Episódios mais recentes'
+            : `Recentes de ${activeCategory.charAt(0).toUpperCase() + activeCategory.slice(1)}`;
         }
 
         const cacheKey = `${POD_FEED_CACHE_KEY}_${activeCategory}`;
         if (!forceRefresh) {
           const cached = readJson(cacheKey, null);
           if (cached && Array.isArray(cached.items) && cached.items.length > 0 && (Date.now() - (cached.ts || 0)) < POD_FEED_TTL_MS) {
-            currentFeedEpisodes = cached.items;
-            renderFeed(cached.items, true);
+            currentFeedEpisodes = sortEpisodesByRecency(cached.items);
+            renderFeed(currentFeedEpisodes, true);
             return;
           }
         }
 
         renderFeedSkeleton();
-        let query = CATEGORY_QUERIES[activeCategory] || CATEGORY_QUERIES.todos;
-        if (activeCategory === 'todos' && favoritePodcasts.length > 0 && !forceRefresh) {
-          const sample = favoritePodcasts[0].name;
-          query = `${sample} OR podcast completo brasil`;
+        let eps = [];
+        if (activeCategory === 'todos') {
+          const sources = favoritePodcasts.length > 0
+            ? favoritePodcasts.slice(0, 2).map(p => p.query || p.name).concat(FRESH_FEED_SHOWS.slice(0, 2))
+            : FRESH_FEED_SHOWS.slice(0, 3);
+          const lists = await Promise.all([
+            fetchVideoEpisodes(CATEGORY_QUERIES.todos, { preferRecent: true, minDurationSec: 600 }),
+            ...sources.map(q => fetchVideoEpisodes(`${q} podcast`, { preferRecent: true, minDurationSec: 600 }))
+          ]);
+          if (myToken !== podFeedFetchToken) return;
+          const seen = new Set();
+          lists.forEach(list => list.forEach(ep => {
+            if (ep && !seen.has(ep.videoId)) {
+              seen.add(ep.videoId);
+              eps.push(ep);
+            }
+          }));
+          eps = sortEpisodesByRecency(eps).slice(0, 24);
+        } else {
+          const query = CATEGORY_QUERIES[activeCategory] || CATEGORY_QUERIES.todos;
+          eps = await fetchVideoEpisodes(query, { preferRecent: true, minDurationSec: 600 });
+          if (myToken !== podFeedFetchToken) return;
+          eps = sortEpisodesByRecency(eps);
         }
-        const eps = await fetchVideoEpisodes(query);
-        if (myToken !== podFeedFetchToken) return;
         currentFeedEpisodes = eps;
         if (eps.length > 0) writeJson(cacheKey, { ts: Date.now(), items: eps });
         renderFeed(eps, true);
@@ -31865,12 +32074,12 @@ const GENRE_ARTISTS = {
         }
 
         const myToken = ++podFeedFetchToken;
-        if (headingEl) headingEl.textContent = `Vídeos para "${q}"`;
+        if (headingEl) headingEl.textContent = `Vídeos recentes para "${q}"`;
         renderFeedSkeleton();
 
         const [shows, episodes] = await Promise.all([
           searchItunesPodcasts(q, 10),
-          fetchVideoEpisodes(q.toLowerCase().includes('podcast') ? q : `${q} podcast`)
+          fetchVideoEpisodes(q.toLowerCase().includes('podcast') ? q : `${q} podcast`, { preferRecent: true, minDurationSec: 180 })
         ]);
         if (myToken !== podFeedFetchToken) return;
 
@@ -31893,18 +32102,18 @@ const GENRE_ARTISTS = {
             showsSec.style.display = 'none';
           }
         }
-        currentFeedEpisodes = episodes;
-        renderFeed(episodes, false);
+        currentFeedEpisodes = sortEpisodesByRecency(episodes);
+        renderFeed(currentFeedEpisodes, false);
       }
 
-      /* ===== FAVORITE PODCASTS PICKER MODAL ===== */
+      /* ===== FAVORITE PODCASTS PICKER MODAL (MESMO LAYOUT CIRCULAR DE ARTISTAS) ===== */
       let modalSearchResults = null;
 
       function updateConfirmFavPodBtn() {
         const btn = document.getElementById('confirmFavPodcastsBtn');
         if (!btn) return;
         const n = draftFavSelection.length;
-        btn.textContent = n === 1 ? 'SALVAR 1 PODCAST' : `SALVAR ${n} PODCASTS`;
+        btn.textContent = n === 1 ? 'PROSSEGUIR COM 1 PODCAST' : `PROSSEGUIR COM ${n} PODCASTS`;
       }
 
       function renderFavPodcastsGrid() {
@@ -31924,24 +32133,27 @@ const GENRE_ARTISTS = {
           if (note) note.textContent = '';
           return;
         }
-        if (note) note.textContent = `${draftFavSelection.length} selecionado(s). Toque nas fotos para escolher ou remover.`;
+        if (note) note.textContent = `${draftFavSelection.length} selecionado(s). Toque nas bolhas para escolher ou remover.`;
 
         list.forEach(p => {
           const isSel = draftFavSelection.some(x => normName(x.name) === normName(p.name));
           const art = p.artworkUrl || findCachedCover(p.name);
-          const item = document.createElement('button');
-          item.type = 'button';
-          item.className = `fav-artist-item ${isSel ? 'selected' : ''}`;
-          item.innerHTML = `
-            <div class="fav-artist-avatar">
-              ${art ? `<img src="${escapeHtml(art)}" alt="${escapeHtml(p.name)}" onerror="this.remove();">` : escapeHtml(getInitial(p.name))}
+          const tile = document.createElement('button');
+          tile.type = 'button';
+          tile.className = `fav-artist-tile ${isSel ? 'selected' : ''}`;
+          tile.setAttribute('aria-pressed', isSel ? 'true' : 'false');
+          tile.innerHTML = `
+            <div class="fav-artist-circle-wrap">
+              <div class="fav-artist-circle">
+                ${art ? `<img src="${escapeHtml(art)}" alt="${escapeHtml(p.name)}" loading="lazy" onerror="this.remove();">` : escapeHtml(getInitial(p.name))}
+              </div>
               <span class="fav-artist-check" aria-hidden="true">
-                <svg viewBox="0 0 24 24" style="width:14px;height:14px;fill:currentColor;"><path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg>
+                <svg viewBox="0 0 24 24"><path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg>
               </span>
             </div>
-            <span class="fav-artist-label">${escapeHtml(p.name)}</span>
+            <span class="fav-artist-name">${escapeHtml(p.name)}</span>
           `;
-          item.addEventListener('click', () => {
+          tile.addEventListener('click', () => {
             const k = normName(p.name);
             const idx = draftFavSelection.findIndex(x => normName(x.name) === k);
             if (idx >= 0) {
@@ -31952,14 +32164,16 @@ const GENRE_ARTISTS = {
                 author: p.author || '',
                 artworkUrl: art || '',
                 genre: p.genre || 'Podcast',
-                query: p.query || `${p.name} podcast completo`
+                query: p.query || p.name
               });
             }
-            item.classList.toggle('selected', idx < 0);
+            const nowSelected = idx < 0;
+            tile.classList.toggle('selected', nowSelected);
+            tile.setAttribute('aria-pressed', nowSelected ? 'true' : 'false');
             updateConfirmFavPodBtn();
-            if (note) note.textContent = `${draftFavSelection.length} selecionado(s). Toque nas fotos para escolher ou remover.`;
+            if (note) note.textContent = `${draftFavSelection.length} selecionado(s). Toque nas bolhas para escolher ou remover.`;
           });
-          grid.appendChild(item);
+          grid.appendChild(tile);
         });
       }
 
@@ -31986,50 +32200,119 @@ const GENRE_ARTISTS = {
       };
 
       /* ===== SHOW EPISODES MODAL ===== */
+      function renderShowEpisodesList() {
+        const listEl = document.getElementById('podShowEpisodesList');
+        const countEl = document.getElementById('podShowCountLabel');
+        if (!listEl) return;
+        listEl.innerHTML = '';
+
+        if (!Array.isArray(activeShowEpisodes) || activeShowEpisodes.length === 0) {
+          if (countEl) countEl.textContent = '0 episódios';
+          const box = document.createElement('div');
+          box.className = 'podcast-empty-box';
+          box.innerHTML = `
+            <p style="margin:0;font-size:0.9rem;font-weight:600;">Nenhum episódio em vídeo encontrado${activeShowSearchQuery ? ` para "${escapeHtml(activeShowSearchQuery)}"` : ''}.</p>
+            <button type="button" class="podshow-retry-btn">Tentar novamente</button>
+          `;
+          box.querySelector('.podshow-retry-btn').addEventListener('click', () => loadActiveShowEpisodes(true));
+          listEl.appendChild(box);
+          return;
+        }
+
+        if (countEl) {
+          const n = activeShowEpisodes.length;
+          countEl.textContent = n === 1 ? '1 episódio' : `${n} episódios`;
+        }
+        activeShowEpisodes.forEach(ep => {
+          listEl.appendChild(createVideoCardEl(ep, activeShowEpisodes));
+        });
+      }
+
+      async function loadActiveShowEpisodes(forceTryBroader = false) {
+        if (!activeShowObj) return;
+        const myToken = ++showFetchToken;
+        const listEl = document.getElementById('podShowEpisodesList');
+        const countEl = document.getElementById('podShowCountLabel');
+        if (countEl) countEl.textContent = 'Carregando...';
+        if (listEl) {
+          listEl.innerHTML = `
+            ${[1, 2, 3].map(() => `
+              <div class="podcast-skeleton-card">
+                <div class="podcast-skeleton-video"></div>
+                <div class="podcast-skeleton-meta">
+                  <div class="new-release-skeleton-line" style="width:82%;"></div>
+                  <div class="new-release-skeleton-line" style="width:48%;"></div>
+                </div>
+              </div>
+            `).join('')}
+          `;
+        }
+
+        const preferRecent = activeShowSort === 'recent';
+        const showName = String(activeShowObj.name || '').trim();
+        const extraTerm = String(activeShowSearchQuery || '').trim();
+        const queryCandidates = extraTerm
+          ? [`${showName} ${extraTerm}`, `${showName} podcast ${extraTerm}`]
+          : [
+              forceTryBroader ? showName : (activeShowObj.query || showName),
+              `${showName} podcast completo`,
+              `${showName} podcast`,
+              showName
+            ];
+        const uniqueQueries = [...new Set(queryCandidates.map(q => q.trim()).filter(Boolean))];
+
+        let found = [];
+        for (const q of uniqueQueries) {
+          const eps = await fetchVideoEpisodes(q, {
+            preferRecent,
+            minDurationSec: extraTerm ? 60 : 180
+          });
+          if (myToken !== showFetchToken) return;
+          if (eps.length > found.length) found = eps;
+          if (found.length >= 6) break;
+        }
+
+        activeShowEpisodes = preferRecent ? sortEpisodesByRecency(found) : found;
+        renderShowEpisodesList();
+      }
+
       async function openPodcastShowModal(showObj) {
         if (!showObj || !showObj.name) return;
         activeShowObj = {
           name: showObj.name,
           author: showObj.author || '',
           artworkUrl: showObj.artworkUrl || findCachedCover(showObj.name) || '',
-          query: showObj.query || `${showObj.name} podcast completo`
+          query: showObj.query || showObj.name
         };
+        activeShowSort = 'recent';
+        activeShowSearchQuery = '';
+        activeShowEpisodes = [];
+
         const modal = document.getElementById('podcastShowModal');
         const titleEl = document.getElementById('podShowModalName');
         const topEl = document.getElementById('podShowTopTitle');
         const authEl = document.getElementById('podShowModalAuthor');
         const coverEl = document.getElementById('podShowHeroCover');
-        const listEl = document.getElementById('podShowEpisodesList');
-        if (!modal || !listEl) return;
+        const showSearchInput = document.getElementById('podShowSearchInput');
+        if (!modal) return;
 
         if (titleEl) titleEl.textContent = activeShowObj.name;
         if (topEl) topEl.textContent = activeShowObj.name;
-        if (authEl) authEl.textContent = activeShowObj.author || 'Podcast em vídeo';
+        if (authEl) authEl.textContent = activeShowObj.author || 'Toque em um episódio para assistir';
         if (coverEl) {
           coverEl.innerHTML = activeShowObj.artworkUrl
             ? `<img src="${escapeHtml(activeShowObj.artworkUrl)}" alt="" onerror="this.remove();">`
             : escapeHtml(getInitial(activeShowObj.name));
         }
+        if (showSearchInput) showSearchInput.value = '';
+        document.querySelectorAll('#podShowSortRow .fav-genre-chip').forEach(ch => {
+          ch.classList.toggle('active', ch.getAttribute('data-podsort') === 'recent');
+        });
         updateFollowButtons();
-        listEl.innerHTML = `<div class="podcast-empty-box">Carregando episódios em vídeo...</div>`;
+        modal.scrollTop = 0;
         modal.classList.add('open');
 
-        const eps = await fetchVideoEpisodes(activeShowObj.query);
-        if (!activeShowObj || normName(activeShowObj.name) !== normName(showObj.name)) return;
-        listEl.innerHTML = '';
-        if (eps.length === 0) {
-          listEl.innerHTML = `<div class="podcast-empty-box">Nenhum episódio em vídeo encontrado para este podcast agora.</div>`;
-          return;
-        }
-        eps.forEach(ep => {
-          const card = createVideoCardEl(ep);
-          card.addEventListener('click', (e) => {
-            if (e.target.closest('.podcast-save-btn') || e.target.closest('.podcast-show-avatar')) return;
-            e.stopPropagation();
-            openPodcastPlayerModal(ep, eps);
-          }, true);
-          listEl.appendChild(card);
-        });
+        loadActiveShowEpisodes(false);
       }
 
       window.closePodcastShowModal = function() {
@@ -32258,10 +32541,56 @@ const GENRE_ARTISTS = {
 
       const closeShowBtn = document.getElementById('closePodcastShowModalBtn');
       const showFollowBtn = document.getElementById('podShowFollowBtn');
+      const showRefreshBtn = document.getElementById('podShowRefreshBtn');
+      const showSearchInput = document.getElementById('podShowSearchInput');
+      const showSearchClear = document.getElementById('podShowSearchClearBtn');
       if (closeShowBtn) closeShowBtn.addEventListener('click', () => window.closePodcastShowModal());
       if (showFollowBtn) {
         showFollowBtn.addEventListener('click', () => {
           if (activeShowObj) toggleFollowPodcastObj(activeShowObj);
+        });
+      }
+      if (showRefreshBtn) {
+        showRefreshBtn.addEventListener('click', () => {
+          showToast('Buscando episódios mais recentes...');
+          loadActiveShowEpisodes(true);
+        });
+      }
+      document.querySelectorAll('#podShowSortRow .fav-genre-chip').forEach(ch => {
+        ch.addEventListener('click', () => {
+          const s = ch.getAttribute('data-podsort') || 'recent';
+          if (s === activeShowSort) return;
+          activeShowSort = s;
+          document.querySelectorAll('#podShowSortRow .fav-genre-chip').forEach(x => x.classList.toggle('active', x === ch));
+          loadActiveShowEpisodes(false);
+        });
+      });
+      if (showSearchInput) {
+        showSearchInput.addEventListener('input', () => {
+          clearTimeout(showSearchTimer);
+          const q = showSearchInput.value.trim();
+          if (showSearchClear) showSearchClear.style.display = q ? 'flex' : 'none';
+          showSearchTimer = setTimeout(() => {
+            activeShowSearchQuery = q;
+            loadActiveShowEpisodes(false);
+          }, 420);
+        });
+        showSearchInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            clearTimeout(showSearchTimer);
+            activeShowSearchQuery = showSearchInput.value.trim();
+            showSearchInput.blur();
+            loadActiveShowEpisodes(false);
+          }
+        });
+      }
+      if (showSearchClear && showSearchInput) {
+        showSearchClear.addEventListener('click', () => {
+          showSearchInput.value = '';
+          showSearchClear.style.display = 'none';
+          activeShowSearchQuery = '';
+          loadActiveShowEpisodes(false);
         });
       }
 

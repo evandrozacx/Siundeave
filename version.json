@@ -1,8 +1,8 @@
 {
-  "versionCode": 21,
-  "versionName": "1.6.0",
-  "releaseName": "SoundWave v1.6.0",
+  "versionCode": 22,
+  "versionName": "1.6.1",
+  "releaseName": "SoundWave v1.6.1",
   "releaseDate": "2026-12-29",
-  "changelog": "• Nova aba Podcasts estilo Spotify com feed de vídeos 16:9, categorias e carrossel 'Descubra episódios para você'\n• Área de Podcasts Favoritos com mesmo visual de Artistas Favoritos (fotos circulares, busca ao vivo e seleção)\n• Player de vídeo interativo integrado com tela cheia horizontal, busca de podcasts/episódios e lista de próximos vídeos",
+  "changelog": "• Seleção de Podcasts Favoritos corrigida para aparecer em bolhas circulares idênticas à tela de Artistas Favoritos (com borda, check verde e nome centralizado)\n• Feed e episódios agora buscam e ordenam sempre os lançamentos mais recentes primeiro, com selo 'NOVO' nos últimos 7 dias\n• Página do podcast favorito atualizada com busca interna, filtro 'Mais recentes / Populares', contador de episódios e carregamento confiável para escolher e assistir qualquer vídeo",
   "apkName": "soundwave-pwa/soundwave.apk"
 }
