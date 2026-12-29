@@ -9629,72 +9629,17 @@
 
     </section>
 
-    <!-- TAB 2: FAVORITOS & PLAYLISTS -->
+    <!-- TAB 2: BIBLIOTECA -->
     <section id="localSearchTab" class="tab-pane">
-      <div style="margin-bottom:14px;">
-        <h1 style="font-size:1.4rem;font-weight:800;color:#fff;margin-bottom:12px;">Biblioteca</h1>
-        <div class="fav-segment-bar" role="tablist" aria-label="Alternar entre Favoritos e Playlists">
-          <button type="button" class="fav-segment-btn active" id="favSegmentFavoritesBtn" role="tab" aria-selected="true" data-favtab="favorites">
-            <span>Músicas Curtidas</span>
-            <span class="fav-segment-count" id="favTabCountBadge">0</span>
-          </button>
-          <button type="button" class="fav-segment-btn" id="favSegmentPlaylistsBtn" role="tab" aria-selected="false" data-favtab="playlists">
-            <span>Playlists</span>
-            <span class="fav-segment-count" id="plTabCountBadge">0</span>
-          </button>
-        </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px;">
+        <h1 style="font-size:1.4rem;font-weight:800;color:#fff;margin:0;">Biblioteca</h1>
+        <button type="button" id="favNewPlaylistBtn" data-testid="fav_new_playlist_btn" class="settings-pill-btn primary" style="min-height:40px;padding:0 14px;">+ Nova Playlist</button>
       </div>
 
-      <!-- Sub-view 1: Favoritos -->
-      <div id="favoritesSubView">
-        <div id="favoritesFollowedArtistsSection" style="display:none;margin-bottom:14px;">
-          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
-            <span style="font-size:0.78rem;font-weight:800;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.06em;">Artistas seguidos</span>
-            <button type="button" id="favoritesEditFavArtistsBtn" data-testid="favorites_edit_fav_artists_btn" class="albums-see-all-btn">Editar</button>
-          </div>
-          <div id="favoritesFollowedArtistsRow" class="fav-strip-scroll"></div>
-        </div>
-        <div class="search-wrapper" style="margin-bottom:12px;">
-          <svg class="search-icon" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
-          <input type="text" id="localSearchInput" class="search-input" placeholder="Buscar nos favoritos ou biblioteca..." autocomplete="off">
-          <button id="localSearchClearBtn" class="search-clear">&times;</button>
-        </div>
-
-        <div class="section-title-row" id="localSearchHeaderRow" style="display:none; justify-content: space-between; align-items: center;">
-          <div style="display:flex; align-items:center; gap:8px;">
-            <h2 class="section-title" id="localSearchTitle">Seus Favoritos</h2>
-            <span class="section-count" id="localSearchResultsCount">0 faixas</span>
-          </div>
-          <div style="display:flex; align-items:center; gap:8px;">
-            <button id="playAllFavsBtn" type="button" style="display:none; align-items:center; gap:5px; background:var(--accent-cyan); color:#051A0D; border:none; border-radius:999px; padding:7px 14px; min-height:36px; font-size:0.76rem; font-weight:800; cursor:pointer;">
-              <svg style="width:13px;height:13px;fill:currentColor;" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-              Tocar
-            </button>
-            <button id="clearFavoritesBtn" type="button" style="background:transparent; border:none; color:var(--text-dim); font-size:0.78rem; font-weight:600; cursor:pointer; padding:6px;">Limpar</button>
-          </div>
-        </div>
-
-        <div id="favoritesOfflineNotice" class="favorites-offline-notice">
-          <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="1" y1="1" x2="23" y2="23"/><path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55M5 12.55a10.94 10.94 0 0 1 5.17-2.39M10.71 5.05A16 16 0 0 1 22.58 9M1.42 9a15.91 15.91 0 0 1 4.7-2.88M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/></svg>
-          <span id="favoritesOfflineNoticeText">Modo offline: músicas de streaming são ignoradas automaticamente.</span>
-        </div>
-
-        <div id="localSearchResultsList" class="song-list">
-          <!-- Rendered dynamically -->
-        </div>
+      <div id="playlistsListWrapper">
+        <div id="favPlaylistsList"></div>
       </div>
-
-      <!-- Sub-view 2: Playlists -->
-      <div id="playlistsSubView" style="display:none;">
-        <div id="playlistsListWrapper">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;">
-            <span style="font-size:0.82rem;color:var(--text-muted);font-weight:600;">Organize suas seleções personalizadas</span>
-            <button type="button" id="favNewPlaylistBtn" data-testid="fav_new_playlist_btn" class="settings-pill-btn primary" style="min-height:40px;padding:0 14px;">+ Nova Playlist</button>
-          </div>
-          <div id="favPlaylistsList"></div>
-        </div>
-        <div id="playlistDetailView" style="display:none;"></div>
-      </div>
+      <div id="playlistDetailView" style="display:none;"></div>
     </section>
 
     <!-- TAB OFFLINE: TODAS AS MÚSICAS DO ARMAZENAMENTO DO CELULAR SEM PASTAS E SEM DIVISÃO -->
@@ -31308,6 +31253,14 @@ const GENRE_ARTISTS = {
 
       function getCurrentPlaylist() {
         if (!activePlaylistDetailId) return null;
+        if (activePlaylistDetailId === 'liked_songs') {
+          return {
+            id: 'liked_songs',
+            name: 'Músicas Curtidas',
+            desc: 'Playlist automática',
+            tracks: AppState.favorites || []
+          };
+        }
         return (AppState.playlists || []).find(p => p && p.id === activePlaylistDetailId) || null;
       }
 
@@ -31730,7 +31683,17 @@ const GENRE_ARTISTS = {
       }
 
       window.openPlaylistDetailModal = function(plId) {
-        const pl = (AppState.playlists || []).find(p => p && p.id === plId);
+        let pl = null;
+        if (plId === 'liked_songs') {
+          pl = {
+            id: 'liked_songs',
+            name: 'Músicas Curtidas',
+            desc: 'Playlist automática',
+            tracks: AppState.favorites || []
+          };
+        } else {
+          pl = (AppState.playlists || []).find(p => p && p.id === plId);
+        }
         if (!pl) return;
         activePlaylistDetailId = plId;
         currentSortIdx = 0;
@@ -31743,7 +31706,12 @@ const GENRE_ARTISTS = {
         renderHero(pl);
         renderTracksList(pl);
         modal.classList.add('open');
-        loadPlaylistRecommendations(pl, false);
+        if (plId !== 'liked_songs') {
+          loadPlaylistRecommendations(pl, false);
+        } else {
+          const recsEl = document.getElementById('playlistRecsContainer');
+          if (recsEl) recsEl.innerHTML = '';
+        }
         if (typeof window.scheduleTvFocusRefresh === 'function') window.scheduleTvFocusRefresh();
       };
 
