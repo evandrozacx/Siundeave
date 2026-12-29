@@ -10081,11 +10081,11 @@
             </div>
             <div style="min-width:0;flex:1;">
               <h3 class="settings-row-title">Versão do Aplicativo</h3>
-              <p id="settingsAppVersionDesc" class="settings-row-desc">SoundWave v1.6.6 (Build 27)</p>
+              <p id="settingsAppVersionDesc" class="settings-row-desc">SoundWave v1.6.8 (Build 29)</p>
             </div>
           </div>
           <button type="button" id="settingsVersionCheckBtn" data-testid="settings_version_check_btn" class="settings-pill-btn" title="Verificar atualizações">
-            <span id="settingsAppVersionText">v1.6.6</span>
+            <span id="settingsAppVersionText">v1.6.8</span>
           </button>
         </div>
       </div>
@@ -12051,16 +12051,16 @@ const GENRE_ARTISTS = {
         } catch (_) {}
       }
       return {
-        versionName: '1.6.6',
-        versionCode: 27,
+        versionName: '1.6.8',
+        versionCode: 29,
         githubRepo: localStorage.getItem('soundwave_github_repo') || 'evandrozacx/Siundeave'
       };
     }
 
     function syncSettingsVersionUI() {
       const vData = getAppVersionData();
-      const vName = vData.versionName || '1.6.6';
-      const vCode = vData.versionCode || 27;
+      const vName = vData.versionName || '1.6.8';
+      const vCode = vData.versionCode || 29;
       const settingsVerText = document.getElementById('settingsAppVersionText');
       if (settingsVerText) {
         settingsVerText.textContent = 'v' + vName;
@@ -15226,6 +15226,15 @@ const GENRE_ARTISTS = {
       }
     };
 
+    window._ytMusicSongsCallbacks = {};
+    window.onYouTubeMusicSongsLoaded = function(callbackId, dataStr) {
+      if (callbackId && window._ytMusicSongsCallbacks && window._ytMusicSongsCallbacks[callbackId]) {
+        const resolve = window._ytMusicSongsCallbacks[callbackId];
+        delete window._ytMusicSongsCallbacks[callbackId];
+        resolve(dataStr || '[]');
+      }
+    };
+
     function fetchTopAlbumsViaBridge(timeoutMs = 8000) {
       return new Promise((resolve) => {
         if (!window.AndroidTorrentBridge || typeof window.AndroidTorrentBridge.fetchTopAlbumsAsync !== 'function') {
@@ -15349,6 +15358,53 @@ const GENRE_ARTISTS = {
         resolve(bodyStr || '');
       }
     };
+
+    function fetchYouTubeMusicSongsViaBridge(query, signal = null, timeoutMs = 5200) {
+      return new Promise((resolve) => {
+        if (!window.AndroidTorrentBridge || typeof window.AndroidTorrentBridge.searchYouTubeMusicSongsAsync !== 'function') {
+          resolve([]);
+          return;
+        }
+        if (signal && signal.aborted) {
+          resolve([]);
+          return;
+        }
+        const callbackId = 'ytm_song_' + Date.now() + '_' + Math.random().toString(36).substr(2, 6);
+        let settled = false;
+        const cleanup = () => {
+          clearTimeout(timer);
+          if (signal) signal.removeEventListener('abort', onAbort);
+          delete window._ytMusicSongsCallbacks[callbackId];
+        };
+        const finish = (val) => {
+          if (settled) return;
+          settled = true;
+          cleanup();
+          resolve(val);
+        };
+        const onAbort = () => finish([]);
+        const timer = setTimeout(() => finish([]), timeoutMs);
+
+        if (signal) {
+          signal.addEventListener('abort', onAbort, { once: true });
+        }
+
+        window._ytMusicSongsCallbacks[callbackId] = (dataStr) => {
+          try {
+            const parsed = JSON.parse(dataStr);
+            finish(Array.isArray(parsed) ? parsed : []);
+          } catch (_) {
+            finish([]);
+          }
+        };
+
+        try {
+          window.AndroidTorrentBridge.searchYouTubeMusicSongsAsync(query, callbackId);
+        } catch (_) {
+          finish([]);
+        }
+      });
+    }
 
     function fetchYouTubeViaBridge(query, signal = null, timeoutMs = 5200) {
       return new Promise((resolve) => {
@@ -15745,67 +15801,163 @@ const GENRE_ARTISTS = {
       return [];
     }
 
-    // PROVEDOR PRINCIPAL (0): YouTube Data API v3 / InnerTube (Gravações oficiais, covers, acústicos, ao vivo, remixes e alternativas)
+    function isYouTubeOfficialVideoClip(title, channelName = '', musicVideoType = '') {
+      if (musicVideoType === 'MUSIC_VIDEO_TYPE_OMV') return true;
+      const t = `${title || ''} ${channelName || ''}`.toLowerCase();
+      return /\b(official\s*(?:music\s*)?video|music\s*video|clipe\s*oficial|v[ií]deo\s*oficial|video\s*oficial|videoclipe|webclipe|making\s*of|behind\s*the\s*scenes|teaser|trailer)\b/i.test(t);
+    }
+
+    function scoreYouTubeAudioTrackPriority(track, query = '', rawIdx = 0) {
+      if (!track) return -9999;
+      const qLower = String(query || '').toLowerCase();
+      const userAskedForVideo = /\b(clipe|videoclipe|music\s*video|v[ií]deo\s*oficial|official\s*video)\b/i.test(qLower);
+      const titleLower = String(track.title || '').toLowerCase();
+      const channelLower = String(track.channelTitle || track.artist || '').toLowerCase();
+      const mvt = String(track.musicVideoType || '');
+
+      let score = 0;
+      if (track.isYouTubeMusicAudio && mvt === 'MUSIC_VIDEO_TYPE_ATV') {
+        score += 1000;
+      } else if (track.isYouTubeMusicAudio && mvt !== 'MUSIC_VIDEO_TYPE_OMV') {
+        score += 850;
+      } else if (/\s-\s*topic$/i.test(channelLower) || /\b(official\s*audio|[aá]udio\s*oficial|full\s*audio|audio\s*only|provided\s+to\s+youtube)\b/i.test(titleLower)) {
+        score += 650;
+      } else if (/\b(lyric\s*video|lyrics|letra|visualizer)\b/i.test(titleLower)) {
+        score += 250;
+      }
+
+      if (!userAskedForVideo && !track.isYouTubeMusicAudio && isYouTubeOfficialVideoClip(titleLower, channelLower, mvt)) {
+        score -= 600;
+      } else if (!userAskedForVideo && mvt === 'MUSIC_VIDEO_TYPE_OMV') {
+        score -= 400;
+      }
+
+      if (!userAskedForVideo && /\b(react|reagindo|karaok[eê]|playback|slowed|reverb|8d\s*audio|aula\s*de|como\s*tocar|par[oó]dia|status\s*whatsapp)\b/i.test(titleLower)) {
+        if (!qLower.includes('karaoke') && !qLower.includes('slowed') && !qLower.includes('reverb') && !qLower.includes('react')) {
+          score -= 450;
+        }
+      }
+
+      // Relevância textual com a consulta do usuário
+      const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+      const qNorm = norm(qLower);
+      const hay = norm(`${track.title || ''} ${track.artist || ''} ${track.channelTitle || ''}`);
+      if (qNorm && hay) {
+        const tokens = qNorm.split(' ').filter(t => t.length >= 2);
+        if (tokens.length > 0) {
+          let hits = 0;
+          for (const tok of tokens) {
+            if (hay.includes(tok)) hits++;
+          }
+          if (hits === tokens.length) {
+            score += 150;
+          } else {
+            score += Math.round((hits / tokens.length) * 80);
+          }
+        }
+      }
+
+      return score - (rawIdx * 2);
+    }
+
+    // PROVEDOR PRINCIPAL (0): YouTube Music (faixas de estúdio ATV) + YouTube InnerTube priorizando áudio limpo sobre videoclipes
     async function searchProviderYouTube(query, signal, options = {}) {
       let queryToSend = String(query || '').trim();
       if (!queryToSend) return [];
 
-      const skipSuffix = Boolean(options && options.skipSuffix);
-      if (AppState.youtubeFilterMode === 'coletanea') {
+      const filterMode = AppState.youtubeFilterMode || 'musicas';
+      if (filterMode === 'coletanea') {
         if (!/\b(colet[aã]nea|mix|set|playlist|melhores)\b/i.test(queryToSend)) {
           queryToSend += ' coletânea as melhores mix';
         }
-      } else if (AppState.youtubeFilterMode === 'musicas' && !skipSuffix) {
-        if (!/\b(m[uú]sica|oficial|official|clipe)\b/i.test(queryToSend)) {
-          queryToSend += ' música oficial';
-        }
       }
 
-      const modeKey = `${AppState.youtubeFilterMode || 'musicas'}::${queryToSend.toLowerCase()}`;
+      const modeKey = `${filterMode}::${queryToSend.toLowerCase()}`;
       const cached = ytProviderSessionCache.get(modeKey);
       if (cached && (Date.now() - cached.ts) < 10 * 60 * 1000) {
         return cached.data.map(item => ({ ...item }));
       }
 
-      let rawVideos = await fetchYouTubeViaBridge(queryToSend, signal, (options && options.timeoutMs) || 5200);
-      if ((!Array.isArray(rawVideos) || rawVideos.length === 0) && !(window.AndroidTorrentBridge && typeof window.AndroidTorrentBridge.searchYouTubeVideosAsync === 'function')) {
-        rawVideos = await fetchYouTubeWebFallbackList(queryToSend, signal);
-      }
-      if (!Array.isArray(rawVideos) || rawVideos.length === 0) return [];
+      const timeoutMs = (options && options.timeoutMs) || 5200;
+      const hasNativeBridge = Boolean(window.AndroidTorrentBridge && typeof window.AndroidTorrentBridge.searchYouTubeVideosAsync === 'function');
+      const hasMusicSongsBridge = Boolean(window.AndroidTorrentBridge && typeof window.AndroidTorrentBridge.searchYouTubeMusicSongsAsync === 'function');
 
-      const results = [];
-      rawVideos.forEach((item, index) => {
+      let rawCombined = [];
+      if (hasNativeBridge) {
+        if (filterMode === 'musicas' && !options.forceRegularYouTubeOnly && hasMusicSongsBridge) {
+          const [ytMusicRes, ytVideoRes] = await Promise.allSettled([
+            fetchYouTubeMusicSongsViaBridge(queryToSend, signal, timeoutMs),
+            fetchYouTubeViaBridge(queryToSend, signal, timeoutMs)
+          ]);
+          const musicItems = (ytMusicRes.status === 'fulfilled' && Array.isArray(ytMusicRes.value))
+            ? ytMusicRes.value.map(it => ({ ...it, _fromYouTubeMusic: true }))
+            : [];
+          const videoItems = (ytVideoRes.status === 'fulfilled' && Array.isArray(ytVideoRes.value))
+            ? ytVideoRes.value.map(it => ({ ...it, _fromYouTubeMusic: false }))
+            : [];
+          rawCombined = [...musicItems, ...videoItems];
+        } else {
+          const videoItems = await fetchYouTubeViaBridge(queryToSend, signal, timeoutMs);
+          rawCombined = Array.isArray(videoItems) ? videoItems.map(it => ({ ...it, _fromYouTubeMusic: false })) : [];
+        }
+      } else {
+        const webItems = await fetchYouTubeWebFallbackList(queryToSend, signal);
+        rawCombined = Array.isArray(webItems)
+          ? webItems.map(it => ({ ...it, _fromYouTubeMusic: filterMode === 'musicas', isAudioTrack: filterMode === 'musicas' }))
+          : [];
+      }
+
+      if (!Array.isArray(rawCombined) || rawCombined.length === 0) return [];
+
+      const dedupByVideoId = new Map();
+      rawCombined.forEach((item, index) => {
         if (!item || !item.videoId || !item.title) return;
         const vidId = String(item.videoId).trim();
+        const existing = dedupByVideoId.get(vidId);
+        if (existing && (existing._fromYouTubeMusic || !item._fromYouTubeMusic)) {
+          return;
+        }
         const rawTitle = String(item.title).trim();
-        const channelName = String(item.channelTitle || 'Canal do YouTube').trim();
+        const channelName = String(item.artist || item.channelTitle || 'YouTube').trim();
         const thumbUrl = item.thumbnailUrl || `https://i.ytimg.com/vi/${vidId}/hqdefault.jpg`;
         const durSecs = parseDurationToSeconds(item.duration);
-        const versionTag = detectYouTubeVersionCategory(rawTitle, channelName);
+        const mvt = String(item.musicVideoType || '');
+        const isYtMusicAudio = Boolean(item._fromYouTubeMusic && item.isAudioTrack !== false && mvt !== 'MUSIC_VIDEO_TYPE_OMV');
+        const isVideoClip = !isYtMusicAudio && isYouTubeOfficialVideoClip(rawTitle, channelName, mvt);
+        const albumName = String(item.album || '').trim();
+        const versionTag = isYtMusicAudio
+          ? (albumName || '🎵 YouTube Music')
+          : detectYouTubeVersionCategory(rawTitle, channelName);
         const inferredGenre = inferGenreFromText(query, rawTitle, channelName);
 
-        results.push({
+        const trackObj = {
           id: `yt_${vidId}`,
           videoId: vidId,
           title: rawTitle,
           artist: channelName,
           channelTitle: channelName,
           album: versionTag,
+          albumName: albumName,
           versionCategory: versionTag,
           genre: inferredGenre,
           discoverGenre: inferredGenre,
-          source: 'YouTube',
+          source: isYtMusicAudio ? 'YouTube Music' : 'YouTube',
           sourceKey: 'youtube',
           contentType: 'video',
           availabilityType: 'youtube',
+          isYouTubeMusicAudio: isYtMusicAudio,
+          isYouTubeVideoClip: isVideoClip,
+          musicVideoType: mvt,
           canPlayDirect: true,
           canDownloadDirect: false,
           isVideo: true,
           isPreview: false,
           isTorrent: false,
           relevanceRank: index,
-          format: 'Player Oficial YouTube',
-          size: durSecs > 0 ? formatTime(durSecs) : 'Vídeo',
+          _rawOrderIdx: index,
+          _fromYouTubeMusic: Boolean(item._fromYouTubeMusic),
+          format: isYtMusicAudio ? 'YouTube Music • Áudio' : 'Player Oficial YouTube',
+          size: durSecs > 0 ? formatTime(durSecs) : (isYtMusicAudio ? 'Música' : 'Vídeo'),
           seeders: 0,
           leechers: 0,
           duration: durSecs,
@@ -15814,8 +15966,28 @@ const GENRE_ARTISTS = {
           magnet: null,
           torrentUrl: null,
           actionType: 'youtube'
-        });
+        };
+
+        if (filterMode === 'musicas') {
+          trackObj._audioPriorityScore = scoreYouTubeAudioTrackPriority(trackObj, query, index);
+        }
+        dedupByVideoId.set(vidId, trackObj);
       });
+
+      let results = Array.from(dedupByVideoId.values());
+      if (filterMode === 'musicas') {
+        results.sort((a, b) => (b._audioPriorityScore || 0) - (a._audioPriorityScore || 0));
+        results.forEach((tr, idx) => {
+          tr.relevanceRank = idx;
+          delete tr._rawOrderIdx;
+          delete tr._audioPriorityScore;
+        });
+      } else {
+        results.forEach((tr, idx) => {
+          tr.relevanceRank = idx;
+          delete tr._rawOrderIdx;
+        });
+      }
 
       const filtered = filterYouTubeResultsByMode(results, AppState.youtubeFilterMode);
       if (filtered.length > 0) {
@@ -16270,7 +16442,7 @@ const GENRE_ARTISTS = {
       const headers = (options && options.headers) ? options.headers : {};
       const body = (options && options.body != null) ? String(options.body) : '';
       const signal = (options && options.signal) ? options.signal : null;
-      const timeoutMs = Math.min(Number((options && options.timeoutMs) || 9000), 10000);
+      const timeoutMs = Math.min(Math.max(Number((options && options.timeoutMs) || 30000), 3500), 120000);
 
       try {
         return await _executeSingleSoulseekRequest(url, method, headers, body, signal, timeoutMs);
@@ -16284,9 +16456,9 @@ const GENRE_ARTISTS = {
             return await _executeSingleSoulseekRequest(fallbackUrl, method, headers, body, signal, timeoutMs);
           } catch (fbErr) {
             if (fbErr && fbErr.name === 'AbortError') throw fbErr;
-            const combined = new Error(`${primaryErr.message || primaryErr} | fallback(:5030): ${fbErr.message || fbErr}`);
-            combined.name = fbErr.name || primaryErr.name || 'NetworkError';
-            throw combined;
+            const isolatedErr = new Error(primaryErr.message || String(primaryErr));
+            isolatedErr.name = primaryErr.name || 'NetworkError';
+            throw isolatedErr;
           }
         }
         throw primaryErr;
@@ -16942,7 +17114,7 @@ const GENRE_ARTISTS = {
           window.showAppAlert({
             title: 'Sem conexão com o Soulseek',
             message: `Não foi possível acessar ${getSoulseekApiDisplayUrl()}. Verifique se o servidor está online e acessível.`,
-            detail: `${currentEndpoint}\n${reason}\n[v1.6.6 | bridge=${hasNativeHttp ? 'ok' : 'no'}]`,
+            detail: `${currentEndpoint}\n${reason}\n[v1.6.8 | bridge=${hasNativeHttp ? 'ok' : 'no'}]`,
             tone: 'warning'
           });
         }
@@ -17092,8 +17264,9 @@ const GENRE_ARTISTS = {
     }
 
     async function fetchViaLanAwareHttp(targetUrl, options = {}) {
-      const timeoutMs = Number(options.timeoutMs) || 15000;
+      const timeoutMs = Math.max(Number(options.timeoutMs) || 30000, 3500);
       const apiKey = options.apiKey || '';
+      const extraHeaders = (options && options.headers && typeof options.headers === 'object') ? options.headers : null;
       const hasBridge = Boolean(window.AndroidTorrentBridge);
       const isLanUrl = /^http:\/\/(?:192\.168\.|10\.|172\.(?:1[6-9]|2\d|3[01])\.|127\.0\.0\.1|localhost)/i.test(targetUrl);
       const proxyUrl = (() => {
@@ -17106,8 +17279,12 @@ const GENRE_ARTISTS = {
         const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
         const timerId = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
         const init = { method: 'GET' };
+        const reqHeaders = extraHeaders ? { ...extraHeaders } : {};
         if (withHeaderKey && apiKey) {
-          init.headers = { 'X-API-Key': apiKey };
+          reqHeaders['X-API-Key'] = apiKey;
+        }
+        if (Object.keys(reqHeaders).length > 0) {
+          init.headers = reqHeaders;
         }
         if (controller) init.signal = controller.signal;
         try {
@@ -17120,24 +17297,26 @@ const GENRE_ARTISTS = {
       // Para URLs locais (LAN) ou que exigem X-API-Key, usa o proxy nativo direto
       if (hasBridge && (isLanUrl || Boolean(apiKey))) {
         let lastErr = null;
-        for (let attempt = 1; attempt <= 2; attempt++) {
+        const maxProxyAttempts = timeoutMs > 30000 ? 1 : 2;
+        for (let attempt = 1; attempt <= maxProxyAttempts; attempt++) {
           try {
             const resp = await doFetch(proxyUrl, false);
-            if (resp && resp.status === 504 && attempt === 1) {
+            if (resp && resp.status === 504 && attempt < maxProxyAttempts) {
               await waitAbortableMs(350, null);
               continue;
             }
             return resp;
           } catch (err) {
             lastErr = err;
-            if (attempt < 2) await waitAbortableMs(350, null);
+            if (err && err.name === 'AbortError') throw err;
+            if (attempt < maxProxyAttempts) await waitAbortableMs(350, null);
           }
         }
         throw lastErr || new Error('Failed to fetch');
       }
 
-      // Para URLs públicas de áudio (/audio/ e :5032 já têm CORS *), tenta fetch direto primeiro
-      // e cai para o proxy nativo se falhar por rede/TLS
+      // Para URLs públicas de áudio (/audio/, /fast-download e :5032), tenta fetch direto primeiro
+      // e cai para o proxy nativo se falhar por rede/TLS (sem repetir se já deu timeout)
       let directErr = null;
       try {
         return await doFetch(targetUrl, Boolean(apiKey));
@@ -17148,7 +17327,9 @@ const GENRE_ARTISTS = {
       if (hasBridge && !(options.skipProxyOnAbort && directErr && directErr.name === 'AbortError')) {
         try {
           return await doFetch(proxyUrl, false);
-        } catch (_) {}
+        } catch (proxyErr) {
+          if (proxyErr && proxyErr.name === 'AbortError') throw proxyErr;
+        }
       }
       throw directErr || new Error('Failed to fetch');
     }
@@ -17558,78 +17739,138 @@ const GENRE_ARTISTS = {
       throw new Error(`Arquivo de áudio "${fallbackFileName}" não encontrado no servidor (${audioBaseUrl}).`);
     }
 
+    const activeFastDownloadRequests = new Map();
+    const activeSoulseekPhoneDownloads = new Map();
+
     /**
      * Rota rápida prioritária de download de áudio (audio/mpeg).
-     * Retorna objeto compatível com saveSoulseekTrackToAppLibrary() ou null para fallback automático ao Soulseek/slskd.
+     * - Timeout de 30s para conexão/leitura e até 120s para 1ª extração.
+     * - Deduplica pedidos iguais em andamento.
+     * - Retorna { ok: true, result } ou { ok: false, shouldFallback, errorType, status, errorMessage }.
      */
     async function fetchAudioViaFastDownloadRoute(query, trackHint = null, options = {}) {
       const cleanQuery = String(query || '').replace(/\s+/g, ' ').trim();
-      if (!cleanQuery || cleanQuery.length < 2) return null;
+      if (!cleanQuery || cleanQuery.length < 2) {
+        return { ok: false, shouldFallback: true, errorType: 'invalid_query', status: 0, errorMessage: 'Consulta insuficiente para rota rápida' };
+      }
 
-      const timeoutMs = Number(options.timeoutMs) || 25000;
+      const dedupKey = cleanQuery.toLowerCase();
+      const timeoutMs = Math.min(Math.max(Number(options.timeoutMs) || 120000, 30000), 120000);
       const fastUrl = `${FAST_DOWNLOAD_ROUTE_URL}?q=${encodeURIComponent(cleanQuery)}`;
 
-      try {
-        const res = await fetchViaLanAwareHttp(fastUrl, {
-          timeoutMs,
-          apiKey: '',
-          skipProxyOnAbort: true
-        });
-        if (!res || !res.ok) {
-          console.warn(`[fast-download] HTTP ${res ? res.status : 'sem resposta'} para "${cleanQuery}" — fazendo fallback para Soulseek/slskd.`);
-          return null;
-        }
+      let inflightPromise = activeFastDownloadRequests.get(dedupKey);
+      if (!inflightPromise) {
+        inflightPromise = (async () => {
+          try {
+            const res = await fetchViaLanAwareHttp(fastUrl, {
+              timeoutMs,
+              apiKey: '',
+              skipProxyOnAbort: true,
+              headers: {
+                'Accept': 'audio/mpeg, audio/*;q=0.9, */*;q=0.8'
+              }
+            });
 
-        const headerContentType = String(res.headers && res.headers.get ? (res.headers.get('content-type') || '') : '').toLowerCase();
-        if (headerContentType.includes('text/html') || headerContentType.includes('application/json') || headerContentType.includes('text/plain')) {
-          console.warn(`[fast-download] Content-Type inválido (${headerContentType}) para "${cleanQuery}" — fazendo fallback para Soulseek/slskd.`);
-          return null;
-        }
+            if (!res) {
+              return { ok: false, shouldFallback: true, errorType: 'network', status: 0, errorMessage: 'Sem resposta da rota rápida' };
+            }
 
-        const rawBlob = await res.blob();
-        const blobType = String((rawBlob && rawBlob.type) || headerContentType || '').toLowerCase();
-        const isMpegOrAudio = blobType.includes('audio/mpeg') || blobType.includes('audio/mp3') || blobType.includes('audio/') || blobType.includes('application/octet-stream') || !blobType;
-        if (!rawBlob || rawBlob.size < 32 * 1024 || !isMpegOrAudio || blobType.includes('text/html') || blobType.includes('application/json')) {
-          console.warn(`[fast-download] Corpo inválido (size=${rawBlob ? rawBlob.size : 0}, type=${blobType}) para "${cleanQuery}" — fazendo fallback para Soulseek/slskd.`);
-          return null;
-        }
+            if (!res.ok) {
+              let detail = '';
+              try {
+                const txt = await res.text();
+                if (txt && txt.trim().startsWith('{')) {
+                  const j = JSON.parse(txt);
+                  detail = j && j.message ? j.message : '';
+                }
+              } catch (_) {}
+              const msg = `HTTP ${res.status}${detail ? `: ${detail}` : ''}`;
+              console.warn(`[fast-download] ${msg} para "${cleanQuery}" — fazendo fallback para Soulseek/slskd.`);
+              return { ok: false, shouldFallback: true, errorType: res.status === 504 ? 'timeout' : 'http', status: res.status, errorMessage: msg };
+            }
 
-        const rawBaseName = `${cleanQuery}.mp3`
-          .replace(/[<>:"/\\|?*\x00-\x1F]+/g, ' ')
-          .replace(/\s+/g, ' ')
-          .trim()
-          .slice(0, 120);
-        const safeFileName = rawBaseName.toLowerCase().endsWith('.mp3') ? rawBaseName : `${rawBaseName || 'audio'}.mp3`;
+            const headerContentType = String(res.headers && res.headers.get ? (res.headers.get('content-type') || '') : '').toLowerCase();
+            if (headerContentType.includes('text/html') || headerContentType.includes('application/json') || headerContentType.includes('text/plain')) {
+              const msg = `Resposta inválida (${headerContentType}) da rota rápida`;
+              console.warn(`[fast-download] ${msg} para "${cleanQuery}".`);
+              return { ok: false, shouldFallback: true, errorType: 'invalid_content', status: res.status, errorMessage: msg };
+            }
 
-        const validation = await validateAndNormalizeAudioBlob(rawBlob, safeFileName);
-        if (!validation.valid) {
-          console.warn(`[fast-download] Validação de áudio falhou para "${cleanQuery}" — fazendo fallback para Soulseek/slskd.`);
-          return null;
-        }
+            const rawBlob = await res.blob();
+            const blobType = String((rawBlob && rawBlob.type) || headerContentType || '').toLowerCase();
+            const isMpegOrAudio = blobType.includes('audio/mpeg') || blobType.includes('audio/mp3') || blobType.includes('audio/') || blobType.includes('application/octet-stream') || !blobType;
+            if (!rawBlob || rawBlob.size < 16 * 1024 || !isMpegOrAudio || blobType.includes('text/html') || blobType.includes('application/json')) {
+              const msg = `Áudio incompleto na rota rápida (size=${rawBlob ? rawBlob.size : 0})`;
+              console.warn(`[fast-download] ${msg} para "${cleanQuery}".`);
+              return { ok: false, shouldFallback: true, errorType: 'invalid_audio', status: res.status, errorMessage: msg };
+            }
 
-        const finalMime = validation.mimeType || 'audio/mpeg';
-        const audioFile = new File([validation.typedBlob], safeFileName, { type: finalMime });
-        const blobUrl = URL.createObjectURL(audioFile);
+            const rawBaseName = `${cleanQuery}.mp3`
+              .replace(/[<>:"/\\|?*\x00-\x1F]+/g, ' ')
+              .replace(/\s+/g, ' ')
+              .trim()
+              .slice(0, 120);
+            const safeFileName = rawBaseName.toLowerCase().endsWith('.mp3') ? rawBaseName : `${rawBaseName || 'audio'}.mp3`;
 
-        let meta = {};
-        try {
-          meta = await parseAudioMetadata(audioFile);
-        } catch (_) {}
+            const validation = await validateAndNormalizeAudioBlob(rawBlob, safeFileName);
+            if (!validation.valid) {
+              const msg = validation.reason || 'Áudio inválido recebido da rota rápida';
+              console.warn(`[fast-download] ${msg} para "${cleanQuery}".`);
+              return { ok: false, shouldFallback: true, errorType: 'invalid_audio', status: res.status, errorMessage: msg };
+            }
 
-        return {
-          blob: validation.typedBlob,
-          audioFile,
-          blobUrl,
-          endpoint: fastUrl,
-          fileName: safeFileName,
-          meta,
-          fromFastRoute: true
-        };
-      } catch (err) {
-        const reason = err && err.name === 'AbortError' ? 'timeout' : (err && err.message ? err.message : 'erro de rede');
-        console.warn(`[fast-download] Falhou (${reason}) para "${cleanQuery}" — fazendo fallback para Soulseek/slskd.`);
-        return null;
+            const finalMime = (headerContentType.includes('audio/mpeg') || blobType.includes('audio/mpeg'))
+              ? 'audio/mpeg'
+              : (validation.mimeType || 'audio/mpeg');
+            const audioFile = new File([validation.typedBlob], safeFileName, { type: finalMime });
+
+            let meta = {};
+            try {
+              meta = await parseAudioMetadata(audioFile);
+            } catch (_) {}
+
+            return {
+              ok: true,
+              status: res.status,
+              result: {
+                blob: validation.typedBlob,
+                audioFile,
+                endpoint: fastUrl,
+                fileName: safeFileName,
+                meta,
+                fromFastRoute: true
+              }
+            };
+          } catch (err) {
+            const isTimeout = Boolean(err && (err.name === 'AbortError' || err.name === 'TimeoutError'));
+            const reason = isTimeout ? 'Tempo esgotado na rota rápida (120s)' : (err && err.message ? err.message : 'Erro de rede na rota rápida');
+            console.warn(`[fast-download] Falhou (${reason}) para "${cleanQuery}" — fazendo fallback para Soulseek/slskd.`);
+            return {
+              ok: false,
+              shouldFallback: true,
+              errorType: isTimeout ? 'timeout' : 'network',
+              status: isTimeout ? 504 : 0,
+              errorMessage: reason
+            };
+          } finally {
+            activeFastDownloadRequests.delete(dedupKey);
+          }
+        })();
+
+        activeFastDownloadRequests.set(dedupKey, inflightPromise);
       }
+
+      const outcome = await inflightPromise;
+      if (outcome && outcome.ok && outcome.result && outcome.result.audioFile) {
+        return {
+          ...outcome,
+          result: {
+            ...outcome.result,
+            blobUrl: URL.createObjectURL(outcome.result.audioFile)
+          }
+        };
+      }
+      return outcome;
     }
 
     async function saveSoulseekTrackToAppLibrary(track, blobResult, triggerPhoneFileSave = false) {
@@ -17716,32 +17957,40 @@ const GENRE_ARTISTS = {
       if (!track) return false;
       const displayTitle = extractSoulseekCleanTrackTitle(track) || track.fileBaseName || track.title || 'Música';
       const safeFileName = track.fileBaseName || `${track.artist || 'Soulseek'} - ${track.title || 'Musica'}.${(track.format || 'mp3').toLowerCase()}`;
-
-      // 1. Já está em cache offline ou na biblioteca do aparelho?
-      const cached = await findCachedOfflineSoulseekTrack(track);
-      if (cached) {
-        showToast(`📱 Salvando "${displayTitle}" no celular (Downloads)...`);
-        const nativeP = getTrackNativeOfflinePath(cached) || cached.nativeAudioPath || (isLocalFileUri(cached.audioUrl) ? cached.audioUrl : '');
-        if (nativeP && window.AndroidTorrentBridge && typeof window.AndroidTorrentBridge.copyLocalFileToPublicDownloads === 'function') {
-          const res = window.AndroidTorrentBridge.copyLocalFileToPublicDownloads(nativeP, safeFileName);
-          if (res) return true;
-        }
-        const idbRecord = await getAudioBlobFromIDB(cached.id || track.id);
-        if (idbRecord && idbRecord.blob) {
-          const ok = await exportBlobToDeviceDownloads(idbRecord.blob, safeFileName);
-          if (ok) return true;
-        }
-      }
-
-      // 2. Prioridade principal: tenta a rota rápida antes do fallback Soulseek/slskd
       const fastQuery = (typeof buildCleanSoulseekQueryFromYouTube === 'function' ? buildCleanSoulseekQueryFromYouTube(track) : '')
         || [track.artist, track.title].filter(Boolean).join(' - ')
         || displayTitle;
-      if (fastQuery && fastQuery.length >= 2) {
-        showToast(`⚡ Baixando "${displayTitle}" (rota rápida)...`);
-        const fastRes = await fetchAudioViaFastDownloadRoute(fastQuery, track, { timeoutMs: 25000 });
-        if (fastRes && fastRes.blobUrl) {
-          try {
+      const phoneDedupKey = String(track.slskFilename || track.id || fastQuery || displayTitle).trim().toLowerCase();
+
+      if (activeSoulseekPhoneDownloads.has(phoneDedupKey)) {
+        showToast(`⬇️ Download de "${displayTitle}" já está em andamento...`);
+        return activeSoulseekPhoneDownloads.get(phoneDedupKey);
+      }
+
+      const taskPromise = (async () => {
+        // 1. Já está em cache offline ou na biblioteca do aparelho?
+        const cached = await findCachedOfflineSoulseekTrack(track);
+        if (cached) {
+          showToast(`📱 Salvando "${displayTitle}" no celular (Downloads)...`);
+          const nativeP = getTrackNativeOfflinePath(cached) || cached.nativeAudioPath || (isLocalFileUri(cached.audioUrl) ? cached.audioUrl : '');
+          if (nativeP && window.AndroidTorrentBridge && typeof window.AndroidTorrentBridge.copyLocalFileToPublicDownloads === 'function') {
+            const res = window.AndroidTorrentBridge.copyLocalFileToPublicDownloads(nativeP, safeFileName);
+            if (res) return true;
+          }
+          const idbRecord = await getAudioBlobFromIDB(cached.id || track.id);
+          if (idbRecord && idbRecord.blob) {
+            const ok = await exportBlobToDeviceDownloads(idbRecord.blob, safeFileName);
+            if (ok) return true;
+          }
+        }
+
+        // 2. Prioridade principal: tenta a rota rápida (30s conexão/leitura, até 120s 1ª extração)
+        let fastErrorMsg = '';
+        if (fastQuery && fastQuery.length >= 2) {
+          showToast(`⚡ Baixando "${displayTitle}" (rota rápida)...`);
+          const fastOutcome = await fetchAudioViaFastDownloadRoute(fastQuery, track, { timeoutMs: 120000 });
+          if (fastOutcome && fastOutcome.ok && fastOutcome.result && fastOutcome.result.blobUrl) {
+            const fastRes = fastOutcome.result;
             const fastTrack = {
               ...track,
               format: 'MP3 • audio/mpeg',
@@ -17753,46 +18002,58 @@ const GENRE_ARTISTS = {
               showToast(`✅ "${savedFast.title}" salvo no celular!`);
               return true;
             }
-          } catch (saveErr) {
-            console.warn('[fast-download] Erro ao salvar no celular, seguindo fallback Soulseek:', saveErr);
+            showToast(`⚠️ Não foi possível salvar "${displayTitle}" no aparelho.`);
+            return false;
+          }
+          fastErrorMsg = (fastOutcome && fastOutcome.errorMessage) ? fastOutcome.errorMessage : '';
+          if (!fastOutcome || !fastOutcome.shouldFallback) {
+            showToast(`⚠️ ${fastErrorMsg || 'Não foi possível concluir o download rápido.'}`);
+            return false;
           }
         }
-      }
 
-      // 3. Fallback: se a rota rápida falhar, precisa baixar do Soulseek/slskd
-      if (!track.slskFilename) {
-        showToast('❌ Não foi possível baixar agora. Tente novamente.');
-        return false;
-      }
-
-      showToast(`⏳ Baixando "${displayTitle}" na rede Soulseek para o celular...`);
-
-      const slskKey = String(track.slskFilename).trim();
-      let bgTask = activeSoulseekBgDownloads.get(slskKey);
-      if (!bgTask) {
-        bgTask = startSoulseekBackgroundCacheDownload(track, { silent: false });
-      }
-
-      try {
-        const savedTrack = await bgTask;
-        if (savedTrack) {
-          if (savedTrack.nativeAudioPath && window.AndroidTorrentBridge && typeof window.AndroidTorrentBridge.copyLocalFileToPublicDownloads === 'function') {
-            window.AndroidTorrentBridge.copyLocalFileToPublicDownloads(savedTrack.nativeAudioPath, safeFileName);
-          } else {
-            const idbRecord = await getAudioBlobFromIDB(savedTrack.id);
-            if (idbRecord && idbRecord.blob) {
-              await exportBlobToDeviceDownloads(idbRecord.blob, safeFileName);
-            }
-          }
-          return true;
-        } else {
-          showToast(`⏳ O Soulseek iniciou a transferência de "${displayTitle}". Acompanhe na aba Offline.`);
+        // 3. Fallback somente em erro HTTP/timeout real da rota rápida
+        if (!track.slskFilename) {
+          showToast(`❌ ${fastErrorMsg || 'Rota rápida indisponível no momento. Tente novamente.'}`);
           return false;
         }
-      } catch (err) {
-        console.warn('Erro em downloadSoulseekAudioToPhone:', err);
-        showToast(`⏳ Transferência em andamento no servidor Soulseek. Você pode acompanhar na aba Offline.`);
-        return false;
+
+        showToast(`⏳ Baixando "${displayTitle}" na rede Soulseek para o celular...`);
+
+        const slskKey = String(track.slskFilename).trim();
+        let bgTask = activeSoulseekBgDownloads.get(slskKey);
+        if (!bgTask) {
+          bgTask = startSoulseekBackgroundCacheDownload(track, { silent: false, skipFastRoute: true });
+        }
+
+        try {
+          const savedTrack = await bgTask;
+          if (savedTrack) {
+            if (savedTrack.nativeAudioPath && window.AndroidTorrentBridge && typeof window.AndroidTorrentBridge.copyLocalFileToPublicDownloads === 'function') {
+              window.AndroidTorrentBridge.copyLocalFileToPublicDownloads(savedTrack.nativeAudioPath, safeFileName);
+            } else {
+              const idbRecord = await getAudioBlobFromIDB(savedTrack.id);
+              if (idbRecord && idbRecord.blob) {
+                await exportBlobToDeviceDownloads(idbRecord.blob, safeFileName);
+              }
+            }
+            return true;
+          } else {
+            showToast(`⏳ O Soulseek iniciou a transferência de "${displayTitle}". Acompanhe na aba Offline.`);
+            return false;
+          }
+        } catch (err) {
+          console.warn('Erro em downloadSoulseekAudioToPhone:', err);
+          showToast(`⏳ Transferência em andamento no servidor Soulseek. Você pode acompanhar na aba Offline.`);
+          return false;
+        }
+      })();
+
+      activeSoulseekPhoneDownloads.set(phoneDedupKey, taskPromise);
+      try {
+        return await taskPromise;
+      } finally {
+        activeSoulseekPhoneDownloads.delete(phoneDedupKey);
       }
     }
 
@@ -18159,27 +18420,33 @@ const GENRE_ARTISTS = {
         }
 
         try {
-          // 0. Prioridade principal: rota rápida (/fast-download?q=...) com fallback automático para slskd
-          const fastQuery = (track.artist && track.title && !String(track.artist).toLowerCase().includes('soulseek') && track.artist !== track.slskUsername)
-            ? `${track.artist} - ${track.title}`
-            : displayTitle;
-          const fastResult = await fetchAudioViaFastDownloadRoute(fastQuery, track, { timeoutMs: 22000 });
-          if (fastResult && fastResult.blobUrl) {
-            const fastTrack = {
-              ...track,
-              format: 'MP3 • audio/mpeg',
-              bitrate: 'audio/mpeg'
-            };
-            const savedTrack = await saveSoulseekTrackToAppLibrary(fastTrack, fastResult, false);
-            updateSoulseekCardOfflineBadgeInDom(track.slskFilename);
-            showToast(`💾 "${savedTrack.title}" salvo no cache offline (aba Offline)!`);
-            return savedTrack;
+          // 0. Prioridade principal: rota rápida (/fast-download?q=...) com fallback automático apenas em erro HTTP/timeout real
+          if (!options.skipFastRoute) {
+            const fastQuery = (track.artist && track.title && !String(track.artist).toLowerCase().includes('soulseek') && track.artist !== track.slskUsername)
+              ? `${track.artist} - ${track.title}`
+              : displayTitle;
+            const fastOutcome = await fetchAudioViaFastDownloadRoute(fastQuery, track, { timeoutMs: 120000 });
+            if (fastOutcome && fastOutcome.ok && fastOutcome.result && fastOutcome.result.blobUrl) {
+              const fastResult = fastOutcome.result;
+              const fastTrack = {
+                ...track,
+                format: 'MP3 • audio/mpeg',
+                bitrate: 'audio/mpeg'
+              };
+              const savedTrack = await saveSoulseekTrackToAppLibrary(fastTrack, fastResult, false);
+              updateSoulseekCardOfflineBadgeInDom(track.slskFilename);
+              showToast(`💾 "${savedTrack.title}" salvo no cache offline (aba Offline)!`);
+              return savedTrack;
+            }
+            if (fastOutcome && !fastOutcome.shouldFallback) {
+              return null;
+            }
           }
 
           // 1. Fallback: dispara POST no servidor slskd em segundo plano
           const postRes = await soulseekHttpFetch(endpoint, {
             method: 'POST',
-            timeoutMs: 12000,
+            timeoutMs: 30000,
             headers: {
               'Content-Type': 'application/json',
               'X-API-Key': SLSKD_API_KEY
@@ -18205,7 +18472,7 @@ const GENRE_ARTISTS = {
 
             const statusRes = await soulseekHttpFetch(endpoint, {
               method: 'GET',
-              timeoutMs: 10000,
+              timeoutMs: 30000,
               headers: { 'X-API-Key': SLSKD_API_KEY }
             });
             if (!statusRes.ok) {
@@ -18590,12 +18857,13 @@ const GENRE_ARTISTS = {
         let searchId = null;
 
         try {
-          // 0. Prioridade principal: rota rápida /fast-download?q=... (esperando audio/mpeg)
+          // 0. Prioridade principal: rota rápida /fast-download?q=... (esperando audio/mpeg, até 120s na 1ª extração)
           const fastMsg = `Baixando "${termoLimpo}" (rota rápida)...`;
           showToast(fastMsg);
-          setSoulseekTransferStatus(true, fastMsg, 'Rota rápida • audio/mpeg');
-          const fastResult = await fetchAudioViaFastDownloadRoute(termoLimpo, ytTrack, { timeoutMs: 25000 });
-          if (fastResult && fastResult.blobUrl) {
+          setSoulseekTransferStatus(true, fastMsg, 'Rota rápida • audio/mpeg (até 120s na 1ª extração)');
+          const fastOutcome = await fetchAudioViaFastDownloadRoute(termoLimpo, ytTrack, { timeoutMs: 120000 });
+          if (fastOutcome && fastOutcome.ok && fastOutcome.result && fastOutcome.result.blobUrl) {
+            const fastResult = fastOutcome.result;
             const fastArtist = termoLimpo.includes(' - ')
               ? termoLimpo.split(' - ')[0].trim()
               : ((ytTrack && (ytTrack.artist || ytTrack.channelTitle)) || 'SoundWave');
@@ -18617,15 +18885,23 @@ const GENRE_ARTISTS = {
             return savedTrack;
           }
 
-          // Fallback automático para o fluxo atual do Soulseek/slskd
+          if (!fastOutcome || !fastOutcome.shouldFallback) {
+            const isolatedFastErr = (fastOutcome && fastOutcome.errorMessage) ? fastOutcome.errorMessage : 'Falha ao processar áudio da rota rápida';
+            setSoulseekTransferError(`Não foi possível baixar "${termoLimpo}"`, isolatedFastErr);
+            showToast(`⚠️ ${isolatedFastErr}`);
+            return null;
+          }
+
+          // Fallback automático para o fluxo atual do Soulseek/slskd somente em erro HTTP/timeout real
+          const fastReason = (fastOutcome && fastOutcome.errorMessage) ? fastOutcome.errorMessage : 'indisponível';
           const toastMsg = `Buscando no Soulseek: ${termoLimpo}...`;
           showToast(toastMsg);
-          setSoulseekTransferStatus(true, toastMsg, 'Rota rápida indisponível — usando Soulseek');
+          setSoulseekTransferStatus(true, toastMsg, `Rota rápida (${fastReason}) — usando Soulseek`);
 
           async function executeSlskSearch(queryToSearch) {
             const postSearchRes = await soulseekHttpFetch(`${getSoulseekApiBaseUrl()}/searches`, {
               method: 'POST',
-              timeoutMs: 12000,
+              timeoutMs: 30000,
               headers: headers,
               body: JSON.stringify({
                 searchText: queryToSearch,
@@ -18646,7 +18922,7 @@ const GENRE_ARTISTS = {
               await waitAbortableMs(1500, null);
               const getSearchRes = await soulseekHttpFetch(`${getSoulseekApiBaseUrl()}/searches/${encodeURIComponent(sId)}?includeResponses=true`, {
                 method: 'GET',
-                timeoutMs: 10000,
+                timeoutMs: 30000,
                 headers: { 'X-API-Key': SLSKD_API_KEY }
               });
               if (getSearchRes.ok) {
@@ -18733,7 +19009,7 @@ const GENRE_ARTISTS = {
               try {
                 postTransferRes = await soulseekHttpFetch(transferEndpoint, {
                   method: 'POST',
-                  timeoutMs: 12000,
+                  timeoutMs: 30000,
                   headers: headers,
                   body: JSON.stringify([{ filename: cand.slskFilename, size: cand.slskSize || 0 }])
                 });
@@ -18760,7 +19036,7 @@ const GENRE_ARTISTS = {
                 try {
                   statusRes = await soulseekHttpFetch(transferEndpoint, {
                     method: 'GET',
-                    timeoutMs: 10000,
+                    timeoutMs: 30000,
                     headers: { 'X-API-Key': SLSKD_API_KEY }
                   });
                 } catch (_) {
@@ -18869,7 +19145,7 @@ const GENRE_ARTISTS = {
             }).catch(() => {});
           }
           const hasNativeHttp = Boolean(window.AndroidTorrentBridge && typeof window.AndroidTorrentBridge.httpRequestNativeAsync === 'function');
-          const errMsg = `${err && err.message ? err.message : 'Erro de rede na porta 5032'} [v1.6.6 | bridge=${hasNativeHttp ? 'ok' : 'no'}]`;
+          const errMsg = `${err && err.message ? err.message : 'Erro de rede na porta 5032'} [v1.6.8 | bridge=${hasNativeHttp ? 'ok' : 'no'}]`;
           setSoulseekTransferError(`Não foi possível puxar "${termoLimpo}"`, errMsg);
           console.warn('Erro ao baixar música do YouTube via Soulseek:', err);
           showToast(`⚠️ ${errMsg}`);
@@ -19493,10 +19769,11 @@ const GENRE_ARTISTS = {
         ? ytCleanDisplay.artist
         : (track.artist || 'Artista').replace(/\s*-\s*Topic$/i, '').replace(/VEVO$/i, '').trim();
       const channelOrArtistLabel = rawArtist || 'Artista';
-      const albumLabel = (!isYouTubeVideo && track.album && track.album !== track.title && track.album !== 'Pasta Raiz') ? ` • ${track.album}` : '';
+      const ytAlbumLabel = (isYouTubeVideo && track.isYouTubeMusicAudio && track.albumName && track.albumName !== displayTrackTitle) ? ` • ${track.albumName}` : '';
+      const albumLabel = (!isYouTubeVideo && track.album && track.album !== track.title && track.album !== 'Pasta Raiz') ? ` • ${track.album}` : ytAlbumLabel;
       const durationLabel = (track.duration && track.duration > 0) ? ` • ${formatTime(track.duration)}` : '';
 
-      // Construir selos visuais diferenciando VÍDEO YOUTUBE, ARQUIVOS DE ÁUDIO / SOULSEEK e CACHE OFFLINE NO APP
+      // Construir selos visuais diferenciando YOUTUBE MUSIC (Áudio), VÍDEO YOUTUBE, SOULSEEK e CACHE OFFLINE NO APP
       const isSoulseekAppOffline = isSoulseekAppOfflineTrack(track);
       let badgesHtml = '';
       if (!isLocalTrack || isSoulseekAppOffline) {
@@ -19516,6 +19793,12 @@ const GENRE_ARTISTS = {
           }
           const fmtTag = dedupedParts.length > 0 ? `Offline • ${dedupedParts[0]}` : 'Offline no App';
           tags.push(`<span class="tag-pill" style="font-size:0.62rem;background:var(--accent-soft);color:var(--accent-cyan);border:1px solid var(--accent-border);font-weight:700;">${escapeHtml(fmtTag)}</span>`);
+        } else if (isYouTubeVideo) {
+          if (track.isYouTubeMusicAudio) {
+            tags.push(`<span class="tag-pill" style="font-size:0.62rem;background:rgba(29,185,84,0.14);color:#34D399;border:1px solid rgba(29,185,84,0.3);font-weight:700;">YouTube Music</span>`);
+          } else if (track.isYouTubeVideoClip) {
+            tags.push(`<span class="tag-pill" style="font-size:0.62rem;background:rgba(255,255,255,0.06);color:var(--text-dim);border:1px solid rgba(255,255,255,0.08);font-weight:600;">Vídeo / Clipe</span>`);
+          }
         } else if (!isYouTubeVideo) {
           if (track.source) {
             tags.push(`<span class="tag-pill" style="font-size:0.62rem;background:rgba(255,255,255,0.06);color:var(--text-muted);font-weight:600;">${escapeHtml(track.source)}</span>`);
@@ -26807,8 +27090,7 @@ const GENRE_ARTISTS = {
 
         try {
           const isColetaneaMode = AppState.youtubeFilterMode === 'coletanea';
-          const isIntl = INTERNATIONAL_GENRES.has(String(genre || '').toLowerCase());
-          const suffix = isColetaneaMode ? 'playlist mix' : (isIntl ? 'official' : 'oficial');
+          const suffix = isColetaneaMode ? 'playlist mix' : '';
           const artists = getRandomArtistsForGenre(genre, 5);
           const genreHint = GENRE_QUERY_HINTS[String(genre || '').toLowerCase()] || genre;
 
@@ -27027,8 +27309,7 @@ const GENRE_ARTISTS = {
           let rawCollected = [];
 
           if (hasCuratedList) {
-            const isIntl = INTERNATIONAL_MOMENTS.has(mLower);
-            const suffix = isColetaneaMode ? 'playlist mix' : (isIntl ? 'official' : 'oficial');
+            const suffix = isColetaneaMode ? 'playlist mix' : '';
             const artists = getRandomArtistsForMoment(momentKey, 5);
             const vibeHint = MOMENT_QUERY_HINTS[mLower] || (selectedVibeQuery || momentKey).split(' ').slice(0, 3).join(' ');
 

@@ -1,8 +1,8 @@
 {
-  "versionCode": 27,
-  "versionName": "1.6.6",
-  "releaseName": "SoundWave v1.6.6",
+  "versionCode": 29,
+  "versionName": "1.6.8",
+  "releaseName": "SoundWave v1.6.8",
   "releaseDate": "2026-12-29",
-  "changelog": "• Rota rápida /fast-download configurada como prioridade principal para downloads de áudio (audio/mpeg)\n• Fallback automático e silencioso para o fluxo atual do Soulseek/slskd em caso de falha, timeout ou erro HTTP (como 502)\n• Compatibilidade total preservada com player, fila, histórico e biblioteca offline",
+  "changelog": "• Busca de músicas integrada diretamente ao YouTube Music (faixas de áudio de estúdio limpas, sem introdução ou efeitos sonoros de videoclipe)\n• Remoção do sufixo 'música oficial' nas buscas individuais e ranqueamento automático priorizando faixas de áudio sobre Clipe Oficial / Official Video\n• Melhoria na exibição com álbum e identificação clara de faixas do YouTube Music",
   "apkName": "soundwave-pwa/soundwave.apk"
 }

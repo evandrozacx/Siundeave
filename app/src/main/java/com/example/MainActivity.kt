@@ -386,9 +386,10 @@ class MainActivity : ComponentActivity() {
 
   private val lanFetchHttpClient =
       okHttpClient.newBuilder()
-          .connectTimeout(12, TimeUnit.SECONDS)
-          .readTimeout(60, TimeUnit.SECONDS)
-          .writeTimeout(15, TimeUnit.SECONDS)
+          .connectTimeout(30, TimeUnit.SECONDS)
+          .readTimeout(120, TimeUnit.SECONDS)
+          .writeTimeout(30, TimeUnit.SECONDS)
+          .callTimeout(130, TimeUnit.SECONDS)
           .followRedirects(true)
           .build()
 
@@ -403,10 +404,10 @@ class MainActivity : ComponentActivity() {
           .dispatcher(slskdDispatcher)
           .connectionPool(okhttp3.ConnectionPool(8, 20, TimeUnit.SECONDS))
           .protocols(listOf(okhttp3.Protocol.HTTP_1_1))
-          .connectTimeout(6, TimeUnit.SECONDS)
-          .readTimeout(9, TimeUnit.SECONDS)
-          .writeTimeout(6, TimeUnit.SECONDS)
-          .callTimeout(10, TimeUnit.SECONDS)
+          .connectTimeout(30, TimeUnit.SECONDS)
+          .readTimeout(30, TimeUnit.SECONDS)
+          .writeTimeout(30, TimeUnit.SECONDS)
+          .callTimeout(35, TimeUnit.SECONDS)
           .retryOnConnectionFailure(true)
           .followRedirects(true)
           .build()
@@ -429,6 +430,7 @@ class MainActivity : ComponentActivity() {
   }
 
   private val ytSearchCache = ConcurrentHashMap<String, Pair<Long, String>>()
+  private val ytMusicSongSearchCache = ConcurrentHashMap<String, Pair<Long, String>>()
   private val ytTopAlbumsCache = ConcurrentHashMap<String, Pair<Long, String>>()
   private val ytAlbumSearchCache = ConcurrentHashMap<String, Pair<Long, String>>()
   private val ytAlbumDetailCache = ConcurrentHashMap<String, Pair<Long, String>>()
@@ -2353,13 +2355,13 @@ class MainActivity : ComponentActivity() {
             resultJson.put("errorType", "INVALID_REQUEST")
             resultJson.put("error", "URL ou método HTTP inválido")
           } else {
-            val clampedTimeout = timeoutMs.coerceIn(3500, 12000).toLong()
+            val clampedTimeout = timeoutMs.coerceIn(3500, 120_000).toLong()
             val reqClient =
                 slskdHttpClient.newBuilder()
-                    .connectTimeout(clampedTimeout.coerceAtMost(6000L), TimeUnit.MILLISECONDS)
+                    .connectTimeout(clampedTimeout.coerceAtMost(30_000L), TimeUnit.MILLISECONDS)
                     .readTimeout(clampedTimeout, TimeUnit.MILLISECONDS)
-                    .writeTimeout(clampedTimeout.coerceAtMost(6000L), TimeUnit.MILLISECONDS)
-                    .callTimeout(clampedTimeout + 1500L, TimeUnit.MILLISECONDS)
+                    .writeTimeout(clampedTimeout.coerceAtMost(30_000L), TimeUnit.MILLISECONDS)
+                    .callTimeout(clampedTimeout + 5000L, TimeUnit.MILLISECONDS)
                     .build()
 
             stage = "build_req"
@@ -3738,6 +3740,167 @@ class MainActivity : ComponentActivity() {
           val quotedCb = JSONObject.quote(callbackId)
           webView?.evaluateJavascript(
               "if (window.onYouTubeAlbumsSearchLoaded) { window.onYouTubeAlbumsSearchLoaded($quotedCb, $quotedBody); }",
+              null)
+        }
+      }
+    }
+
+    @JavascriptInterface
+    fun searchYouTubeMusicSongsAsync(query: String, callbackId: String) {
+      lifecycleScope.launch(Dispatchers.IO) {
+        val cleanQuery = query.trim()
+        val cacheKey = cleanQuery.lowercase()
+        val now = System.currentTimeMillis()
+        val cached = if (cacheKey.length >= 2) ytMusicSongSearchCache[cacheKey] else null
+        if (cached != null && (now - cached.first) < 15 * 60_000L) {
+          withContext(Dispatchers.Main) {
+            val quotedBody = JSONObject.quote(cached.second)
+            val quotedCb = JSONObject.quote(callbackId)
+            webView?.evaluateJavascript(
+                "if (window.onYouTubeMusicSongsLoaded) { window.onYouTubeMusicSongsLoaded($quotedCb, $quotedBody); }",
+                null)
+          }
+          return@launch
+        }
+
+        val outArr = org.json.JSONArray()
+        val seenIds = mutableSetOf<String>()
+
+        fun parseSongRenderersFromRoot(root: JSONObject?) {
+          if (root == null) return
+          val items = mutableListOf<JSONObject>()
+          findMusicObjectsByKey(root, "musicResponsiveListItemRenderer", items)
+          for (tr in items) {
+            if (outArr.length() >= 22) break
+            val playWatch = tr.optJSONObject("overlay")
+                ?.optJSONObject("musicItemThumbnailOverlayRenderer")
+                ?.optJSONObject("content")
+                ?.optJSONObject("musicPlayButtonRenderer")
+                ?.optJSONObject("playNavigationEndpoint")
+                ?.optJSONObject("watchEndpoint")
+            val flexCols = tr.optJSONArray("flexColumns")
+            val col0TextObj = flexCols?.optJSONObject(0)?.optJSONObject("musicResponsiveListItemFlexColumnRenderer")?.optJSONObject("text")
+            val col0NavWatch = col0TextObj?.optJSONArray("runs")?.optJSONObject(0)?.optJSONObject("navigationEndpoint")?.optJSONObject("watchEndpoint")
+
+            val videoId = tr.optJSONObject("playlistItemData")?.optString("videoId")?.takeIf { it.isNotEmpty() }
+                ?: playWatch?.optString("videoId")?.takeIf { it.isNotEmpty() }
+                ?: col0NavWatch?.optString("videoId")?.takeIf { it.isNotEmpty() }
+                ?: ""
+            if (videoId.length != 11 || seenIds.contains(videoId)) continue
+
+            val videoType = playWatch
+                ?.optJSONObject("watchEndpointMusicSupportedConfigs")
+                ?.optJSONObject("watchEndpointMusicConfig")
+                ?.optString("musicVideoType")
+                ?.takeIf { it.isNotEmpty() }
+                ?: col0NavWatch
+                    ?.optJSONObject("watchEndpointMusicSupportedConfigs")
+                    ?.optJSONObject("watchEndpointMusicConfig")
+                    ?.optString("musicVideoType")
+                ?: ""
+
+            val title = extractInnerTubeRunsText(col0TextObj)
+            if (title.isEmpty()) continue
+
+            val col1Obj = flexCols?.optJSONObject(1)?.optJSONObject("musicResponsiveListItemFlexColumnRenderer")?.optJSONObject("text")
+            val col1Runs = col1Obj?.optJSONArray("runs")
+            var artist = ""
+            var album = ""
+            var durSecs = 0
+            val fallbackArtists = mutableListOf<String>()
+            if (col1Runs != null) {
+              for (i in 0 until col1Runs.length()) {
+                val r = col1Runs.optJSONObject(i) ?: continue
+                val txt = r.optString("text", "").trim()
+                if (txt.isEmpty() || txt == "•" || txt == "·" || txt == "-") continue
+                val tl = txt.lowercase()
+                if (tl == "música" || tl == "musica" || tl == "song" || tl == "vídeo" || tl == "video" || tl == "ep" || tl == "single" || tl == "álbum" || tl == "album") continue
+                if (Regex("^\\d{1,2}:\\d{2}(?::\\d{2})?$").matches(txt)) {
+                  if (durSecs == 0) durSecs = parseHumanDurationToSeconds(txt)
+                  continue
+                }
+                if (tl.contains("tocou") || tl.contains("plays") || tl.contains("visualiza") || tl.contains("views") || tl.contains("ouvintes")) {
+                  continue
+                }
+                val browseId = r.optJSONObject("navigationEndpoint")?.optJSONObject("browseEndpoint")?.optString("browseId") ?: ""
+                if (browseId.startsWith("MPREb_")) {
+                  if (album.isEmpty()) album = txt
+                  continue
+                }
+                if (browseId.startsWith("UC")) {
+                  artist = if (artist.isEmpty()) txt else "$artist, $txt"
+                  continue
+                }
+                fallbackArtists.add(txt)
+              }
+            }
+            if (artist.isEmpty() && fallbackArtists.isNotEmpty()) {
+              artist = fallbackArtists.first()
+              if (album.isEmpty() && fallbackArtists.size >= 2) {
+                album = fallbackArtists[1]
+              }
+            }
+            if (durSecs == 0) {
+              val fixedCols = tr.optJSONArray("fixedColumns")
+              val durText = extractInnerTubeRunsText(fixedCols?.optJSONObject(0)?.optJSONObject("musicResponsiveListItemFixedColumnRenderer")?.optJSONObject("text"))
+              durSecs = parseHumanDurationToSeconds(durText)
+            }
+
+            val thumbs = tr.optJSONObject("thumbnail")?.optJSONObject("musicThumbnailRenderer")?.optJSONObject("thumbnail")?.optJSONArray("thumbnails")
+            val thumbUrl = pickBestInnerTubeThumbUrl(thumbs).ifEmpty { "https://i.ytimg.com/vi/$videoId/hqdefault.jpg" }
+            val isAtv = videoType == "MUSIC_VIDEO_TYPE_ATV" || (!videoType.contains("OMV") && !videoType.contains("UGC") && videoType.isNotEmpty())
+
+            seenIds.add(videoId)
+            outArr.put(JSONObject().apply {
+              put("videoId", videoId)
+              put("title", title)
+              put("channelTitle", artist.ifEmpty { "YouTube Music" })
+              put("artist", artist.ifEmpty { "YouTube Music" })
+              put("album", album)
+              put("thumbnailUrl", thumbUrl)
+              put("duration", durSecs)
+              put("musicVideoType", videoType)
+              put("isAudioTrack", isAtv || videoType.isEmpty())
+              put("source", "YouTube Music")
+            })
+          }
+        }
+
+        if (cleanQuery.length >= 2) {
+          try {
+            // Filtro "Músicas" no YouTube Music (retorna MUSIC_VIDEO_TYPE_ATV — áudio de estúdio limpo sem introdução de clipe)
+            val root = postYouTubeMusicInnerTube(
+                "search",
+                JSONObject().apply {
+                  put("query", cleanQuery)
+                  put("params", "EgWKAQIIAWoKEAMQBBAJEAoQBQ%3D%3D")
+                })
+            parseSongRenderersFromRoot(root)
+
+            // Fallback dentro do YouTube Music se o filtro estrito vier vazio
+            if (outArr.length() == 0) {
+              val fallbackRoot = postYouTubeMusicInnerTube(
+                  "search",
+                  JSONObject().apply {
+                    put("query", cleanQuery)
+                  })
+              parseSongRenderersFromRoot(fallbackRoot)
+            }
+          } catch (e: Exception) {
+            Log.w("SoundWaveYTMusic", "Error searching YouTube Music songs: ${e.message}")
+          }
+        }
+
+        val jsonOut = outArr.toString()
+        if (outArr.length() > 0 && cacheKey.length >= 2) {
+          if (ytMusicSongSearchCache.size > 120) ytMusicSongSearchCache.clear()
+          ytMusicSongSearchCache[cacheKey] = System.currentTimeMillis() to jsonOut
+        }
+        withContext(Dispatchers.Main) {
+          val quotedBody = JSONObject.quote(jsonOut)
+          val quotedCb = JSONObject.quote(callbackId)
+          webView?.evaluateJavascript(
+              "if (window.onYouTubeMusicSongsLoaded) { window.onYouTubeMusicSongsLoaded($quotedCb, $quotedBody); }",
               null)
         }
       }
@@ -6315,10 +6478,15 @@ class MainActivity : ComponentActivity() {
               }
 
               try {
+                val acceptHeader = if (targetUrl.contains("/fast-download", ignoreCase = true)) {
+                  "audio/mpeg, audio/*;q=0.9, */*;q=0.8"
+                } else {
+                  "*/*"
+                }
                 val reqBuilder = Request.Builder()
                     .url(targetUrl)
                     .header("User-Agent", "Mozilla/5.0 (Linux; Android 14) SoundWave/2.0")
-                    .header("Accept", "*/*")
+                    .header("Accept", acceptHeader)
                 val apiKey = request.url.getQueryParameter("apiKey")
                 if (!apiKey.isNullOrEmpty()) {
                   reqBuilder.header("X-API-Key", apiKey)
