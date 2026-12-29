@@ -1,8 +1,8 @@
 {
-  "versionCode": 17,
-  "versionName": "1.5.3",
-  "releaseName": "SoundWave v1.5.3",
+  "versionCode": 18,
+  "versionName": "1.5.4",
+  "releaseName": "SoundWave v1.5.4",
   "releaseDate": "2026-12-28",
-  "changelog": "• Redução drástica de aquecimento e consumo de GPU/bateria (remoção de filtros blur pesados em tempo real e pausa real de animações e do WebView quando o app vai para segundo plano)\n• Desativação do loop de renderização oculto do visualizador em tela cheia\n• Proteção anti-loop no Modo TV para tablets (prioridade de processo estável, scroll leve e modo de proteção automático caso o sistema gráfico reinicie)",
+  "changelog": "• Correção do seletor de Tema (Escuro / Claro) e Cor Principal em Configurações para sincronizar e responder aos toques corretamente\n• Ajuste visual no mini-player do modo claro para evitar transparência sobre o conteúdo atrás",
   "apkName": "soundwave-pwa/soundwave.apk"
 }

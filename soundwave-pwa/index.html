@@ -4937,19 +4937,25 @@
       flex-shrink: 0;
     }
     .theme-seg-btn {
-      min-height: 36px;
-      padding: 6px 14px;
+      min-height: 44px;
+      min-width: 68px;
+      padding: 8px 16px;
       border-radius: 999px;
       border: none;
       background: transparent;
       color: var(--text-muted);
-      font-size: 0.78rem;
+      font-size: 0.8rem;
       font-weight: 600;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 5px;
+      pointer-events: auto;
       transition: background 0.18s ease, color 0.18s ease;
+    }
+    body.light-theme .theme-seg-btn:not(.active) {
+      color: #334155;
     }
     .theme-seg-btn.active {
       background: var(--accent-blue);
@@ -5206,7 +5212,7 @@
       color: var(--accent-cyan);
     }
     body.light-theme .bottom-player {
-      background: rgba(255, 255, 255, 0.97) !important;
+      background: #FFFFFF !important;
       border: 1px solid rgba(15, 23, 42, 0.10) !important;
       box-shadow: 0 10px 26px rgba(15, 23, 42, 0.12) !important;
     }
@@ -8637,8 +8643,8 @@
             </div>
           </div>
           <div class="theme-segmented-control" role="group" aria-label="Tema do aplicativo">
-            <button type="button" id="themeDarkBtn" data-testid="theme_dark_btn" class="theme-seg-btn active">Escuro</button>
-            <button type="button" id="themeLightBtn" data-testid="theme_light_btn" class="theme-seg-btn">Claro</button>
+            <button type="button" id="themeDarkBtn" data-testid="theme_dark_btn" class="theme-seg-btn active" aria-pressed="true">Escuro</button>
+            <button type="button" id="themeLightBtn" data-testid="theme_light_btn" class="theme-seg-btn" aria-pressed="false">Claro</button>
           </div>
         </div>
         <div class="settings-block-pad">
@@ -8874,11 +8880,11 @@
             </div>
             <div style="min-width:0;flex:1;">
               <h3 class="settings-row-title">Versão do Aplicativo</h3>
-              <p id="settingsAppVersionDesc" class="settings-row-desc">SoundWave v1.5.3 (Build 17)</p>
+              <p id="settingsAppVersionDesc" class="settings-row-desc">SoundWave v1.5.4 (Build 18)</p>
             </div>
           </div>
           <button type="button" id="settingsVersionCheckBtn" data-testid="settings_version_check_btn" class="settings-pill-btn" title="Verificar atualizações">
-            <span id="settingsAppVersionText">v1.5.3</span>
+            <span id="settingsAppVersionText">v1.5.4</span>
           </button>
         </div>
       </div>
@@ -10471,16 +10477,16 @@ const GENRE_ARTISTS = {
         } catch (_) {}
       }
       return {
-        versionName: '1.5.3',
-        versionCode: 17,
+        versionName: '1.5.4',
+        versionCode: 18,
         githubRepo: localStorage.getItem('soundwave_github_repo') || 'evandrozacx/Siundeave'
       };
     }
 
     function syncSettingsVersionUI() {
       const vData = getAppVersionData();
-      const vName = vData.versionName || '1.5.3';
-      const vCode = vData.versionCode || 17;
+      const vName = vData.versionName || '1.5.4';
+      const vCode = vData.versionCode || 18;
       const settingsVerText = document.getElementById('settingsAppVersionText');
       if (settingsVerText) {
         settingsVerText.textContent = 'v' + vName;
@@ -10885,6 +10891,11 @@ const GENRE_ARTISTS = {
        Initialize App & LocalStorage
        ===================================================================== */
     function init() {
+      try {
+        if (typeof initAppearanceSettings === 'function') {
+          initAppearanceSettings();
+        }
+      } catch (_) {}
       // Garantir que a tela "Descobrir" seja sempre a tela inicial ao abrir o aplicativo
       document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
       const discPane = document.getElementById('discoverTab');
@@ -13109,6 +13120,9 @@ const GENRE_ARTISTS = {
           }
         }
         if (tabId === 'settingsTab') {
+          if (typeof initAppearanceSettings === 'function') {
+            initAppearanceSettings();
+          }
           if (typeof loadSoulseekSettingsUI === 'function') {
             loadSoulseekSettingsUI();
           }
@@ -15253,7 +15267,7 @@ const GENRE_ARTISTS = {
           window.showAppAlert({
             title: 'Sem conexão com o Soulseek',
             message: `Não foi possível acessar ${getSoulseekApiDisplayUrl()}. Verifique se o servidor está online e acessível.`,
-            detail: `${currentEndpoint}\n${reason}\n[v1.5.3 | bridge=${hasNativeHttp ? 'ok' : 'no'}]`,
+            detail: `${currentEndpoint}\n${reason}\n[v1.5.4 | bridge=${hasNativeHttp ? 'ok' : 'no'}]`,
             tone: 'warning'
           });
         }
@@ -17035,7 +17049,7 @@ const GENRE_ARTISTS = {
             }).catch(() => {});
           }
           const hasNativeHttp = Boolean(window.AndroidTorrentBridge && typeof window.AndroidTorrentBridge.httpRequestNativeAsync === 'function');
-          const errMsg = `${err && err.message ? err.message : 'Erro de rede na porta 5032'} [v1.5.3 | bridge=${hasNativeHttp ? 'ok' : 'no'}]`;
+          const errMsg = `${err && err.message ? err.message : 'Erro de rede na porta 5032'} [v1.5.4 | bridge=${hasNativeHttp ? 'ok' : 'no'}]`;
           setSoulseekTransferError(`Não foi possível puxar "${termoLimpo}"`, errMsg);
           console.warn('Erro ao baixar música do YouTube via Soulseek:', err);
           showToast(`⚠️ ${errMsg}`);
@@ -27562,15 +27576,22 @@ const GENRE_ARTISTS = {
     }
 
     function applyThemeMode(mode) {
-      const isLight = mode === 'light';
+      const isLight = String(mode || '').trim().toLowerCase() === 'light';
       document.body.classList.toggle('light-theme', isLight);
+      document.documentElement.classList.toggle('light-theme', isLight);
       try { localStorage.setItem(THEME_MODE_STORAGE_KEY, isLight ? 'light' : 'dark'); } catch (_) {}
 
       const darkBtn = document.getElementById('themeDarkBtn');
       const lightBtn = document.getElementById('themeLightBtn');
       const desc = document.getElementById('themeModeDesc');
-      if (darkBtn) darkBtn.classList.toggle('active', !isLight);
-      if (lightBtn) lightBtn.classList.toggle('active', isLight);
+      if (darkBtn) {
+        darkBtn.classList.toggle('active', !isLight);
+        darkBtn.setAttribute('aria-pressed', String(!isLight));
+      }
+      if (lightBtn) {
+        lightBtn.classList.toggle('active', isLight);
+        lightBtn.setAttribute('aria-pressed', String(isLight));
+      }
       if (desc) desc.textContent = isLight ? 'Modo claro ativado.' : 'Modo escuro ativado.';
 
       const metaTheme = document.querySelector('meta[name="theme-color"]');
@@ -27583,11 +27604,14 @@ const GENRE_ARTISTS = {
       applyAccentColor(savedAccent, false);
 
       // Refresh mini-player ambient background immediately on theme toggle
-      if (typeof window.extractPlayerAmbientColor === 'function' && typeof modalCoverImg !== 'undefined' && modalCoverImg && modalCoverImg.naturalWidth > 0 && modalCoverImg.style.display !== 'none') {
-        window.extractPlayerAmbientColor(modalCoverImg);
-      } else if (typeof window.resetPlayerAmbientColor === 'function') {
-        window.resetPlayerAmbientColor();
-      }
+      try {
+        const coverEl = document.getElementById('modalCoverImg');
+        if (typeof window.extractPlayerAmbientColor === 'function' && coverEl && coverEl.naturalWidth > 0 && coverEl.style.display !== 'none') {
+          window.extractPlayerAmbientColor(coverEl);
+        } else if (typeof window.resetPlayerAmbientColor === 'function') {
+          window.resetPlayerAmbientColor();
+        }
+      } catch (_) {}
     }
 
     function applyAccentColor(hexInput, persist = true) {
@@ -27650,13 +27674,13 @@ const GENRE_ARTISTS = {
       if (darkBtn) {
         darkBtn.onclick = () => {
           applyThemeMode('dark');
-          showToast('Tema escuro ativado');
+          if (typeof showToast === 'function') showToast('Tema escuro ativado');
         };
       }
       if (lightBtn) {
         lightBtn.onclick = () => {
           applyThemeMode('light');
-          showToast('Tema claro ativado');
+          if (typeof showToast === 'function') showToast('Tema claro ativado');
         };
       }
 
@@ -27665,38 +27689,30 @@ const GENRE_ARTISTS = {
           const color = btn.getAttribute('data-accent-color');
           const name = btn.getAttribute('data-accent-name') || 'Cor';
           applyAccentColor(color, true);
-          showToast(`Cor principal: ${name}`);
+          if (typeof showToast === 'function') showToast(`Cor principal: ${name}`);
         };
       });
 
       const picker = document.getElementById('accentColorPickerInput');
-      if (picker) {
+      if (picker && !picker.dataset.bound) {
+        picker.dataset.bound = '1';
         picker.addEventListener('input', () => {
           applyAccentColor(picker.value, true);
         });
         picker.addEventListener('change', () => {
           applyAccentColor(picker.value, true);
-          showToast(`Cor personalizada aplicada (${picker.value.toUpperCase()})`);
+          if (typeof showToast === 'function') showToast(`Cor personalizada aplicada (${picker.value.toUpperCase()})`);
         });
       }
     }
 
-    // Apply saved theme immediately to avoid flash before DOMContentLoaded
+    window.applyThemeMode = applyThemeMode;
+    window.applyAccentColor = applyAccentColor;
+    window.initAppearanceSettings = initAppearanceSettings;
+
+    // Apply saved theme, controls, and event handlers immediately before first paint
     try {
-      const earlyTheme = localStorage.getItem('soundwave_theme_mode_v1');
-      if (earlyTheme === 'light') document.body.classList.add('light-theme');
-      const earlyAccent = localStorage.getItem('soundwave_accent_color_v1');
-      if (earlyAccent && /^#[0-9a-fA-F]{6}$/.test(earlyAccent)) {
-        const clean = earlyAccent.replace('#', '');
-        const r = parseInt(clean.slice(0, 2), 16);
-        const g = parseInt(clean.slice(2, 4), 16);
-        const b = parseInt(clean.slice(4, 6), 16);
-        document.documentElement.style.setProperty('--accent-blue', earlyAccent);
-        document.documentElement.style.setProperty('--accent-cyan', earlyAccent);
-        document.documentElement.style.setProperty('--accent-rgb', `${r}, ${g}, ${b}`);
-        document.documentElement.style.setProperty('--accent-soft', `rgba(${r}, ${g}, ${b}, 0.15)`);
-        document.documentElement.style.setProperty('--accent-border', `rgba(${r}, ${g}, ${b}, 0.36)`);
-      }
+      initAppearanceSettings();
     } catch (_) {}
 
     /* =====================================================================
