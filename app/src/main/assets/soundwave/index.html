@@ -8107,82 +8107,7 @@
 
   <!-- Main Content Area -->
   <main>
-    <!-- TAB 1: INÍCIO (HOMEPAGE) -->
-    <section id="homeTab" class="tab-pane">
-      <div style="margin-bottom:16px;">
-        <h1 style="font-size:1.5rem;font-weight:800;color:#fff;letter-spacing:-0.02em;" id="homeGreetingTitle">Início</h1>
-        <p style="font-size:0.8rem;color:var(--text-muted);margin-top:2px;">Seu resumo musical, artistas e atalhos rápidos</p>
-      </div>
-
-      <!-- Continue Listening Hero -->
-      <div id="homeContinueSection" style="display:none;"></div>
-
-      <!-- Library Quick Stats -->
-      <div class="home-stats-grid" id="homeStatsGrid">
-        <button type="button" class="home-stat-card" id="homeStatFavBtn">
-          <span class="home-stat-value" id="homeStatFavCount">0</span>
-          <span class="home-stat-label">Favoritas</span>
-        </button>
-        <button type="button" class="home-stat-card" id="homeStatOfflineBtn">
-          <span class="home-stat-value" id="homeStatOfflineCount">0</span>
-          <span class="home-stat-label">Offline</span>
-        </button>
-        <button type="button" class="home-stat-card" id="homeStatPlaylistsBtn">
-          <span class="home-stat-value" id="homeStatPlaylistsCount">0</span>
-          <span class="home-stat-label">Playlists</span>
-        </button>
-      </div>
-
-      <!-- Top Artists Horizontal Strip -->
-      <div id="homeTopArtistsSection" style="margin-bottom:22px;display:none;">
-        <div class="section-title-row">
-          <h2 class="section-title" style="display:flex;align-items:center;gap:8px;">
-            <svg class="ui-ico" style="color:var(--accent-cyan);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-            <span id="homeTopArtistsTitle">Seus Artistas</span>
-          </h2>
-          <button type="button" id="homeEditFavArtistsBtn" data-testid="home_edit_fav_artists_btn" style="background:none;border:none;color:var(--accent-cyan);font-size:0.78rem;font-weight:700;cursor:pointer;padding:6px 4px;min-height:36px;">Gerenciar</button>
-        </div>
-        <div class="home-hscroll" id="homeTopArtistsList"></div>
-      </div>
-
-      <!-- Quick Playlists Horizontal Strip -->
-      <div id="homePlaylistsSection" style="margin-bottom:24px;">
-        <div class="section-title-row">
-          <h2 class="section-title" style="display:flex;align-items:center;gap:8px;">
-            <svg class="ui-ico" style="color:var(--text-muted);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
-            Suas Playlists
-          </h2>
-          <button type="button" id="homeSeeAllPlaylistsBtn" style="background:none;border:none;color:var(--accent-cyan);font-size:0.78rem;font-weight:700;cursor:pointer;padding:6px 4px;">Ver todas</button>
-        </div>
-        <div class="home-hscroll" id="homePlaylistsList"></div>
-      </div>
-
-      <!-- Top 3 Most Played Ranking -->
-      <div style="margin-bottom:24px;">
-        <div class="section-title-row">
-          <h2 class="section-title" style="display:flex;align-items:center;gap:8px;">
-            <svg class="ui-ico" style="color:var(--accent-cyan);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
-            Top 3 Mais Ouvidas
-          </h2>
-        </div>
-        <div id="top3RankingList">
-          <!-- Rendered dynamically -->
-        </div>
-      </div>
-
-      <!-- Last 3 Played Tracks -->
-      <div>
-        <div class="section-title-row">
-          <h2 class="section-title" style="display:flex;align-items:center;gap:8px;">
-            <svg class="ui-ico" style="color:var(--text-muted);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-            Últimas 3 Ouvidas
-          </h2>
-        </div>
-        <div id="recentlyPlayedList">
-          <!-- Rendered dynamically -->
-        </div>
-      </div>
-    </section>
+    <!-- Início tab removed per user request -->
 
     <!-- TAB: DESCOBRIR (TELA INICIAL MODERNA EM GRADE DE CARDS - DARK GLASS) -->
     <section id="discoverTab" class="tab-pane active">
@@ -8880,11 +8805,11 @@
             </div>
             <div style="min-width:0;flex:1;">
               <h3 class="settings-row-title">Versão do Aplicativo</h3>
-              <p id="settingsAppVersionDesc" class="settings-row-desc">SoundWave v1.5.4 (Build 18)</p>
+              <p id="settingsAppVersionDesc" class="settings-row-desc">SoundWave v1.5.5 (Build 19)</p>
             </div>
           </div>
           <button type="button" id="settingsVersionCheckBtn" data-testid="settings_version_check_btn" class="settings-pill-btn" title="Verificar atualizações">
-            <span id="settingsAppVersionText">v1.5.4</span>
+            <span id="settingsAppVersionText">v1.5.5</span>
           </button>
         </div>
       </div>
@@ -9449,13 +9374,6 @@
         <path class="ico-filled" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm2.19 12.19L6 18l3.81-8.19L18 6l-3.81 8.19zm-2.19-3.19a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"/>
       </svg>
       <span>Descobrir</span>
-    </button>
-    <button class="bottom-nav-item" data-tab="homeTab" id="navHomeBtn">
-      <svg viewBox="0 0 24 24">
-        <path class="ico-outline" d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1v-9.5z"/>
-        <path class="ico-filled" d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>
-      </svg>
-      <span>Início</span>
     </button>
     <button class="bottom-nav-item" data-tab="localSearchTab" id="navFavBtn">
       <svg viewBox="0 0 24 24">
@@ -10477,16 +10395,16 @@ const GENRE_ARTISTS = {
         } catch (_) {}
       }
       return {
-        versionName: '1.5.4',
-        versionCode: 18,
+        versionName: '1.5.5',
+        versionCode: 19,
         githubRepo: localStorage.getItem('soundwave_github_repo') || 'evandrozacx/Siundeave'
       };
     }
 
     function syncSettingsVersionUI() {
       const vData = getAppVersionData();
-      const vName = vData.versionName || '1.5.4';
-      const vCode = vData.versionCode || 18;
+      const vName = vData.versionName || '1.5.5';
+      const vCode = vData.versionCode || 19;
       const settingsVerText = document.getElementById('settingsAppVersionText');
       if (settingsVerText) {
         settingsVerText.textContent = 'v' + vName;
@@ -11171,6 +11089,7 @@ const GENRE_ARTISTS = {
     /* Renders Tab 1: Início (Continue Listening, Stats, Top Artists, Playlists, Top 3 & Last 3) */
     function renderHomeTab() {
       AppState.homeDirty = false;
+      if (!document.getElementById('homeTab')) return;
       const continueEl = document.getElementById('homeContinueSection');
       const favCountEl = document.getElementById('homeStatFavCount');
       const offCountEl = document.getElementById('homeStatOfflineCount');
@@ -13081,9 +13000,6 @@ const GENRE_ARTISTS = {
         btn.classList.add('active');
         if (targetPane) targetPane.classList.add('active');
 
-        if (tabId === 'homeTab') {
-          renderHomeTab();
-        }
         if (tabId === 'discoverTab') {
           if (typeof window.loadDiscoverSection === 'function') {
             window.loadDiscoverSection(false);
@@ -15267,7 +15183,7 @@ const GENRE_ARTISTS = {
           window.showAppAlert({
             title: 'Sem conexão com o Soulseek',
             message: `Não foi possível acessar ${getSoulseekApiDisplayUrl()}. Verifique se o servidor está online e acessível.`,
-            detail: `${currentEndpoint}\n${reason}\n[v1.5.4 | bridge=${hasNativeHttp ? 'ok' : 'no'}]`,
+            detail: `${currentEndpoint}\n${reason}\n[v1.5.5 | bridge=${hasNativeHttp ? 'ok' : 'no'}]`,
             tone: 'warning'
           });
         }
@@ -17049,7 +16965,7 @@ const GENRE_ARTISTS = {
             }).catch(() => {});
           }
           const hasNativeHttp = Boolean(window.AndroidTorrentBridge && typeof window.AndroidTorrentBridge.httpRequestNativeAsync === 'function');
-          const errMsg = `${err && err.message ? err.message : 'Erro de rede na porta 5032'} [v1.5.4 | bridge=${hasNativeHttp ? 'ok' : 'no'}]`;
+          const errMsg = `${err && err.message ? err.message : 'Erro de rede na porta 5032'} [v1.5.5 | bridge=${hasNativeHttp ? 'ok' : 'no'}]`;
           setSoulseekTransferError(`Não foi possível puxar "${termoLimpo}"`, errMsg);
           console.warn('Erro ao baixar música do YouTube via Soulseek:', err);
           showToast(`⚠️ ${errMsg}`);

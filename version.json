@@ -1,8 +1,8 @@
 {
-  "versionCode": 18,
-  "versionName": "1.5.4",
-  "releaseName": "SoundWave v1.5.4",
+  "versionCode": 19,
+  "versionName": "1.5.5",
+  "releaseName": "SoundWave v1.5.5",
   "releaseDate": "2026-12-28",
-  "changelog": "• Correção do seletor de Tema (Escuro / Claro) e Cor Principal em Configurações para sincronizar e responder aos toques corretamente\n• Ajuste visual no mini-player do modo claro para evitar transparência sobre o conteúdo atrás",
+  "changelog": "• Remoção da aba Início da barra de navegação para deixar o app mais limpo e direto (Descobrir, Favoritos, Offline e Config.)",
   "apkName": "soundwave-pwa/soundwave.apk"
 }
