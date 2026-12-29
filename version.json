@@ -1,8 +1,8 @@
 {
-  "versionCode": 19,
-  "versionName": "1.5.5",
-  "releaseName": "SoundWave v1.5.5",
-  "releaseDate": "2026-12-28",
-  "changelog": "• Remoção da aba Início da barra de navegação para deixar o app mais limpo e direto (Descobrir, Favoritos, Offline e Config.)",
+  "versionCode": 20,
+  "versionName": "1.5.6",
+  "releaseName": "SoundWave v1.5.6",
+  "releaseDate": "2026-12-29",
+  "changelog": "• Mais espaçamento vertical e horizontal na aba Descobrir para o visual respirar melhor\n• Títulos de seção em linha única (ex.: 'Novos lançamentos para você') com botão de atualizar compacto em ícone\n• Fundo sólido na barra de busca fixa, barra inferior e mini-player para evitar texto vazando por trás",
   "apkName": "soundwave-pwa/soundwave.apk"
 }

@@ -256,7 +256,7 @@
       right: 0;
       height: calc(62px + env(safe-area-inset-bottom, 0px));
       padding-bottom: env(safe-area-inset-bottom, 0px);
-      background: rgba(9, 9, 11, 0.98);
+      background: #09090B;
       border-top: 1px solid rgba(255, 255, 255, 0.06);
       display: flex;
       align-items: center;
@@ -890,19 +890,24 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin: 16px 0 12px;
+      gap: 10px;
+      margin: 26px 0 14px;
     }
 
     .section-title {
-      font-size: 1.24rem;
+      font-size: clamp(1.08rem, 4.5vw, 1.22rem);
       font-weight: 800;
-      letter-spacing: -0.02em;
-      line-height: 1.2;
+      letter-spacing: -0.025em;
+      line-height: 1.22;
       color: var(--text-main);
       display: flex;
       align-items: center;
       gap: 8px;
       margin: 0;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .section-count {
@@ -1493,7 +1498,7 @@
       max-width: 680px;
       margin: 0 auto;
       z-index: 1005;
-      background: rgba(20, 20, 26, 0.98);
+      background: #14141A;
       border-radius: 14px;
       border: 1px solid rgba(255, 255, 255, 0.08);
       padding: 8px 10px 10px 8px;
@@ -3240,9 +3245,9 @@
       position: sticky;
       top: 0;
       z-index: 40;
-      background: rgba(9, 9, 11, 0.97);
-      padding: 10px 16px 10px;
-      margin: -10px -16px 6px -16px;
+      background: #09090B;
+      padding: 10px 16px 12px;
+      margin: -10px -16px 8px -16px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.06);
     }
 
@@ -5092,7 +5097,7 @@
 
     /* Descobrir: busca fixa, título e Meu Momento */
     body.light-theme .discover-sticky-search-wrap {
-      background: rgba(255, 255, 255, 0.94);
+      background: #FFFFFF;
       border-bottom: 1px solid rgba(15, 23, 42, 0.08);
     }
     body.light-theme .discover-search-pill {
@@ -5802,12 +5807,54 @@
       background: var(--accent-soft);
     }
 
+    .discover-refresh-icon-btn {
+      position: relative;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      padding: 0;
+      transition: background 0.14s ease, color 0.14s ease, transform 0.12s ease;
+    }
+    .discover-refresh-icon-btn::after {
+      content: '';
+      position: absolute;
+      inset: -8px;
+    }
+    .discover-refresh-icon-btn:hover,
+    .discover-refresh-icon-btn:active {
+      background: rgba(255, 255, 255, 0.09);
+      color: var(--text-main);
+      transform: scale(0.94);
+    }
+    .discover-refresh-icon-btn svg {
+      width: 18px;
+      height: 18px;
+    }
+    body.light-theme .discover-refresh-icon-btn {
+      color: #475569;
+    }
+    body.light-theme .discover-refresh-icon-btn:hover,
+    body.light-theme .discover-refresh-icon-btn:active {
+      background: rgba(15, 23, 42, 0.08);
+      color: #0F172A;
+    }
+
     .albums-horizontal-strip {
       display: flex;
-      gap: 12px;
+      gap: 14px;
       overflow-x: auto;
-      padding: 2px 2px 8px 2px;
+      padding: 2px 16px 12px 16px;
+      margin: 0 -16px;
       scroll-snap-type: x proximity;
+      scroll-padding-left: 16px;
       -webkit-overflow-scrolling: touch;
       scrollbar-width: none;
     }
@@ -5816,8 +5863,8 @@
     }
 
     .album-strip-card {
-      flex: 0 0 132px;
-      width: 132px;
+      flex: 0 0 144px;
+      width: 144px;
       scroll-snap-align: start;
       cursor: pointer;
       transition: transform 0.16s ease, opacity 0.16s ease;
@@ -5827,14 +5874,14 @@
     }
     .album-strip-cover-wrap {
       position: relative;
-      width: 132px;
-      height: 132px;
+      width: 144px;
+      height: 144px;
       border-radius: 12px;
       overflow: hidden;
       background: rgba(255, 255, 255, 0.06);
       border: 1px solid rgba(255, 255, 255, 0.08);
       box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
-      margin-bottom: 7px;
+      margin-bottom: 9px;
     }
     .album-strip-cover-wrap img {
       width: 100%;
@@ -6658,8 +6705,8 @@
       text-overflow: ellipsis;
     }
     .fav-mix-hero-card {
-      margin-top: 12px;
-      padding: 13px 14px;
+      margin-top: 16px;
+      padding: 14px 15px;
       border-radius: 16px;
       background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.24) 0%, var(--bg-card) 82%);
       border: 1px solid var(--accent-border);
@@ -7296,12 +7343,16 @@
        RECOMENDADO — CARROSSEL HORIZONTAL DE 4 FAIXAS POR COLUNA
        ===================================================================== */
     .fav-recs-heading {
-      font-size: 1.24rem;
+      font-size: clamp(1.08rem, 4.5vw, 1.22rem);
       font-weight: 800;
       color: var(--text-main);
-      letter-spacing: -0.02em;
-      line-height: 1.2;
+      letter-spacing: -0.025em;
+      line-height: 1.22;
       margin: 0;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .fav-recs-pager {
@@ -7309,7 +7360,7 @@
       grid-auto-flow: column;
       grid-template-rows: repeat(var(--rec-rows, 4), auto);
       grid-auto-columns: calc(100% - 48px);
-      gap: 4px 20px;
+      gap: 6px 20px;
       overflow-x: auto;
       overflow-y: hidden;
       scroll-snap-type: x mandatory;
@@ -7317,7 +7368,7 @@
       scroll-padding-inline-start: 16px;
       -webkit-overflow-scrolling: touch;
       scrollbar-width: none;
-      padding: 2px 16px 6px 16px;
+      padding: 2px 16px 10px 16px;
       margin: 0 -16px;
     }
 
@@ -7333,12 +7384,12 @@
     .fav-rec-row {
       display: flex;
       align-items: center;
-      gap: 12px;
-      padding: 5px 2px 5px 0;
+      gap: 13px;
+      padding: 8px 2px 8px 0;
       border-radius: 10px;
       cursor: pointer;
       min-width: 0;
-      min-height: 58px;
+      min-height: 64px;
       background: transparent;
       border: none;
       text-align: left;
@@ -7385,7 +7436,7 @@
       min-width: 0;
       display: flex;
       flex-direction: column;
-      gap: 2px;
+      gap: 3px;
     }
 
     .fav-rec-row-title {
@@ -7485,30 +7536,34 @@
        NOVOS LANÇAMENTOS PARA VOCÊ — CARROSSEL HORIZONTAL DE QUADRADOS
        ===================================================================== */
     .new-releases-section {
-      margin: 18px 0 8px 0;
+      margin: 28px 0 8px 0;
     }
 
     .new-releases-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 10px;
+      gap: 8px;
+      margin-bottom: 14px;
     }
 
     .new-releases-heading {
-      font-size: 1.24rem;
+      font-size: clamp(1.08rem, 4.5vw, 1.22rem);
       font-weight: 800;
       color: var(--text-main);
-      letter-spacing: -0.02em;
-      line-height: 1.2;
+      letter-spacing: -0.025em;
+      line-height: 1.22;
       margin: 0;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .new-releases-strip {
       display: flex;
       flex-direction: row;
-      gap: 12px;
+      gap: 14px;
       overflow-x: auto;
       overflow-y: hidden;
       scroll-snap-type: x proximity;
@@ -7516,7 +7571,7 @@
       -webkit-overflow-scrolling: touch;
       scrollbar-width: none;
       margin: 0 -16px;
-      padding: 2px 16px 8px 16px;
+      padding: 2px 16px 12px 16px;
     }
 
     .new-releases-strip::-webkit-scrollbar {
@@ -7528,7 +7583,7 @@
       width: 148px;
       display: flex;
       flex-direction: column;
-      gap: 7px;
+      gap: 9px;
       cursor: pointer;
       scroll-snap-align: start;
       background: transparent;
@@ -7548,7 +7603,7 @@
       position: relative;
       width: 148px;
       height: 148px;
-      border-radius: 10px;
+      border-radius: 12px;
       overflow: hidden;
       background: var(--bg-elevated);
       border: 1px solid rgba(255, 255, 255, 0.08);
@@ -7622,7 +7677,7 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      margin: -3px 0 0 0;
+      margin: -4px 0 0 0;
     }
 
     .new-release-skeleton {
@@ -7687,27 +7742,31 @@
        AO VIVO — RÁDIOS AO VIVO DO BRASIL EM QUADRADOS
        ===================================================================== */
     .live-radio-section {
-      margin: 20px 0 10px 0;
+      margin: 28px 0 12px 0;
     }
 
     .live-radio-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 10px;
+      gap: 8px;
+      margin-bottom: 14px;
     }
 
     .live-radio-heading {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      font-size: 1.24rem;
+      font-size: clamp(1.08rem, 4.5vw, 1.22rem);
       font-weight: 800;
       color: var(--text-main);
-      letter-spacing: -0.02em;
-      line-height: 1.2;
+      letter-spacing: -0.025em;
+      line-height: 1.22;
       margin: 0;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .live-pulse-dot {
@@ -7729,7 +7788,7 @@
     .live-radio-strip {
       display: flex;
       flex-direction: row;
-      gap: 12px;
+      gap: 14px;
       overflow-x: auto;
       overflow-y: hidden;
       scroll-snap-type: x proximity;
@@ -7737,7 +7796,7 @@
       -webkit-overflow-scrolling: touch;
       scrollbar-width: none;
       margin: 0 -16px;
-      padding: 2px 16px 8px 16px;
+      padding: 2px 16px 12px 16px;
     }
 
     .live-radio-strip::-webkit-scrollbar {
@@ -7749,7 +7808,7 @@
       width: 148px;
       display: flex;
       flex-direction: column;
-      gap: 7px;
+      gap: 9px;
       cursor: pointer;
       scroll-snap-align: start;
       background: transparent;
@@ -7891,7 +7950,7 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      margin: -3px 0 0 0;
+      margin: -4px 0 0 0;
     }
 
     body.tv-mode .live-radio-strip {
@@ -8127,8 +8186,8 @@
           <button type="button" id="discoverChooseFavArtistsBtn" data-testid="discover_choose_fav_artists_btn" class="fav-invite-btn">Escolher</button>
         </div>
 
-        <div id="discoverFavArtistsSection" style="display:none;margin:14px 0 8px 0;">
-          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+        <div id="discoverFavArtistsSection" style="display:none;margin:22px 0 8px 0;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;">
             <h2 class="section-title" style="margin:0;">Seus Artistas Favoritos</h2>
             <button type="button" id="discoverEditFavArtistsBtn" data-testid="discover_edit_fav_artists_btn" class="albums-see-all-btn">Editar</button>
           </div>
@@ -8149,15 +8208,19 @@
         <div id="discoverNewReleasesSection" class="new-releases-section" style="display:none;">
           <div class="new-releases-header">
             <h2 class="new-releases-heading">Novos lançamentos para você</h2>
-            <button type="button" id="refreshNewReleasesBtn" data-testid="refresh_new_releases_btn" class="albums-see-all-btn">Atualizar</button>
+            <button type="button" id="refreshNewReleasesBtn" data-testid="refresh_new_releases_btn" class="discover-refresh-icon-btn" title="Atualizar lançamentos" aria-label="Atualizar lançamentos">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+            </button>
           </div>
           <div id="discoverNewReleasesRow" class="new-releases-strip"></div>
         </div>
 
-        <div id="discoverForYouSection" style="display:none;margin:18px 0 8px 0;">
-          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+        <div id="discoverForYouSection" style="display:none;margin:28px 0 8px 0;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px;">
             <h2 class="fav-recs-heading">Recomendado</h2>
-            <button type="button" id="refreshForYouBtn" data-testid="refresh_for_you_btn" class="albums-see-all-btn">Atualizar</button>
+            <button type="button" id="refreshForYouBtn" data-testid="refresh_for_you_btn" class="discover-refresh-icon-btn" title="Atualizar recomendações" aria-label="Atualizar recomendações">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+            </button>
           </div>
           <div id="discoverForYouRow" class="fav-recs-pager"></div>
         </div>
@@ -8165,21 +8228,23 @@
         <div id="discoverLiveRadioSection" class="live-radio-section">
           <div class="live-radio-header">
             <h2 class="live-radio-heading"><span class="live-pulse-dot" aria-hidden="true"></span><span>Ao vivo</span></h2>
-            <button type="button" id="refreshLiveRadioBtn" data-testid="refresh_live_radio_btn" class="albums-see-all-btn">Atualizar</button>
+            <button type="button" id="refreshLiveRadioBtn" data-testid="refresh_live_radio_btn" class="discover-refresh-icon-btn" title="Atualizar rádios ao vivo" aria-label="Atualizar rádios ao vivo">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+            </button>
           </div>
           <div id="discoverLiveRadioRow" class="live-radio-strip"></div>
         </div>
 
-        <div id="discoverFavAlbumsSection" style="display:none;margin:16px 0 6px 0;">
-          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+        <div id="discoverFavAlbumsSection" style="display:none;margin:28px 0 8px 0;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px;">
             <h2 class="section-title" style="margin:0;">Álbuns dos seus artistas</h2>
           </div>
           <div id="discoverFavAlbumsRow" class="albums-horizontal-strip"></div>
         </div>
 
         <!-- GRADE DE CARDS DE GÊNEROS -->
-        <div style="margin: 14px 0 10px 0;">
-          <h2 class="section-title" style="margin:0 0 10px 0;">Explorar por Gênero</h2>
+        <div style="margin: 28px 0 14px 0;">
+          <h2 class="section-title" style="margin:0 0 14px 0;">Explorar por Gênero</h2>
           <div class="discover-genre-grid" id="discoverGenreGrid">
             <div class="genre-tile-card active" data-genre="brasil">
               <span class="genre-tile-title"><span class="genre-tile-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span><span>Brasil Hits</span></span>
@@ -8805,11 +8870,11 @@
             </div>
             <div style="min-width:0;flex:1;">
               <h3 class="settings-row-title">Versão do Aplicativo</h3>
-              <p id="settingsAppVersionDesc" class="settings-row-desc">SoundWave v1.5.5 (Build 19)</p>
+              <p id="settingsAppVersionDesc" class="settings-row-desc">SoundWave v1.5.6 (Build 20)</p>
             </div>
           </div>
           <button type="button" id="settingsVersionCheckBtn" data-testid="settings_version_check_btn" class="settings-pill-btn" title="Verificar atualizações">
-            <span id="settingsAppVersionText">v1.5.5</span>
+            <span id="settingsAppVersionText">v1.5.6</span>
           </button>
         </div>
       </div>
@@ -10395,16 +10460,16 @@ const GENRE_ARTISTS = {
         } catch (_) {}
       }
       return {
-        versionName: '1.5.5',
-        versionCode: 19,
+        versionName: '1.5.6',
+        versionCode: 20,
         githubRepo: localStorage.getItem('soundwave_github_repo') || 'evandrozacx/Siundeave'
       };
     }
 
     function syncSettingsVersionUI() {
       const vData = getAppVersionData();
-      const vName = vData.versionName || '1.5.5';
-      const vCode = vData.versionCode || 19;
+      const vName = vData.versionName || '1.5.6';
+      const vCode = vData.versionCode || 20;
       const settingsVerText = document.getElementById('settingsAppVersionText');
       if (settingsVerText) {
         settingsVerText.textContent = 'v' + vName;
@@ -15183,7 +15248,7 @@ const GENRE_ARTISTS = {
           window.showAppAlert({
             title: 'Sem conexão com o Soulseek',
             message: `Não foi possível acessar ${getSoulseekApiDisplayUrl()}. Verifique se o servidor está online e acessível.`,
-            detail: `${currentEndpoint}\n${reason}\n[v1.5.5 | bridge=${hasNativeHttp ? 'ok' : 'no'}]`,
+            detail: `${currentEndpoint}\n${reason}\n[v1.5.6 | bridge=${hasNativeHttp ? 'ok' : 'no'}]`,
             tone: 'warning'
           });
         }
@@ -16965,7 +17030,7 @@ const GENRE_ARTISTS = {
             }).catch(() => {});
           }
           const hasNativeHttp = Boolean(window.AndroidTorrentBridge && typeof window.AndroidTorrentBridge.httpRequestNativeAsync === 'function');
-          const errMsg = `${err && err.message ? err.message : 'Erro de rede na porta 5032'} [v1.5.5 | bridge=${hasNativeHttp ? 'ok' : 'no'}]`;
+          const errMsg = `${err && err.message ? err.message : 'Erro de rede na porta 5032'} [v1.5.6 | bridge=${hasNativeHttp ? 'ok' : 'no'}]`;
           setSoulseekTransferError(`Não foi possível puxar "${termoLimpo}"`, errMsg);
           console.warn('Erro ao baixar música do YouTube via Soulseek:', err);
           showToast(`⚠️ ${errMsg}`);
@@ -22082,7 +22147,7 @@ const GENRE_ARTISTS = {
         root.style.setProperty('--player-ambient-g', '30');
         root.style.setProperty('--player-ambient-b', '34');
         if (bottomPlayer) {
-          bottomPlayer.style.background = isLight ? 'rgba(255, 255, 255, 0.97)' : 'rgba(20, 20, 25, 0.96)';
+          bottomPlayer.style.background = isLight ? '#FFFFFF' : '#14141A';
         }
       };
 
@@ -22138,9 +22203,9 @@ const GENRE_ARTISTS = {
               const lr = Math.round(255 * 0.93 + r * 0.07);
               const lg = Math.round(255 * 0.93 + g * 0.07);
               const lb = Math.round(255 * 0.93 + b * 0.07);
-              bottomPlayer.style.background = `rgba(${lr}, ${lg}, ${lb}, 0.97)`;
+              bottomPlayer.style.background = `rgb(${lr}, ${lg}, ${lb})`;
             } else {
-              bottomPlayer.style.background = `rgba(${Math.max(14, Math.round(r * 0.35))}, ${Math.max(14, Math.round(g * 0.35))}, ${Math.max(18, Math.round(b * 0.35))}, 0.96)`;
+              bottomPlayer.style.background = `rgb(${Math.max(18, Math.round(r * 0.28))}, ${Math.max(18, Math.round(g * 0.28))}, ${Math.max(22, Math.round(b * 0.28))})`;
             }
           }
         } catch (_) {
