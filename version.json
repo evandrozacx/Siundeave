@@ -1,8 +1,8 @@
 {
-  "versionCode": 29,
-  "versionName": "1.6.8",
-  "releaseName": "SoundWave v1.6.8",
+  "versionCode": 30,
+  "versionName": "1.6.9",
+  "releaseName": "SoundWave v1.6.9",
   "releaseDate": "2026-12-29",
-  "changelog": "• Busca de músicas integrada diretamente ao YouTube Music (faixas de áudio de estúdio limpas, sem introdução ou efeitos sonoros de videoclipe)\n• Remoção do sufixo 'música oficial' nas buscas individuais e ranqueamento automático priorizando faixas de áudio sobre Clipe Oficial / Official Video\n• Melhoria na exibição com álbum e identificação clara de faixas do YouTube Music",
+  "changelog": "• Nova aba Biblioteca com ícone dedicado e playlist automática de Músicas Curtidas integrada junto às suas playlists personalizadas\n• Melhorias de navegação e organização da biblioteca de áudio",
   "apkName": "soundwave-pwa/soundwave.apk"
 }

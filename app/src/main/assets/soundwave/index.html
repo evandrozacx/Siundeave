@@ -9632,10 +9632,10 @@
     <!-- TAB 2: FAVORITOS & PLAYLISTS -->
     <section id="localSearchTab" class="tab-pane">
       <div style="margin-bottom:14px;">
-        <h1 style="font-size:1.4rem;font-weight:800;color:#fff;margin-bottom:12px;">Favoritos &amp; Playlists</h1>
+        <h1 style="font-size:1.4rem;font-weight:800;color:#fff;margin-bottom:12px;">Biblioteca</h1>
         <div class="fav-segment-bar" role="tablist" aria-label="Alternar entre Favoritos e Playlists">
           <button type="button" class="fav-segment-btn active" id="favSegmentFavoritesBtn" role="tab" aria-selected="true" data-favtab="favorites">
-            <span>Favoritos</span>
+            <span>Músicas Curtidas</span>
             <span class="fav-segment-count" id="favTabCountBadge">0</span>
           </button>
           <button type="button" class="fav-segment-btn" id="favSegmentPlaylistsBtn" role="tab" aria-selected="false" data-favtab="playlists">
@@ -10081,11 +10081,11 @@
             </div>
             <div style="min-width:0;flex:1;">
               <h3 class="settings-row-title">Versão do Aplicativo</h3>
-              <p id="settingsAppVersionDesc" class="settings-row-desc">SoundWave v1.6.8 (Build 29)</p>
+              <p id="settingsAppVersionDesc" class="settings-row-desc">SoundWave v1.6.9 (Build 30)</p>
             </div>
           </div>
           <button type="button" id="settingsVersionCheckBtn" data-testid="settings_version_check_btn" class="settings-pill-btn" title="Verificar atualizações">
-            <span id="settingsAppVersionText">v1.6.8</span>
+            <span id="settingsAppVersionText">v1.6.9</span>
           </button>
         </div>
       </div>
@@ -11031,12 +11031,12 @@
       </svg>
       <span>Podcasts</span>
     </button>
-    <button class="bottom-nav-item" data-tab="localSearchTab" id="navFavBtn">
+    <button class="bottom-nav-item" data-tab="localSearchTab" id="navFavBtn" aria-label="Biblioteca">
       <svg viewBox="0 0 24 24">
-        <path class="ico-outline" d="M12 20.6l-1.45-1.32C5.4 14.66 2 11.58 2 7.8 2 4.82 4.42 2.5 7.4 2.5c1.74 0 3.41.81 4.6 2.09C13.19 3.31 14.86 2.5 16.6 2.5 19.58 2.5 22 4.82 22 7.8c0 3.78-3.4 6.86-8.55 11.49L12 20.6z"/>
-        <path class="ico-filled" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+        <g class="ico-outline"><path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6z"/><path d="M20 2H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H8V4h12v12z"/><path d="M12 7l5 4-5 4z"/></g>
+        <path class="ico-filled" d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H8V4h12v12zM12 7l5 4-5 4V7z"/>
       </svg>
-      <span>Favoritos</span>
+      <span>Biblioteca</span>
     </button>
     <button class="bottom-nav-item" data-tab="offlineTab" id="navOfflineBtn">
       <svg viewBox="0 0 24 24">
@@ -12051,16 +12051,16 @@ const GENRE_ARTISTS = {
         } catch (_) {}
       }
       return {
-        versionName: '1.6.8',
-        versionCode: 29,
+        versionName: '1.6.9',
+        versionCode: 30,
         githubRepo: localStorage.getItem('soundwave_github_repo') || 'evandrozacx/Siundeave'
       };
     }
 
     function syncSettingsVersionUI() {
       const vData = getAppVersionData();
-      const vName = vData.versionName || '1.6.8';
-      const vCode = vData.versionCode || 29;
+      const vName = vData.versionName || '1.6.9';
+      const vCode = vData.versionCode || 30;
       const settingsVerText = document.getElementById('settingsAppVersionText');
       if (settingsVerText) {
         settingsVerText.textContent = 'v' + vName;
@@ -14787,17 +14787,49 @@ const GENRE_ARTISTS = {
         window.refreshPlaylistDetailModalIfOpen(activePlaylistDetailId);
       }
 
-      const playlists = AppState.playlists || [];
-      if (playlists.length === 0) {
-        listEl.innerHTML = `
-          <div class="empty-state" style="padding:28px 18px;text-align:center;">
-            <p class="empty-state-text" style="font-size:0.95rem;font-weight:700;color:var(--text-muted);">Nenhuma playlist criada ainda.</p>
-            <p style="font-size:0.8rem;color:var(--text-dim);margin-top:4px;">Crie uma playlist ou adicione músicas pelo menu <strong>...</strong> do player.</p>
-          </div>
-        `;
-        return;
+      // Prepend Músicas Curtidas virtual playlist card
+      const likedTracks = AppState.favorites || [];
+      const likedCovers = [];
+      likedTracks.forEach(t => {
+        const c = t && t.coverUrl ? String(t.coverUrl) : '';
+        if (c && !c.includes('placeholder') && !likedCovers.includes(c)) likedCovers.push(c);
+      });
+      let likedThumbHtml = '<svg class="ui-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>';
+      if (likedCovers.length >= 4) {
+        likedThumbHtml = `<div class="pl-cover-collage">${likedCovers.slice(0, 4).map(u => `<img src="${escapeHtml(u)}" alt="" onerror="this.style.visibility='hidden';">`).join('')}</div>`;
+      } else if (likedCovers.length > 0) {
+        likedThumbHtml = `<img src="${escapeHtml(likedCovers[0])}" alt="Músicas Curtidas" onerror="this.remove();">`;
       }
 
+      const likedCard = document.createElement('div');
+      likedCard.className = 'playlist-item-card';
+      likedCard.innerHTML = `
+        <div class="playlist-cover-thumb" style="background:linear-gradient(135deg,#8B5CF6,#EC4899);display:flex;align-items:center;justify-content:center;">${likedThumbHtml}</div>
+        <div class="playlist-item-meta">
+          <div class="playlist-item-name">Músicas Curtidas</div>
+          <div class="playlist-item-sub">Playlist automática • ${likedTracks.length} faixa${likedTracks.length === 1 ? '' : 's'}</div>
+        </div>
+        <button type="button" class="playlist-quick-play settings-pill-btn primary" style="min-height:38px;padding:0 12px;" aria-label="Tocar Músicas Curtidas">
+          <svg style="width:14px;height:14px;fill:currentColor;" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+        </button>
+      `;
+      likedCard.addEventListener('click', () => {
+        window.switchFavoritesSubTab('favorites');
+      });
+      const qPlayLiked = likedCard.querySelector('.playlist-quick-play');
+      if (qPlayLiked) {
+        qPlayLiked.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (likedTracks.length === 0) {
+            showToast('Nenhuma música curtida ainda.');
+            return;
+          }
+          playTrack(likedTracks[0], { type: 'favorites', title: 'Músicas Curtidas' });
+        });
+      }
+      listEl.appendChild(likedCard);
+
+      const playlists = AppState.playlists || [];
       playlists.forEach(pl => {
         const tracks = Array.isArray(pl.tracks) ? pl.tracks : [];
         const uniqueCovers = [];
@@ -17114,7 +17146,7 @@ const GENRE_ARTISTS = {
           window.showAppAlert({
             title: 'Sem conexão com o Soulseek',
             message: `Não foi possível acessar ${getSoulseekApiDisplayUrl()}. Verifique se o servidor está online e acessível.`,
-            detail: `${currentEndpoint}\n${reason}\n[v1.6.8 | bridge=${hasNativeHttp ? 'ok' : 'no'}]`,
+            detail: `${currentEndpoint}\n${reason}\n[v1.6.9 | bridge=${hasNativeHttp ? 'ok' : 'no'}]`,
             tone: 'warning'
           });
         }
@@ -19145,7 +19177,7 @@ const GENRE_ARTISTS = {
             }).catch(() => {});
           }
           const hasNativeHttp = Boolean(window.AndroidTorrentBridge && typeof window.AndroidTorrentBridge.httpRequestNativeAsync === 'function');
-          const errMsg = `${err && err.message ? err.message : 'Erro de rede na porta 5032'} [v1.6.8 | bridge=${hasNativeHttp ? 'ok' : 'no'}]`;
+          const errMsg = `${err && err.message ? err.message : 'Erro de rede na porta 5032'} [v1.6.9 | bridge=${hasNativeHttp ? 'ok' : 'no'}]`;
           setSoulseekTransferError(`Não foi possível puxar "${termoLimpo}"`, errMsg);
           console.warn('Erro ao baixar música do YouTube via Soulseek:', err);
           showToast(`⚠️ ${errMsg}`);
