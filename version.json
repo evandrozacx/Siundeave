@@ -1,8 +1,8 @@
 {
-  "versionCode": 22,
-  "versionName": "1.6.1",
-  "releaseName": "SoundWave v1.6.1",
+  "versionCode": 23,
+  "versionName": "1.6.2",
+  "releaseName": "SoundWave v1.6.2",
   "releaseDate": "2026-12-29",
-  "changelog": "• Seleção de Podcasts Favoritos corrigida para aparecer em bolhas circulares idênticas à tela de Artistas Favoritos (com borda, check verde e nome centralizado)\n• Feed e episódios agora buscam e ordenam sempre os lançamentos mais recentes primeiro, com selo 'NOVO' nos últimos 7 dias\n• Página do podcast favorito atualizada com busca interna, filtro 'Mais recentes / Populares', contador de episódios e carregamento confiável para escolher e assistir qualquer vídeo",
+  "changelog": "• Player de Podcasts 100% isolado: bloqueia qualquer clique, link, logo ou tela final do YouTube, com controles próprios do SoundWave (Play/Pause, -15s/+15s, barra de progresso, velocidade e mudo)\n• Tela totalmente cheia imersiva cobrindo 100% do aparelho (esconde barras do Android e estende até a borda), com rotação horizontal automática e opção 'Preencher / Ajustar'\n• Botão 'Tela cheia' em destaque no player e suporte a toque duplo para avançar ou voltar 15 segundos",
   "apkName": "soundwave-pwa/soundwave.apk"
 }

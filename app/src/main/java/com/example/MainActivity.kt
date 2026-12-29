@@ -435,6 +435,7 @@ class MainActivity : ComponentActivity() {
   @Volatile private var ytApiKeyBlockedUntil: Long = 0L
   private var customVideoView: View? = null
   private var customVideoCallback: WebChromeClient.CustomViewCallback? = null
+  @Volatile private var isVideoImmersiveFullscreen: Boolean = false
 
   private fun hideCustomVideoView() {
     val cv = customVideoView ?: return
@@ -1566,11 +1567,33 @@ class MainActivity : ComponentActivity() {
     fun setVideoFullscreenMode(enabled: Boolean) {
       runOnUiThread {
         try {
+          isVideoImmersiveFullscreen = enabled
+          val insetsController = androidx.core.view.WindowCompat.getInsetsController(window, window.decorView)
+          insetsController.systemBarsBehavior =
+              androidx.core.view.WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
           if (enabled) {
+            window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
+              val attrs = window.attributes
+              attrs.layoutInDisplayCutoutMode =
+                  android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+              window.attributes = attrs
+            }
+            insetsController.hide(WindowInsetsCompat.Type.systemBars())
+            container.setPadding(0, 0, 0, 0)
             requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
           } else {
             hideCustomVideoView()
+            window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
+              val attrs = window.attributes
+              attrs.layoutInDisplayCutoutMode =
+                  android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_DEFAULT
+              window.attributes = attrs
+            }
+            insetsController.show(WindowInsetsCompat.Type.systemBars())
             requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+            ViewCompat.requestApplyInsets(container)
           }
         } catch (_: Exception) {}
       }
@@ -5273,10 +5296,14 @@ class MainActivity : ComponentActivity() {
     container.setBackgroundColor(android.graphics.Color.parseColor("#0a0a0d"))
     setContentView(container)
 
-    // Handle edge-to-edge window insets
+    // Handle edge-to-edge window insets (zero padding during immersive fullscreen video)
     ViewCompat.setOnApplyWindowInsetsListener(container) { view, insets ->
-      val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-      view.setPadding(0, systemBars.top, 0, systemBars.bottom)
+      if (isVideoImmersiveFullscreen) {
+        view.setPadding(0, 0, 0, 0)
+      } else {
+        val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+        view.setPadding(0, systemBars.top, 0, systemBars.bottom)
+      }
       insets
     }
 
@@ -5460,14 +5487,30 @@ class MainActivity : ComponentActivity() {
               handleMagnetUrl(url)
               return true
             }
+            val lower = url.lowercase()
+            // Bloqueia redirecionamentos vindos de iframes (evita abrir o app/site do YouTube ao tocar no vídeo)
+            if (request.isForMainFrame == false &&
+                (lower.contains("youtube.com") || lower.contains("youtu.be") ||
+                    lower.startsWith("vnd.youtube:") || lower.startsWith("intent:"))) {
+              return true
+            }
+            if (lower.startsWith("vnd.youtube:") || lower.startsWith("intent://www.youtube.com") || lower.startsWith("intent://youtu.be")) {
+              return true
+            }
             return false
           }
 
           @Deprecated("Deprecated in Java")
           override fun shouldOverrideUrlLoading(view: WebView?, url: String?): Boolean {
-            if (url != null && url.startsWith("magnet:")) {
-              handleMagnetUrl(url)
-              return true
+            if (url != null) {
+              if (url.startsWith("magnet:")) {
+                handleMagnetUrl(url)
+                return true
+              }
+              val lower = url.lowercase()
+              if (lower.startsWith("vnd.youtube:") || lower.startsWith("intent://www.youtube.com") || lower.startsWith("intent://youtu.be")) {
+                return true
+              }
             }
             return false
           }
@@ -5482,13 +5525,13 @@ class MainActivity : ComponentActivity() {
               val videoId = (request.url.getQueryParameter("v") ?: "").replace(Regex("[^a-zA-Z0-9_-]"), "")
               val reqQuality = request.url.getQueryParameter("quality") ?: "tiny"
               val targetVq = if (reqQuality == "tiny" || reqQuality == "small" || reqQuality == "144p") "tiny" else "hd720"
-              val showControls = request.url.getQueryParameter("controls") == "1"
               val embedSource = if (request.url.getQueryParameter("source") == "podcast") "podcast" else "music"
-              val controlsInt = if (showControls) 1 else 0
-              val fsInt = if (showControls) 1 else 0
-              val disableKbInt = if (showControls) 0 else 1
-              val pointerCss = if (showControls) "auto" else "none"
-              val blockerDiv = if (showControls) "" else """<div style="position:fixed;inset:0;z-index:9999;background:transparent;"></div>"""
+              // Isola totalmente a interface/links do YouTube em músicas e podcasts (controles próprios do SoundWave)
+              val controlsInt = 0
+              val fsInt = 0
+              val disableKbInt = 1
+              val pointerCss = "none"
+              val blockerDiv = """<div id="ytTouchShield" style="position:fixed;inset:0;z-index:9999;background:transparent;pointer-events:auto;"></div>"""
               val embedHtml = """
                 <!DOCTYPE html>
                 <html>
@@ -5759,9 +5802,21 @@ class MainActivity : ComponentActivity() {
                         if (!player) return;
                         if (msg.cmd === 'seek' && typeof player.seekTo === 'function') {
                           var targetSec = (typeof msg.seconds === 'number') ? msg.seconds : (parseFloat(msg.value) || 0);
+                          if (targetSec < 0) targetSec = 0;
                           player.seekTo(targetSec, true);
+                          notifyParent({
+                            type: 'yt_progress',
+                            current: targetSec,
+                            duration: (typeof player.getDuration === 'function' ? player.getDuration() : 0) || 0
+                          });
                         } else if (msg.cmd === 'volume' && typeof player.setVolume === 'function') {
                           player.setVolume(Math.round((parseFloat(msg.value) || 1) * 100));
+                        } else if (msg.cmd === 'mute' && typeof player.mute === 'function') {
+                          player.mute();
+                          notifyParent({ type: 'yt_mute', muted: true });
+                        } else if (msg.cmd === 'unmute' && typeof player.unMute === 'function') {
+                          player.unMute();
+                          notifyParent({ type: 'yt_mute', muted: false });
                         } else if (msg.cmd === 'speed' && typeof player.setPlaybackRate === 'function') {
                           player.setPlaybackRate(parseFloat(msg.value) || 1.0);
                         } else if (msg.cmd === 'quality' && typeof player.setPlaybackQuality === 'function') {

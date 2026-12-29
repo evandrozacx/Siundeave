@@ -8672,6 +8672,21 @@
       aspect-ratio: 16 / 9;
       background: #000000;
       flex-shrink: 0;
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+    .podplayer-iframe-scaler {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      transform-origin: center center;
+      transition: transform 0.2s ease;
+    }
+    .podplayer-frame-wrap.is-fill .podplayer-iframe-scaler {
+      transform: scale(1.28);
     }
     .podplayer-frame-wrap iframe {
       width: 100%;
@@ -8679,7 +8694,260 @@
       border: none;
       display: block;
       background: #000000;
+      pointer-events: none !important;
     }
+    /* Escudo + controles próprios SoundWave (zero UI/links do YouTube) */
+    .pod-overlay-loading,
+    .pod-overlay-ended {
+      position: absolute;
+      inset: 0;
+      z-index: 6;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 20px;
+      text-align: center;
+      background: #09090B;
+      color: #FFFFFF;
+    }
+    .pod-overlay-loading.show,
+    .pod-overlay-ended.show {
+      display: flex;
+    }
+    .pod-overlay-loading-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.32;
+      pointer-events: none;
+    }
+    .pod-overlay-loading-inner {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .pod-spinner {
+      width: 38px;
+      height: 38px;
+      border: 3px solid rgba(255, 255, 255, 0.22);
+      border-top-color: var(--accent-blue);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    .pod-ended-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+    .pod-ended-btn {
+      min-height: 42px;
+      padding: 9px 18px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.12);
+      color: #FFFFFF;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .pod-ended-btn.primary {
+      background: var(--accent-blue);
+      border-color: var(--accent-blue);
+      color: var(--accent-on);
+    }
+    .pod-controls-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: transparent;
+      pointer-events: auto;
+      transition: background 0.18s ease;
+    }
+    .pod-controls-layer.controls-visible {
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.18) 28%, rgba(0, 0, 0, 0.18) 70%, rgba(0, 0, 0, 0.82) 100%);
+    }
+    .pod-controls-layer.is-paused {
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.42) 30%, rgba(0, 0, 0, 0.42) 70%, rgba(0, 0, 0, 0.90) 100%);
+    }
+    .pod-ctrl-top,
+    .pod-ctrl-center,
+    .pod-ctrl-bottom {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease;
+    }
+    .pod-controls-layer.controls-visible .pod-ctrl-top,
+    .pod-controls-layer.controls-visible .pod-ctrl-center,
+    .pod-controls-layer.controls-visible .pod-ctrl-bottom {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .pod-ctrl-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px 4px;
+      min-height: 44px;
+    }
+    .pod-ctrl-fs-only {
+      display: none;
+    }
+    #podcastPlayerModal.is-landscape .pod-ctrl-fs-only {
+      display: inline-flex;
+    }
+    .pod-ctrl-fs-title {
+      flex: 1;
+      min-width: 0;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #FFFFFF;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
+    }
+    .pod-ctrl-center {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 28px;
+    }
+    .pod-ctrl-circle {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: rgba(9, 9, 11, 0.64);
+      color: #FFFFFF;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+    }
+    .pod-ctrl-circle.is-play {
+      width: 60px;
+      height: 60px;
+      background: var(--accent-blue);
+      border-color: var(--accent-blue);
+      color: var(--accent-on);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+    }
+    .pod-ctrl-circle:active {
+      transform: scale(0.92);
+    }
+    .pod-ctrl-circle svg {
+      width: 22px;
+      height: 22px;
+      fill: currentColor;
+    }
+    .pod-ctrl-circle.is-play svg {
+      width: 30px;
+      height: 30px;
+    }
+    .pod-ctrl-skip-txt {
+      font-size: 0.58rem;
+      font-weight: 800;
+      line-height: 1;
+      margin-top: -1px;
+    }
+    .pod-ctrl-bottom {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 0 10px 8px;
+    }
+    #podcastPlayerModal.is-landscape .pod-ctrl-bottom {
+      padding: 0 22px 14px;
+    }
+    #podcastPlayerModal.is-landscape .pod-ctrl-top {
+      padding: 12px 20px 6px;
+    }
+    .pod-ctrl-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .pod-time-txt {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #FFFFFF;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+    }
+    .pod-seek-range {
+      flex: 1;
+      min-width: 0;
+      height: 26px;
+      margin: 0;
+      accent-color: var(--accent-blue);
+      cursor: pointer;
+    }
+    .pod-ctrl-btn-sm {
+      position: relative;
+      min-width: 36px;
+      height: 34px;
+      padding: 0 7px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(9, 9, 11, 0.62);
+      color: #FFFFFF;
+      font-size: 0.7rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .pod-ctrl-btn-sm::after {
+      content: '';
+      position: absolute;
+      inset: -6px;
+    }
+    .pod-ctrl-btn-sm svg {
+      width: 17px;
+      height: 17px;
+    }
+    .pod-ctrl-btn-sm.is-active {
+      background: var(--accent-blue);
+      border-color: var(--accent-blue);
+      color: var(--accent-on);
+    }
+    .pod-tap-feedback {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(9, 9, 11, 0.78);
+      color: #FFFFFF;
+      font-size: 0.85rem;
+      font-weight: 800;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.18s ease;
+      z-index: 7;
+    }
+    .pod-tap-feedback.left { left: 16%; }
+    .pod-tap-feedback.right { right: 16%; }
+    .pod-tap-feedback.show { opacity: 1; }
     .podplayer-meta {
       padding: 16px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.07);
@@ -8770,16 +9038,35 @@
       padding: 2px 5px;
       border-radius: 4px;
     }
+    #podcastPlayerModal.is-landscape {
+      position: fixed !important;
+      inset: 0 !important;
+      width: 100vw !important;
+      height: 100vh !important;
+      height: 100dvh !important;
+      z-index: 15000 !important;
+      background: #000000 !important;
+      overflow: hidden !important;
+      padding: 0 !important;
+      margin: 0 !important;
+    }
+    body.light-theme #podcastPlayerModal.is-landscape {
+      background: #000000 !important;
+    }
     #podcastPlayerModal.is-landscape .podplayer-topbar {
-      padding: 6px 12px;
+      display: none !important;
     }
     #podcastPlayerModal.is-landscape .podplayer-frame-wrap {
-      height: calc(100vh - 52px);
-      aspect-ratio: auto;
+      position: fixed !important;
+      inset: 0 !important;
+      width: 100vw !important;
+      height: 100vh !important;
+      height: 100dvh !important;
+      aspect-ratio: unset !important;
     }
     #podcastPlayerModal.is-landscape .podplayer-meta,
     #podcastPlayerModal.is-landscape .podplayer-upnext {
-      display: none;
+      display: none !important;
     }
     .podcast-empty-box {
       padding: 36px 20px;
@@ -9583,11 +9870,11 @@
             </div>
             <div style="min-width:0;flex:1;">
               <h3 class="settings-row-title">Versão do Aplicativo</h3>
-              <p id="settingsAppVersionDesc" class="settings-row-desc">SoundWave v1.6.1 (Build 22)</p>
+              <p id="settingsAppVersionDesc" class="settings-row-desc">SoundWave v1.6.2 (Build 23)</p>
             </div>
           </div>
           <button type="button" id="settingsVersionCheckBtn" data-testid="settings_version_check_btn" class="settings-pill-btn" title="Verificar atualizações">
-            <span id="settingsAppVersionText">v1.6.1</span>
+            <span id="settingsAppVersionText">v1.6.2</span>
           </button>
         </div>
       </div>
@@ -9878,13 +10165,80 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
       </button>
     </div>
-    <div class="podplayer-frame-wrap">
-      <iframe id="podcastVideoIframe" src="about:blank" title="Player de vídeo do podcast" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>
+    <div class="podplayer-frame-wrap" id="podPlayerFrameWrap">
+      <div class="podplayer-iframe-scaler">
+        <iframe id="podcastVideoIframe" src="about:blank" title="Player de vídeo do podcast" allow="autoplay; encrypted-media; picture-in-picture"></iframe>
+      </div>
+
+      <!-- Máscara de carregamento (evita flash do logo/tela do YouTube) -->
+      <div id="podPlayerLoadingOverlay" class="pod-overlay-loading">
+        <img id="podPlayerLoadingThumb" class="pod-overlay-loading-bg" src="" alt="">
+        <div class="pod-overlay-loading-inner">
+          <div class="pod-spinner"></div>
+          <span style="font-size:0.86rem;font-weight:700;color:#FFFFFF;">Carregando episódio...</span>
+        </div>
+      </div>
+
+      <!-- Tela final própria SoundWave (impede sugestões do YouTube) -->
+      <div id="podPlayerEndedOverlay" class="pod-overlay-ended">
+        <div style="font-size:0.74rem;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:var(--accent-cyan);">Episódio concluído</div>
+        <div id="podPlayerEndedTitle" style="font-size:0.96rem;font-weight:800;max-width:320px;line-height:1.3;"></div>
+        <div class="pod-ended-actions">
+          <button type="button" id="podPlayerReplayBtn" class="pod-ended-btn">Assistir novamente</button>
+          <button type="button" id="podPlayerNextEndedBtn" class="pod-ended-btn primary">Próximo episódio</button>
+        </div>
+      </div>
+
+      <!-- Feedback visual de toque duplo -->
+      <div id="podTapFeedbackLeft" class="pod-tap-feedback left">-15s</div>
+      <div id="podTapFeedbackRight" class="pod-tap-feedback right">+15s</div>
+
+      <!-- Escudo + controles próprios SoundWave (nenhum clique vai para o YouTube) -->
+      <div id="podCustomControls" class="pod-controls-layer controls-visible">
+        <div class="pod-ctrl-top">
+          <button type="button" id="podFsBackBtn" class="pod-ctrl-btn-sm pod-ctrl-fs-only" aria-label="Sair da tela cheia">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+          </button>
+          <span id="podFsTitle" class="pod-ctrl-fs-title pod-ctrl-fs-only">Podcast</span>
+          <button type="button" id="podFsFitBtn" data-testid="pod_fs_fit_btn" class="pod-ctrl-btn-sm pod-ctrl-fs-only" title="Preencher toda a tela" aria-label="Alternar preenchimento de tela">Preencher</button>
+        </div>
+        <div class="pod-ctrl-center">
+          <button type="button" id="podCtrlBack15Btn" data-testid="pod_ctrl_back15_btn" class="pod-ctrl-circle" aria-label="Voltar 15 segundos">
+            <svg viewBox="0 0 24 24"><path d="M11.99 5V1l-5 5 5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6h-2c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/></svg>
+            <span class="pod-ctrl-skip-txt">15</span>
+          </button>
+          <button type="button" id="podCtrlPlayPauseBtn" data-testid="pod_ctrl_play_pause_btn" class="pod-ctrl-circle is-play" aria-label="Reproduzir ou pausar">
+            <svg id="podCtrlPlayIcon" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+          </button>
+          <button type="button" id="podCtrlFwd15Btn" data-testid="pod_ctrl_fwd15_btn" class="pod-ctrl-circle" aria-label="Avançar 15 segundos">
+            <svg viewBox="0 0 24 24"><path d="M12.01 5V1l5 5-5 5V7c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6h2c0 4.42-3.58 8-8 8s-8-3.58-8-8 3.58-8 8-8z"/></svg>
+            <span class="pod-ctrl-skip-txt">15</span>
+          </button>
+        </div>
+        <div class="pod-ctrl-bottom">
+          <div class="pod-ctrl-row">
+            <span id="podCtrlCurTime" class="pod-time-txt">0:00</span>
+            <input type="range" id="podPlayerSeekBar" data-testid="pod_player_seek_bar" class="pod-seek-range" min="0" max="100" value="0" step="1" aria-label="Linha do tempo do episódio">
+            <span id="podCtrlDurTime" class="pod-time-txt">0:00</span>
+            <button type="button" id="podCtrlSpeedBtn" data-testid="pod_ctrl_speed_btn" class="pod-ctrl-btn-sm" aria-label="Velocidade de reprodução">1x</button>
+            <button type="button" id="podCtrlMuteBtn" data-testid="pod_ctrl_mute_btn" class="pod-ctrl-btn-sm" aria-label="Silenciar ou ativar som">
+              <svg id="podCtrlMuteIcon" viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+            </button>
+            <button type="button" id="podCtrlExpandBtn" data-testid="pod_ctrl_expand_btn" class="pod-ctrl-btn-sm" aria-label="Expandir para tela cheia">
+              <svg id="podCtrlExpandIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
     </div>
     <div class="podplayer-meta">
       <h2 id="podPlayerTitle" class="podplayer-title">Título do episódio</h2>
       <p id="podPlayerSub" class="podplayer-sub"></p>
       <div class="podplayer-actions">
+        <button type="button" id="podPlayerExpandPillBtn" data-testid="pod_player_expand_pill_btn" class="podplayer-action-pill active">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+          <span>Tela cheia</span>
+        </button>
         <button type="button" id="podPlayerFollowShowBtn" data-testid="pod_player_follow_btn" class="podplayer-action-pill">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
           <span>Seguir</span>
@@ -9896,10 +10250,6 @@
         <button type="button" id="podPlayerOpenShowBtn" data-testid="pod_player_open_show_btn" class="podplayer-action-pill">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"/></svg>
           <span>Ver episódios</span>
-        </button>
-        <button type="button" id="podPlayerShareBtn" data-testid="pod_player_share_btn" class="podplayer-action-pill">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
-          <span>Copiar link</span>
         </button>
       </div>
     </div>
@@ -11368,16 +11718,16 @@ const GENRE_ARTISTS = {
         } catch (_) {}
       }
       return {
-        versionName: '1.6.1',
-        versionCode: 22,
+        versionName: '1.6.2',
+        versionCode: 23,
         githubRepo: localStorage.getItem('soundwave_github_repo') || 'evandrozacx/Siundeave'
       };
     }
 
     function syncSettingsVersionUI() {
       const vData = getAppVersionData();
-      const vName = vData.versionName || '1.6.1';
-      const vCode = vData.versionCode || 22;
+      const vName = vData.versionName || '1.6.2';
+      const vCode = vData.versionCode || 23;
       const settingsVerText = document.getElementById('settingsAppVersionText');
       if (settingsVerText) {
         settingsVerText.textContent = 'v' + vName;
@@ -16211,7 +16561,7 @@ const GENRE_ARTISTS = {
           window.showAppAlert({
             title: 'Sem conexão com o Soulseek',
             message: `Não foi possível acessar ${getSoulseekApiDisplayUrl()}. Verifique se o servidor está online e acessível.`,
-            detail: `${currentEndpoint}\n${reason}\n[v1.6.1 | bridge=${hasNativeHttp ? 'ok' : 'no'}]`,
+            detail: `${currentEndpoint}\n${reason}\n[v1.6.2 | bridge=${hasNativeHttp ? 'ok' : 'no'}]`,
             tone: 'warning'
           });
         }
@@ -17993,7 +18343,7 @@ const GENRE_ARTISTS = {
             }).catch(() => {});
           }
           const hasNativeHttp = Boolean(window.AndroidTorrentBridge && typeof window.AndroidTorrentBridge.httpRequestNativeAsync === 'function');
-          const errMsg = `${err && err.message ? err.message : 'Erro de rede na porta 5032'} [v1.6.1 | bridge=${hasNativeHttp ? 'ok' : 'no'}]`;
+          const errMsg = `${err && err.message ? err.message : 'Erro de rede na porta 5032'} [v1.6.2 | bridge=${hasNativeHttp ? 'ok' : 'no'}]`;
           setSoulseekTransferError(`Não foi possível puxar "${termoLimpo}"`, errMsg);
           console.warn('Erro ao baixar música do YouTube via Soulseek:', err);
           showToast(`⚠️ ${errMsg}`);
@@ -21570,6 +21920,10 @@ const GENRE_ARTISTS = {
       }
       const podPlayerModalEl = document.getElementById('podcastPlayerModal');
       if (podPlayerModalEl && podPlayerModalEl.classList.contains('open')) {
+        if (podPlayerModalEl.classList.contains('is-landscape') && typeof window.setPodcastFullscreen === 'function') {
+          window.setPodcastFullscreen(false);
+          return true;
+        }
         if (typeof window.closePodcastPlayerModal === 'function') window.closePodcastPlayerModal();
         else podPlayerModalEl.classList.remove('open');
         if (typeof window.scheduleTvFocusRefresh === 'function') window.scheduleTvFocusRefresh();
@@ -32374,43 +32728,179 @@ const GENRE_ARTISTS = {
         });
       }
 
+      let podIsPlaying = false;
+      let podIsMuted = false;
+      let podCurrentSec = 0;
+      let podDurationSec = 0;
+      let podSpeedRate = 1.0;
+      let podIsSeeking = false;
+      let podControlsHideTimer = null;
+      let podLastTapTime = 0;
+      let podLastTapSide = '';
+      let podPoolList = [];
+      let podIsFillMode = false;
+      const POD_SPEED_STEPS = [1.0, 1.25, 1.5, 2.0];
+      const POD_PLAY_SVG = '<path d="M8 5v14l11-7z"/>';
+      const POD_PAUSE_SVG = '<path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>';
+      const POD_VOL_ON_SVG = '<path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>';
+      const POD_VOL_OFF_SVG = '<path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/>';
+      const POD_EXPAND_SVG = '<path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>';
+      const POD_SHRINK_SVG = '<path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/>';
+
+      function fmtPodSec(sec) {
+        const s = Math.max(0, Math.floor(Number(sec) || 0));
+        const h = Math.floor(s / 3600);
+        const m = Math.floor((s % 3600) / 60);
+        const r = s % 60;
+        if (h > 0) return `${h}:${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+        return `${m}:${String(r).padStart(2, '0')}`;
+      }
+
+      function sendPodCmd(cmdObj) {
+        const iframe = document.getElementById('podcastVideoIframe');
+        if (!iframe || !iframe.contentWindow) return;
+        try {
+          iframe.contentWindow.postMessage(JSON.stringify(cmdObj), '*');
+        } catch (_) {}
+      }
+
+      function syncPodControlsUI() {
+        const playIcon = document.getElementById('podCtrlPlayIcon');
+        if (playIcon) playIcon.innerHTML = podIsPlaying ? POD_PAUSE_SVG : POD_PLAY_SVG;
+        const muteIcon = document.getElementById('podCtrlMuteIcon');
+        if (muteIcon) muteIcon.innerHTML = podIsMuted ? POD_VOL_OFF_SVG : POD_VOL_ON_SVG;
+        const speedBtn = document.getElementById('podCtrlSpeedBtn');
+        if (speedBtn) speedBtn.textContent = (podSpeedRate % 1 === 0 ? podSpeedRate.toFixed(0) : podSpeedRate) + 'x';
+        const curEl = document.getElementById('podCtrlCurTime');
+        const durEl = document.getElementById('podCtrlDurTime');
+        const seekEl = document.getElementById('podPlayerSeekBar');
+        if (curEl) curEl.textContent = fmtPodSec(podCurrentSec);
+        if (durEl) durEl.textContent = fmtPodSec(podDurationSec);
+        if (seekEl && !podIsSeeking) {
+          seekEl.max = Math.max(1, Math.floor(podDurationSec));
+          seekEl.value = Math.min(Number(seekEl.max), Math.floor(podCurrentSec));
+        }
+        const ctrlLayer = document.getElementById('podCustomControls');
+        if (ctrlLayer) {
+          ctrlLayer.classList.toggle('is-paused', !podIsPlaying && activePlayerEpisode != null);
+        }
+        const expandIcon = document.getElementById('podCtrlExpandIcon');
+        if (expandIcon) expandIcon.innerHTML = isPodcastLandscape ? POD_SHRINK_SVG : POD_EXPAND_SVG;
+        const fitBtn = document.getElementById('podFsFitBtn');
+        if (fitBtn) {
+          fitBtn.textContent = podIsFillMode ? 'Ajustar' : 'Preencher';
+          fitBtn.classList.toggle('is-active', podIsFillMode);
+        }
+      }
+
+      function showPodControls(autoHide = true) {
+        const ctrlLayer = document.getElementById('podCustomControls');
+        if (!ctrlLayer) return;
+        ctrlLayer.classList.add('controls-visible');
+        clearTimeout(podControlsHideTimer);
+        if (autoHide && podIsPlaying) {
+          podControlsHideTimer = setTimeout(() => {
+            if (podIsPlaying && !podIsSeeking) {
+              ctrlLayer.classList.remove('controls-visible');
+            }
+          }, 3400);
+        }
+      }
+
+      function flashPodTapFeedback(side) {
+        const el = document.getElementById(side === 'left' ? 'podTapFeedbackLeft' : 'podTapFeedbackRight');
+        if (!el) return;
+        el.classList.add('show');
+        clearTimeout(el._t);
+        el._t = setTimeout(() => el.classList.remove('show'), 550);
+      }
+
+      window.setPodcastFullscreen = function(enabled) {
+        const modal = document.getElementById('podcastPlayerModal');
+        const wrap = document.getElementById('podPlayerFrameWrap');
+        if (!modal) return;
+        isPodcastLandscape = Boolean(enabled);
+        modal.classList.toggle('is-landscape', isPodcastLandscape);
+        if (!isPodcastLandscape) {
+          podIsFillMode = false;
+          if (wrap) wrap.classList.remove('is-fill');
+        }
+        try {
+          if (window.AndroidTorrentBridge && typeof window.AndroidTorrentBridge.setVideoFullscreenMode === 'function') {
+            window.AndroidTorrentBridge.setVideoFullscreenMode(isPodcastLandscape);
+          }
+        } catch (_) {}
+        syncPodControlsUI();
+        showPodControls(true);
+      };
+
       function openPodcastPlayerModal(ep, poolList) {
         if (!ep || !ep.videoId) return;
         pauseAudioForPodcast();
         activePlayerEpisode = ep;
+        podPoolList = Array.isArray(poolList) ? poolList.slice() : currentFeedEpisodes.slice();
+        podIsPlaying = true;
+        podIsMuted = false;
+        podCurrentSec = 0;
+        podDurationSec = Number(ep.duration) || 0;
+        podSpeedRate = 1.0;
+        podIsFillMode = false;
+
         const modal = document.getElementById('podcastPlayerModal');
+        const wrap = document.getElementById('podPlayerFrameWrap');
         const iframe = document.getElementById('podcastVideoIframe');
         const topCh = document.getElementById('podPlayerTopChannel');
+        const fsTitle = document.getElementById('podFsTitle');
         const titleEl = document.getElementById('podPlayerTitle');
         const subEl = document.getElementById('podPlayerSub');
+        const loadOverlay = document.getElementById('podPlayerLoadingOverlay');
+        const loadThumb = document.getElementById('podPlayerLoadingThumb');
+        const endOverlay = document.getElementById('podPlayerEndedOverlay');
+        const endTitle = document.getElementById('podPlayerEndedTitle');
         if (!modal || !iframe) return;
 
-        isPodcastLandscape = false;
-        modal.classList.remove('is-landscape');
+        if (wrap) wrap.classList.remove('is-fill');
         if (topCh) topCh.textContent = ep.channelTitle || 'Podcast';
+        if (fsTitle) fsTitle.textContent = ep.title;
         if (titleEl) titleEl.textContent = ep.title;
+        if (endTitle) endTitle.textContent = ep.title;
+        if (loadThumb) loadThumb.src = getHighResThumb(ep);
+        if (loadOverlay) loadOverlay.classList.add('show');
+        if (endOverlay) endOverlay.classList.remove('show');
         const subParts = [ep.channelTitle];
         if (ep.publishedTimeText) subParts.push(ep.publishedTimeText);
         if (formatDurationLabel(ep)) subParts.push(formatDurationLabel(ep));
         if (subEl) subEl.textContent = subParts.join(' • ');
 
-        const embedUrl = `https://soundwave.app/yt_embed?v=${encodeURIComponent(ep.videoId)}&quality=hd720&controls=1&source=podcast`;
+        // Zero controles nativos do YouTube — tudo controlado pela camada própria SoundWave
+        const embedUrl = `https://soundwave.app/yt_embed?v=${encodeURIComponent(ep.videoId)}&quality=hd720&source=podcast`;
         iframe.src = embedUrl;
         updateFollowButtons();
-        renderPlayerUpNext(ep, poolList);
+        renderPlayerUpNext(ep, podPoolList);
+        syncPodControlsUI();
+        showPodControls(false);
         modal.classList.add('open');
         modal.scrollTop = 0;
       }
 
       window.closePodcastPlayerModal = function() {
+        clearTimeout(podControlsHideTimer);
         const modal = document.getElementById('podcastPlayerModal');
+        const wrap = document.getElementById('podPlayerFrameWrap');
         const iframe = document.getElementById('podcastVideoIframe');
+        const loadOverlay = document.getElementById('podPlayerLoadingOverlay');
+        const endOverlay = document.getElementById('podPlayerEndedOverlay');
         if (iframe) iframe.src = 'about:blank';
+        if (loadOverlay) loadOverlay.classList.remove('show');
+        if (endOverlay) endOverlay.classList.remove('show');
+        if (wrap) wrap.classList.remove('is-fill');
         if (modal) {
           modal.classList.remove('is-landscape');
           modal.classList.remove('open');
         }
         isPodcastLandscape = false;
+        podIsFillMode = false;
+        podIsPlaying = false;
         activePlayerEpisode = null;
         try {
           if (window.AndroidTorrentBridge && typeof window.AndroidTorrentBridge.setVideoFullscreenMode === 'function') {
@@ -32418,6 +32908,58 @@ const GENRE_ARTISTS = {
           }
         } catch (_) {}
       };
+
+      // Listener isolado apenas para eventos source==='podcast' (nunca interfere na música)
+      window.addEventListener('message', (ev) => {
+        if (!activePlayerEpisode) return;
+        let msg = null;
+        try {
+          msg = typeof ev.data === 'string' ? JSON.parse(ev.data) : ev.data;
+        } catch (_) { return; }
+        if (!msg || msg.source !== 'podcast') return;
+
+        const loadOverlay = document.getElementById('podPlayerLoadingOverlay');
+        const endOverlay = document.getElementById('podPlayerEndedOverlay');
+
+        if (msg.type === 'yt_ready') {
+          if (msg.duration > 0) podDurationSec = msg.duration;
+          syncPodControlsUI();
+        } else if (msg.type === 'yt_progress') {
+          if (typeof msg.current === 'number' && !podIsSeeking) podCurrentSec = msg.current;
+          if (typeof msg.duration === 'number' && msg.duration > 0) podDurationSec = msg.duration;
+          syncPodControlsUI();
+        } else if (msg.type === 'yt_state') {
+          if (msg.duration > 0) podDurationSec = msg.duration;
+          if (typeof msg.current === 'number' && !podIsSeeking) podCurrentSec = msg.current;
+          if (msg.state === 'playing') {
+            podIsPlaying = true;
+            if (loadOverlay) loadOverlay.classList.remove('show');
+            if (endOverlay) endOverlay.classList.remove('show');
+            syncPodControlsUI();
+            showPodControls(true);
+          } else if (msg.state === 'paused') {
+            podIsPlaying = false;
+            if (loadOverlay) loadOverlay.classList.remove('show');
+            syncPodControlsUI();
+            showPodControls(false);
+          } else if (msg.state === 'buffering') {
+            syncPodControlsUI();
+          }
+        } else if (msg.type === 'yt_mute') {
+          podIsMuted = Boolean(msg.muted);
+          syncPodControlsUI();
+        } else if (msg.type === 'yt_ended') {
+          podIsPlaying = false;
+          if (loadOverlay) loadOverlay.classList.remove('show');
+          if (endOverlay) endOverlay.classList.add('show');
+          syncPodControlsUI();
+        } else if (msg.type === 'yt_error') {
+          podIsPlaying = false;
+          if (loadOverlay) loadOverlay.classList.remove('show');
+          if (endOverlay) endOverlay.classList.add('show');
+          showToast('Este episódio não permite reprodução incorporada. Tente outro episódio.');
+        }
+      });
 
       // Wire events
       const openSearchBtn = document.getElementById('openPodcastSearchBtn');
@@ -32596,22 +33138,156 @@ const GENRE_ARTISTS = {
 
       const closePlayerBtn = document.getElementById('closePodcastPlayerBtn');
       const fsPlayerBtn = document.getElementById('podPlayerFullscreenBtn');
+      const fsExpandPillBtn = document.getElementById('podPlayerExpandPillBtn');
+      const fsExpandCtrlBtn = document.getElementById('podCtrlExpandBtn');
+      const fsBackBtn = document.getElementById('podFsBackBtn');
+      const fsFitBtn = document.getElementById('podFsFitBtn');
+      const ctrlLayer = document.getElementById('podCustomControls');
+      const ctrlPlayPause = document.getElementById('podCtrlPlayPauseBtn');
+      const ctrlBack15 = document.getElementById('podCtrlBack15Btn');
+      const ctrlFwd15 = document.getElementById('podCtrlFwd15Btn');
+      const ctrlSeek = document.getElementById('podPlayerSeekBar');
+      const ctrlSpeed = document.getElementById('podCtrlSpeedBtn');
+      const ctrlMute = document.getElementById('podCtrlMuteBtn');
+      const replayBtn = document.getElementById('podPlayerReplayBtn');
+      const nextEndedBtn = document.getElementById('podPlayerNextEndedBtn');
       const pFollowBtn = document.getElementById('podPlayerFollowShowBtn');
       const pSaveBtn = document.getElementById('podPlayerSaveBtn');
       const pOpenShowBtn = document.getElementById('podPlayerOpenShowBtn');
-      const pShareBtn = document.getElementById('podPlayerShareBtn');
+
       if (closePlayerBtn) closePlayerBtn.addEventListener('click', () => window.closePodcastPlayerModal());
-      if (fsPlayerBtn) {
-        fsPlayerBtn.addEventListener('click', () => {
-          const modal = document.getElementById('podcastPlayerModal');
-          if (!modal) return;
-          isPodcastLandscape = !isPodcastLandscape;
-          modal.classList.toggle('is-landscape', isPodcastLandscape);
-          try {
-            if (window.AndroidTorrentBridge && typeof window.AndroidTorrentBridge.setVideoFullscreenMode === 'function') {
-              window.AndroidTorrentBridge.setVideoFullscreenMode(isPodcastLandscape);
-            }
-          } catch (_) {}
+      const toggleFs = () => window.setPodcastFullscreen(!isPodcastLandscape);
+      if (fsPlayerBtn) fsPlayerBtn.addEventListener('click', toggleFs);
+      if (fsExpandPillBtn) fsExpandPillBtn.addEventListener('click', toggleFs);
+      if (fsExpandCtrlBtn) fsExpandCtrlBtn.addEventListener('click', toggleFs);
+      if (fsBackBtn) fsBackBtn.addEventListener('click', () => window.setPodcastFullscreen(false));
+      if (fsFitBtn) {
+        fsFitBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const wrap = document.getElementById('podPlayerFrameWrap');
+          podIsFillMode = !podIsFillMode;
+          if (wrap) wrap.classList.toggle('is-fill', podIsFillMode);
+          syncPodControlsUI();
+          showPodControls(true);
+        });
+      }
+      if (ctrlLayer) {
+        ctrlLayer.addEventListener('click', (e) => {
+          if (e.target.closest('button') || e.target.closest('input')) return;
+          const rect = ctrlLayer.getBoundingClientRect();
+          const side = (e.clientX - rect.left) < rect.width * 0.5 ? 'left' : 'right';
+          const now = Date.now();
+          if (now - podLastTapTime < 280 && podLastTapSide === side) {
+            podLastTapTime = 0;
+            const delta = side === 'left' ? -15 : 15;
+            podCurrentSec = Math.max(0, Math.min(podDurationSec || 99999, podCurrentSec + delta));
+            sendPodCmd({ cmd: 'seek', seconds: podCurrentSec });
+            flashPodTapFeedback(side);
+            syncPodControlsUI();
+            showPodControls(true);
+            return;
+          }
+          podLastTapTime = now;
+          podLastTapSide = side;
+          if (ctrlLayer.classList.contains('controls-visible') && podIsPlaying) {
+            clearTimeout(podControlsHideTimer);
+            ctrlLayer.classList.remove('controls-visible');
+          } else {
+            showPodControls(true);
+          }
+        });
+      }
+      if (ctrlPlayPause) {
+        ctrlPlayPause.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (podIsPlaying) {
+            podIsPlaying = false;
+            sendPodCmd({ cmd: 'pause' });
+            syncPodControlsUI();
+            showPodControls(false);
+          } else {
+            podIsPlaying = true;
+            sendPodCmd({ cmd: 'play' });
+            syncPodControlsUI();
+            showPodControls(true);
+          }
+        });
+      }
+      if (ctrlBack15) {
+        ctrlBack15.addEventListener('click', (e) => {
+          e.stopPropagation();
+          podCurrentSec = Math.max(0, podCurrentSec - 15);
+          sendPodCmd({ cmd: 'seek', seconds: podCurrentSec });
+          flashPodTapFeedback('left');
+          syncPodControlsUI();
+          showPodControls(true);
+        });
+      }
+      if (ctrlFwd15) {
+        ctrlFwd15.addEventListener('click', (e) => {
+          e.stopPropagation();
+          podCurrentSec = Math.min(podDurationSec || 99999, podCurrentSec + 15);
+          sendPodCmd({ cmd: 'seek', seconds: podCurrentSec });
+          flashPodTapFeedback('right');
+          syncPodControlsUI();
+          showPodControls(true);
+        });
+      }
+      if (ctrlSeek) {
+        ctrlSeek.addEventListener('input', (e) => {
+          e.stopPropagation();
+          podIsSeeking = true;
+          podCurrentSec = Number(ctrlSeek.value) || 0;
+          const curEl = document.getElementById('podCtrlCurTime');
+          if (curEl) curEl.textContent = fmtPodSec(podCurrentSec);
+          showPodControls(false);
+        });
+        ctrlSeek.addEventListener('change', (e) => {
+          e.stopPropagation();
+          podCurrentSec = Number(ctrlSeek.value) || 0;
+          sendPodCmd({ cmd: 'seek', seconds: podCurrentSec });
+          podIsSeeking = false;
+          syncPodControlsUI();
+          showPodControls(true);
+        });
+      }
+      if (ctrlSpeed) {
+        ctrlSpeed.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const idx = POD_SPEED_STEPS.indexOf(podSpeedRate);
+          podSpeedRate = POD_SPEED_STEPS[(idx + 1) % POD_SPEED_STEPS.length];
+          sendPodCmd({ cmd: 'speed', value: podSpeedRate });
+          syncPodControlsUI();
+          showPodControls(true);
+        });
+      }
+      if (ctrlMute) {
+        ctrlMute.addEventListener('click', (e) => {
+          e.stopPropagation();
+          podIsMuted = !podIsMuted;
+          sendPodCmd({ cmd: podIsMuted ? 'mute' : 'unmute' });
+          syncPodControlsUI();
+          showPodControls(true);
+        });
+      }
+      if (replayBtn) {
+        replayBtn.addEventListener('click', () => {
+          const endOverlay = document.getElementById('podPlayerEndedOverlay');
+          if (endOverlay) endOverlay.classList.remove('show');
+          podCurrentSec = 0;
+          podIsPlaying = true;
+          sendPodCmd({ cmd: 'seek', seconds: 0 });
+          sendPodCmd({ cmd: 'play' });
+          syncPodControlsUI();
+          showPodControls(true);
+        });
+      }
+      if (nextEndedBtn) {
+        nextEndedBtn.addEventListener('click', () => {
+          if (!activePlayerEpisode) return;
+          const next = podPoolList.find(x => x && x.videoId !== activePlayerEpisode.videoId);
+          if (next) openPodcastPlayerModal(next, podPoolList);
+          else window.closePodcastPlayerModal();
         });
       }
       if (pFollowBtn) {
@@ -32620,7 +33296,7 @@ const GENRE_ARTISTS = {
             toggleFollowPodcastObj({
               name: activePlayerEpisode.channelTitle,
               artworkUrl: findCachedCover(activePlayerEpisode.channelTitle),
-              query: `${activePlayerEpisode.channelTitle} podcast completo`
+              query: activePlayerEpisode.channelTitle
             });
           }
         });
@@ -32638,19 +33314,8 @@ const GENRE_ARTISTS = {
             openPodcastShowModal({
               name: ch,
               artworkUrl: findCachedCover(ch),
-              query: `${ch} podcast completo`
+              query: ch
             });
-          }
-        });
-      }
-      if (pShareBtn) {
-        pShareBtn.addEventListener('click', () => {
-          if (!activePlayerEpisode || !activePlayerEpisode.videoId) return;
-          const url = `https://www.youtube.com/watch?v=${activePlayerEpisode.videoId}`;
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(url).then(() => showToast('Link do episódio copiado!')).catch(() => showToast(url));
-          } else {
-            showToast(url);
           }
         });
       }
