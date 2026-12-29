@@ -1,8 +1,8 @@
 {
-  "versionCode": 26,
-  "versionName": "1.6.5",
-  "releaseName": "SoundWave v1.6.5",
+  "versionCode": 27,
+  "versionName": "1.6.6",
+  "releaseName": "SoundWave v1.6.6",
   "releaseDate": "2026-12-29",
-  "changelog": "• Removida a aba global Ao vivo e a faixa genérica que misturava transmissões fora do Brasil ou de outros assuntos\n• Verificação de ao vivo restrita aos seus Podcasts Favoritos (e ao programa aberto), conferindo se o canal é realmente o podcast oficial\n• Podcasts favoritos que estão ao vivo ganham borda vermelha e selo AO VIVO no ícone e sobem para o topo da faixa de favoritos, de Em alta, de Favoritos e da lista de episódios do programa",
+  "changelog": "• Rota rápida /fast-download configurada como prioridade principal para downloads de áudio (audio/mpeg)\n• Fallback automático e silencioso para o fluxo atual do Soulseek/slskd em caso de falha, timeout ou erro HTTP (como 502)\n• Compatibilidade total preservada com player, fila, histórico e biblioteca offline",
   "apkName": "soundwave-pwa/soundwave.apk"
 }

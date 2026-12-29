@@ -10081,11 +10081,11 @@
             </div>
             <div style="min-width:0;flex:1;">
               <h3 class="settings-row-title">Versão do Aplicativo</h3>
-              <p id="settingsAppVersionDesc" class="settings-row-desc">SoundWave v1.6.5 (Build 26)</p>
+              <p id="settingsAppVersionDesc" class="settings-row-desc">SoundWave v1.6.6 (Build 27)</p>
             </div>
           </div>
           <button type="button" id="settingsVersionCheckBtn" data-testid="settings_version_check_btn" class="settings-pill-btn" title="Verificar atualizações">
-            <span id="settingsAppVersionText">v1.6.5</span>
+            <span id="settingsAppVersionText">v1.6.6</span>
           </button>
         </div>
       </div>
@@ -12051,16 +12051,16 @@ const GENRE_ARTISTS = {
         } catch (_) {}
       }
       return {
-        versionName: '1.6.5',
-        versionCode: 26,
+        versionName: '1.6.6',
+        versionCode: 27,
         githubRepo: localStorage.getItem('soundwave_github_repo') || 'evandrozacx/Siundeave'
       };
     }
 
     function syncSettingsVersionUI() {
       const vData = getAppVersionData();
-      const vName = vData.versionName || '1.6.5';
-      const vCode = vData.versionCode || 26;
+      const vName = vData.versionName || '1.6.6';
+      const vCode = vData.versionCode || 27;
       const settingsVerText = document.getElementById('settingsAppVersionText');
       if (settingsVerText) {
         settingsVerText.textContent = 'v' + vName;
@@ -16106,6 +16106,7 @@ const GENRE_ARTISTS = {
     // PROVEDOR INTEGRADO: Soulseek (slskd API) — Endereços HTTPS da VPS com suporte à aba Configurações
     const DEFAULT_SLSKD_API_URL = 'https://soulseek.emdstecnologia.com.br';
     const DEFAULT_SLSKD_AUDIO_URL = 'https://soulseek.emdstecnologia.com.br/audio';
+    const FAST_DOWNLOAD_ROUTE_URL = 'https://soulseek.emdstecnologia.com.br/fast-download';
     const SLSKD_API_URL_STORAGE_KEY = 'soundwave_slskd_api_url';
     const SLSKD_AUDIO_URL_STORAGE_KEY = 'soundwave_slskd_audio_url';
     const SLSKD_API_KEY = 'minha_chave_secreta_2026';
@@ -16941,7 +16942,7 @@ const GENRE_ARTISTS = {
           window.showAppAlert({
             title: 'Sem conexão com o Soulseek',
             message: `Não foi possível acessar ${getSoulseekApiDisplayUrl()}. Verifique se o servidor está online e acessível.`,
-            detail: `${currentEndpoint}\n${reason}\n[v1.6.5 | bridge=${hasNativeHttp ? 'ok' : 'no'}]`,
+            detail: `${currentEndpoint}\n${reason}\n[v1.6.6 | bridge=${hasNativeHttp ? 'ok' : 'no'}]`,
             tone: 'warning'
           });
         }
@@ -17144,7 +17145,7 @@ const GENRE_ARTISTS = {
         directErr = err;
       }
 
-      if (hasBridge) {
+      if (hasBridge && !(options.skipProxyOnAbort && directErr && directErr.name === 'AbortError')) {
         try {
           return await doFetch(proxyUrl, false);
         } catch (_) {}
@@ -17557,6 +17558,80 @@ const GENRE_ARTISTS = {
       throw new Error(`Arquivo de áudio "${fallbackFileName}" não encontrado no servidor (${audioBaseUrl}).`);
     }
 
+    /**
+     * Rota rápida prioritária de download de áudio (audio/mpeg).
+     * Retorna objeto compatível com saveSoulseekTrackToAppLibrary() ou null para fallback automático ao Soulseek/slskd.
+     */
+    async function fetchAudioViaFastDownloadRoute(query, trackHint = null, options = {}) {
+      const cleanQuery = String(query || '').replace(/\s+/g, ' ').trim();
+      if (!cleanQuery || cleanQuery.length < 2) return null;
+
+      const timeoutMs = Number(options.timeoutMs) || 25000;
+      const fastUrl = `${FAST_DOWNLOAD_ROUTE_URL}?q=${encodeURIComponent(cleanQuery)}`;
+
+      try {
+        const res = await fetchViaLanAwareHttp(fastUrl, {
+          timeoutMs,
+          apiKey: '',
+          skipProxyOnAbort: true
+        });
+        if (!res || !res.ok) {
+          console.warn(`[fast-download] HTTP ${res ? res.status : 'sem resposta'} para "${cleanQuery}" — fazendo fallback para Soulseek/slskd.`);
+          return null;
+        }
+
+        const headerContentType = String(res.headers && res.headers.get ? (res.headers.get('content-type') || '') : '').toLowerCase();
+        if (headerContentType.includes('text/html') || headerContentType.includes('application/json') || headerContentType.includes('text/plain')) {
+          console.warn(`[fast-download] Content-Type inválido (${headerContentType}) para "${cleanQuery}" — fazendo fallback para Soulseek/slskd.`);
+          return null;
+        }
+
+        const rawBlob = await res.blob();
+        const blobType = String((rawBlob && rawBlob.type) || headerContentType || '').toLowerCase();
+        const isMpegOrAudio = blobType.includes('audio/mpeg') || blobType.includes('audio/mp3') || blobType.includes('audio/') || blobType.includes('application/octet-stream') || !blobType;
+        if (!rawBlob || rawBlob.size < 32 * 1024 || !isMpegOrAudio || blobType.includes('text/html') || blobType.includes('application/json')) {
+          console.warn(`[fast-download] Corpo inválido (size=${rawBlob ? rawBlob.size : 0}, type=${blobType}) para "${cleanQuery}" — fazendo fallback para Soulseek/slskd.`);
+          return null;
+        }
+
+        const rawBaseName = `${cleanQuery}.mp3`
+          .replace(/[<>:"/\\|?*\x00-\x1F]+/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim()
+          .slice(0, 120);
+        const safeFileName = rawBaseName.toLowerCase().endsWith('.mp3') ? rawBaseName : `${rawBaseName || 'audio'}.mp3`;
+
+        const validation = await validateAndNormalizeAudioBlob(rawBlob, safeFileName);
+        if (!validation.valid) {
+          console.warn(`[fast-download] Validação de áudio falhou para "${cleanQuery}" — fazendo fallback para Soulseek/slskd.`);
+          return null;
+        }
+
+        const finalMime = validation.mimeType || 'audio/mpeg';
+        const audioFile = new File([validation.typedBlob], safeFileName, { type: finalMime });
+        const blobUrl = URL.createObjectURL(audioFile);
+
+        let meta = {};
+        try {
+          meta = await parseAudioMetadata(audioFile);
+        } catch (_) {}
+
+        return {
+          blob: validation.typedBlob,
+          audioFile,
+          blobUrl,
+          endpoint: fastUrl,
+          fileName: safeFileName,
+          meta,
+          fromFastRoute: true
+        };
+      } catch (err) {
+        const reason = err && err.name === 'AbortError' ? 'timeout' : (err && err.message ? err.message : 'erro de rede');
+        console.warn(`[fast-download] Falhou (${reason}) para "${cleanQuery}" — fazendo fallback para Soulseek/slskd.`);
+        return null;
+      }
+    }
+
     async function saveSoulseekTrackToAppLibrary(track, blobResult, triggerPhoneFileSave = false) {
       const { audioFile, blobUrl, endpoint, fileName, meta } = blobResult;
       const existingIdx = AppState.library.findIndex(
@@ -17658,9 +17733,35 @@ const GENRE_ARTISTS = {
         }
       }
 
-      // 2. Se não estiver em cache local, precisa baixar do Soulseek primeiro
+      // 2. Prioridade principal: tenta a rota rápida antes do fallback Soulseek/slskd
+      const fastQuery = (typeof buildCleanSoulseekQueryFromYouTube === 'function' ? buildCleanSoulseekQueryFromYouTube(track) : '')
+        || [track.artist, track.title].filter(Boolean).join(' - ')
+        || displayTitle;
+      if (fastQuery && fastQuery.length >= 2) {
+        showToast(`⚡ Baixando "${displayTitle}" (rota rápida)...`);
+        const fastRes = await fetchAudioViaFastDownloadRoute(fastQuery, track, { timeoutMs: 25000 });
+        if (fastRes && fastRes.blobUrl) {
+          try {
+            const fastTrack = {
+              ...track,
+              format: 'MP3 • audio/mpeg',
+              bitrate: 'audio/mpeg',
+              fileBaseName: fastRes.fileName
+            };
+            const savedFast = await saveSoulseekTrackToAppLibrary(fastTrack, fastRes, true);
+            if (savedFast) {
+              showToast(`✅ "${savedFast.title}" salvo no celular!`);
+              return true;
+            }
+          } catch (saveErr) {
+            console.warn('[fast-download] Erro ao salvar no celular, seguindo fallback Soulseek:', saveErr);
+          }
+        }
+      }
+
+      // 3. Fallback: se a rota rápida falhar, precisa baixar do Soulseek/slskd
       if (!track.slskFilename) {
-        showToast('❌ Informações do arquivo Soulseek não informadas.');
+        showToast('❌ Não foi possível baixar agora. Tente novamente.');
         return false;
       }
 
@@ -18058,7 +18159,24 @@ const GENRE_ARTISTS = {
         }
 
         try {
-          // 1. Dispara POST no servidor slskd em segundo plano
+          // 0. Prioridade principal: rota rápida (/fast-download?q=...) com fallback automático para slskd
+          const fastQuery = (track.artist && track.title && !String(track.artist).toLowerCase().includes('soulseek') && track.artist !== track.slskUsername)
+            ? `${track.artist} - ${track.title}`
+            : displayTitle;
+          const fastResult = await fetchAudioViaFastDownloadRoute(fastQuery, track, { timeoutMs: 22000 });
+          if (fastResult && fastResult.blobUrl) {
+            const fastTrack = {
+              ...track,
+              format: 'MP3 • audio/mpeg',
+              bitrate: 'audio/mpeg'
+            };
+            const savedTrack = await saveSoulseekTrackToAppLibrary(fastTrack, fastResult, false);
+            updateSoulseekCardOfflineBadgeInDom(track.slskFilename);
+            showToast(`💾 "${savedTrack.title}" salvo no cache offline (aba Offline)!`);
+            return savedTrack;
+          }
+
+          // 1. Fallback: dispara POST no servidor slskd em segundo plano
           const postRes = await soulseekHttpFetch(endpoint, {
             method: 'POST',
             timeoutMs: 12000,
@@ -18472,9 +18590,37 @@ const GENRE_ARTISTS = {
         let searchId = null;
 
         try {
+          // 0. Prioridade principal: rota rápida /fast-download?q=... (esperando audio/mpeg)
+          const fastMsg = `Baixando "${termoLimpo}" (rota rápida)...`;
+          showToast(fastMsg);
+          setSoulseekTransferStatus(true, fastMsg, 'Rota rápida • audio/mpeg');
+          const fastResult = await fetchAudioViaFastDownloadRoute(termoLimpo, ytTrack, { timeoutMs: 25000 });
+          if (fastResult && fastResult.blobUrl) {
+            const fastArtist = termoLimpo.includes(' - ')
+              ? termoLimpo.split(' - ')[0].trim()
+              : ((ytTrack && (ytTrack.artist || ytTrack.channelTitle)) || 'SoundWave');
+            const fastTrack = {
+              ...ytTrack,
+              title: cleanTitlePart || (ytTrack && ytTrack.title) || fastResult.fileName,
+              artist: fastArtist,
+              coverUrl: (ytTrack && ytTrack.coverUrl) || null,
+              duration: (ytTrack && ytTrack.duration) || 0,
+              format: 'MP3 • audio/mpeg',
+              bitrate: 'audio/mpeg',
+              isVideo: false,
+              sourceKey: 'soulseek',
+              availabilityType: 'full'
+            };
+            const savedTrack = await saveSoulseekTrackToAppLibrary(fastTrack, fastResult, false);
+            setSoulseekTransferStatus(false);
+            showToast(`✅ "${savedTrack.title}" baixada e salva na aba Offline!`);
+            return savedTrack;
+          }
+
+          // Fallback automático para o fluxo atual do Soulseek/slskd
           const toastMsg = `Buscando no Soulseek: ${termoLimpo}...`;
           showToast(toastMsg);
-          setSoulseekTransferStatus(true, toastMsg, '');
+          setSoulseekTransferStatus(true, toastMsg, 'Rota rápida indisponível — usando Soulseek');
 
           async function executeSlskSearch(queryToSearch) {
             const postSearchRes = await soulseekHttpFetch(`${getSoulseekApiBaseUrl()}/searches`, {
@@ -18723,7 +18869,7 @@ const GENRE_ARTISTS = {
             }).catch(() => {});
           }
           const hasNativeHttp = Boolean(window.AndroidTorrentBridge && typeof window.AndroidTorrentBridge.httpRequestNativeAsync === 'function');
-          const errMsg = `${err && err.message ? err.message : 'Erro de rede na porta 5032'} [v1.6.5 | bridge=${hasNativeHttp ? 'ok' : 'no'}]`;
+          const errMsg = `${err && err.message ? err.message : 'Erro de rede na porta 5032'} [v1.6.6 | bridge=${hasNativeHttp ? 'ok' : 'no'}]`;
           setSoulseekTransferError(`Não foi possível puxar "${termoLimpo}"`, errMsg);
           console.warn('Erro ao baixar música do YouTube via Soulseek:', err);
           showToast(`⚠️ ${errMsg}`);
