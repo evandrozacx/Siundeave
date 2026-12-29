@@ -1,8 +1,8 @@
 {
-  "versionCode": 23,
-  "versionName": "1.6.2",
-  "releaseName": "SoundWave v1.6.2",
+  "versionCode": 24,
+  "versionName": "1.6.3",
+  "releaseName": "SoundWave v1.6.3",
   "releaseDate": "2026-12-29",
-  "changelog": "• Player de Podcasts 100% isolado: bloqueia qualquer clique, link, logo ou tela final do YouTube, com controles próprios do SoundWave (Play/Pause, -15s/+15s, barra de progresso, velocidade e mudo)\n• Tela totalmente cheia imersiva cobrindo 100% do aparelho (esconde barras do Android e estende até a borda), com rotação horizontal automática e opção 'Preencher / Ajustar'\n• Botão 'Tela cheia' em destaque no player e suporte a toque duplo para avançar ou voltar 15 segundos",
+  "changelog": "• Correção dos modais de Gênero, Meu Momento e Top Álbuns em tablet/TV: agora abrem corretamente ao lado da barra lateral, com fundo sólido e sem nenhum texto ou botão cortado\n• Player de vídeo de Podcasts em tela cheia corrigido em tablet/TV: removido o limite de largura (1040px) que deixava uma faixa preta na lateral direita e reforçado o modo tela cheia sem barras do Android\n• Modais de Podcasts, Artistas e Álbuns ajustados para usar toda a largura da tela em dispositivos maiores",
   "apkName": "soundwave-pwa/soundwave.apk"
 }

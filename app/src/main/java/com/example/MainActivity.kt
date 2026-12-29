@@ -1573,6 +1573,7 @@ class MainActivity : ComponentActivity() {
               androidx.core.view.WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
           if (enabled) {
             window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            window.addFlags(android.view.WindowManager.LayoutParams.FLAG_FULLSCREEN)
             if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
               val attrs = window.attributes
               attrs.layoutInDisplayCutoutMode =
@@ -1582,9 +1583,17 @@ class MainActivity : ComponentActivity() {
             insetsController.hide(WindowInsetsCompat.Type.systemBars())
             container.setPadding(0, 0, 0, 0)
             requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+            container.postDelayed({
+              if (isVideoImmersiveFullscreen) {
+                container.setPadding(0, 0, 0, 0)
+                insetsController.hide(WindowInsetsCompat.Type.systemBars())
+                ViewCompat.requestApplyInsets(container)
+              }
+            }, 180)
           } else {
             hideCustomVideoView()
             window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_FULLSCREEN)
             if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
               val attrs = window.attributes
               attrs.layoutInDisplayCutoutMode =

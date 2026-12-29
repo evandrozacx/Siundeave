@@ -4318,12 +4318,91 @@
     }
 
     body.tv-mode .modal-fullscreen-slide {
-      padding: 20px 36px 32px;
+      padding: 20px 32px 36px;
       box-sizing: border-box;
     }
 
-    body.tv-mode .modal-fullscreen-slide > div {
+    /* Modais de navegação em Tablet/TV ficam à direita da barra lateral, sem corte e sem transparência fantasma */
+    body.tv-mode #genreDetailModal,
+    body.tv-mode #aiCuratorModal,
+    body.tv-mode #topAlbumsModal {
+      left: var(--tv-sidebar-w) !important;
+      right: 0 !important;
+      width: calc(100% - var(--tv-sidebar-w)) !important;
+      max-width: none !important;
+      z-index: 1200 !important;
+      background: #09090B !important;
+      padding: 20px 28px 36px !important;
+      box-sizing: border-box !important;
+      overflow-x: hidden !important;
+    }
+    body.light-theme.tv-mode #genreDetailModal,
+    body.light-theme.tv-mode #aiCuratorModal,
+    body.light-theme.tv-mode #topAlbumsModal {
+      background: #F8FAFC !important;
+    }
+    body.tv-mode #genreDetailModal > div,
+    body.tv-mode #aiCuratorModal > div,
+    body.tv-mode #topAlbumsModal > div {
       max-width: 1040px !important;
+      width: 100% !important;
+      margin: 0 auto !important;
+      box-sizing: border-box !important;
+    }
+
+    /* Modais fullscreen de Podcasts, Artistas e Álbuns nunca sofrem corte lateral ou limite de 1040px */
+    body.tv-mode #podcastPlayerModal,
+    body.tv-mode #podcastShowModal,
+    body.tv-mode #favoritePodcastsModal,
+    body.tv-mode #favoriteArtistsModal {
+      left: 0 !important;
+      right: 0 !important;
+      width: 100% !important;
+      max-width: none !important;
+      padding: 0 !important;
+      margin: 0 !important;
+    }
+    body.tv-mode #podcastPlayerModal > div,
+    body.tv-mode #podcastShowModal > div,
+    body.tv-mode #favoritePodcastsModal > div,
+    body.tv-mode #favoriteArtistsModal > div,
+    body.tv-mode #albumDetailModal > div,
+    body.tv-mode #playlistDetailModal > div {
+      max-width: none !important;
+    }
+    body.tv-mode #podcastPlayerModal.is-landscape {
+      position: fixed !important;
+      inset: 0 !important;
+      left: 0 !important;
+      right: 0 !important;
+      top: 0 !important;
+      bottom: 0 !important;
+      width: 100vw !important;
+      height: 100vh !important;
+      height: 100dvh !important;
+      max-width: none !important;
+      max-height: none !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      z-index: 15000 !important;
+      background: #000000 !important;
+      overflow: hidden !important;
+    }
+    body.tv-mode #podcastPlayerModal.is-landscape > .podplayer-frame-wrap {
+      position: fixed !important;
+      inset: 0 !important;
+      left: 0 !important;
+      right: 0 !important;
+      top: 0 !important;
+      bottom: 0 !important;
+      width: 100vw !important;
+      height: 100vh !important;
+      height: 100dvh !important;
+      max-width: none !important;
+      max-height: none !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      aspect-ratio: unset !important;
     }
 
     /* High-contrast TV D-Pad Focus Ring (GPU-lightweight for tablets/TV boxes) */
@@ -8669,6 +8748,7 @@
     .podplayer-frame-wrap {
       position: relative;
       width: 100%;
+      max-width: none;
       aspect-ratio: 16 / 9;
       background: #000000;
       flex-shrink: 0;
@@ -8689,8 +8769,10 @@
       transform: scale(1.28);
     }
     .podplayer-frame-wrap iframe {
-      width: 100%;
-      height: 100%;
+      width: 100% !important;
+      height: 100% !important;
+      max-width: none !important;
+      max-height: none !important;
       border: none;
       display: block;
       background: #000000;
@@ -9301,121 +9383,6 @@
           </div>
         </div>
 
-      <!-- MODAL / PAINEL DE OPÇÕES DE MEU MOMENTO -->
-      <div id="aiCuratorModal" class="modal-fullscreen-slide">
-        <div style="max-width:600px;margin:0 auto;">
-          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
-            <h2 style="font-size:1.25rem;font-weight:800;color:#FFFFFF;margin:0;display:flex;align-items:center;gap:8px;">
-              <svg class="ui-ico-lg" style="color:var(--accent-cyan);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3L12 3z"/></svg>
-              Meu Momento
-            </h2>
-            <button type="button" id="closeAiModalBtn" style="background:rgba(255,255,255,0.08);border:none;color:#FFFFFF;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;">
-              <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-            </button>
-          </div>
-
-          <!-- SELETOR DE MÚSICA VS COLETÂNEA -->
-          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;background:rgba(255,255,255,0.05);padding:8px 12px;border-radius:14px;border:1px solid var(--border-color);">
-            <span style="font-size:0.78rem;font-weight:700;color:var(--text-muted);">Filtrar por:</span>
-            <div class="segmented-pill-switch">
-              <button type="button" class="pill-switch-btn active" data-mode="musicas">Músicas</button>
-              <button type="button" class="pill-switch-btn" data-mode="coletanea">Coletânea</button>
-            </div>
-          </div>
-
-          <p style="font-size:0.82rem;color:var(--text-muted);margin-bottom:14px;">Escolha a energia desejada para montar a trilha sonora:</p>
-          
-          <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:18px;" id="aiMomentOptions">
-            <button type="button" class="ai-moment-btn" data-moment="treino" data-vibe="treino pesado academia phonk eletrônica">Treino &amp; Academia</button>
-            <button type="button" class="ai-moment-btn" data-moment="churrasco" data-vibe="churrasco sertanejo pagode animado">Churrasco &amp; Festa</button>
-            <button type="button" class="ai-moment-btn" data-moment="romantica" data-vibe="noite romântica mpb acústico amor">Noite Romântica</button>
-            <button type="button" class="ai-moment-btn" data-moment="foco" data-vibe="foco estudos lo-fi instrumental">Foco &amp; Estudos</button>
-            <button type="button" class="ai-moment-btn" data-moment="funk_danca" data-vibe="funk carioca piseiro dança">Funk &amp; Dança</button>
-            <button type="button" class="ai-moment-btn" data-moment="rock_classico" data-vibe="rock clássico internacional guitarra">Rock Clássico</button>
-            <button type="button" class="ai-moment-btn" data-moment="abencoado" data-vibe="gospel louvor adoração música cristã">Abençoado</button>
-            <button type="button" class="ai-moment-btn" data-moment="festeiro" data-vibe="festa balada hits animados sertanejo funk">Festeiro</button>
-          </div>
-
-          <div style="margin-bottom:14px;">
-            <input type="text" id="aiCustomVibeInput" placeholder="Ou digite o que quiser (ex: samba raiz, pop 2000...)" style="width:100%;background:var(--bg-card);border:1px solid var(--border-strong);color:#FFFFFF;padding:12px 14px;border-radius:12px;font-size:0.88rem;outline:none;">
-          </div>
-
-          <button type="button" id="runAiCuratorSearchBtn" style="width:100%;background:var(--accent-cyan);color:#051A0D;border:none;border-radius:14px;padding:14px;font-weight:800;font-size:0.9rem;cursor:pointer;">
-            Montar Sequência do Momento
-          </button>
-
-          <!-- STATUS DO BLOCO & BOTÃO RENOVAR (MEU MOMENTO) -->
-          <div id="momentStatusControls" style="display:none;align-items:center;justify-content:space-between;margin-top:14px;gap:8px;">
-            <div id="momentSavedStatusBadge" style="display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:20px;font-size:0.74rem;font-weight:700;background:rgba(255,255,255,0.06);color:var(--text-muted);border:1px solid var(--border-color);">
-              <span>Novo Mix</span>
-            </div>
-            <button type="button" id="refreshMomentSongsBtn" style="display:inline-flex;align-items:center;gap:6px;background:var(--accent-soft);border:1px solid var(--accent-border);color:var(--accent-cyan);padding:6px 14px;border-radius:20px;font-size:0.76rem;font-weight:700;cursor:pointer;">
-              <span>Sortear Novas (50)</span>
-            </button>
-          </div>
-
-          <!-- AI Loading -->
-          <div id="aiModalLoading" style="display:none;text-align:center;padding:24px;">
-            <div class="spinner" style="margin:0 auto 10px auto;width:28px;height:28px;border:3px solid rgba(255,255,255,0.1);border-top-color:var(--accent-cyan);border-radius:50%;animation:spin 0.8s linear infinite;"></div>
-            <p style="font-size:0.82rem;color:var(--text-muted);margin:0;">Montando sua sequência de 50 músicas...</p>
-          </div>
-
-          <!-- AI Playlist Results -->
-          <div id="aiModalResults" style="margin-top:16px;display:none;">
-            <div id="aiModalResultsHeader" style="font-size:0.76rem;font-weight:700;color:var(--text-dim);margin-bottom:10px;text-transform:uppercase;letter-spacing:0.06em;">Sua Sequência do Momento</div>
-            <div class="song-list" id="aiModalSongsList"></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- MODAL DE DETALHES DO GÊNERO -->
-      <div id="genreDetailModal" class="modal-fullscreen-slide">
-        <div style="max-width:600px;margin:0 auto;">
-          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
-            <div id="genreModalHeaderBanner" style="display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:16px;background:var(--bg-card);border:1px solid var(--border-color);flex:1;margin-right:10px;">
-              <span id="genreModalTitleEmoji" style="display:none;"></span>
-              <div>
-                <h2 id="genreModalTitleText" style="font-size:1.15rem;font-weight:800;color:#FFFFFF;margin:0;">Brasil Hits</h2>
-                <p style="font-size:0.74rem;color:rgba(255,255,255,0.75);margin:2px 0 0 0;">Seleção atualizada do gênero</p>
-              </div>
-            </div>
-            <button type="button" id="closeGenreModalBtn" style="background:rgba(255,255,255,0.08);border:none;color:#FFFFFF;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;">
-              <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-            </button>
-          </div>
-
-          <!-- STATUS DO BLOCO & BOTÃO RENOVAR -->
-          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;gap:8px;">
-            <div id="genreSavedStatusBadge" style="display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:20px;font-size:0.74rem;font-weight:700;background:rgba(255,255,255,0.06);color:var(--text-muted);border:1px solid var(--border-color);">
-              <span>Novo Mix</span>
-            </div>
-            <button type="button" id="refreshGenreSongsBtn" style="display:inline-flex;align-items:center;gap:6px;background:var(--accent-soft);border:1px solid var(--accent-border);color:var(--accent-cyan);padding:6px 14px;border-radius:20px;font-size:0.76rem;font-weight:700;cursor:pointer;">
-              <span>Sortear Novas (50)</span>
-            </button>
-          </div>
-
-          <!-- SELETOR DE MÚSICA VS COLETÂNEA NO GÊNERO -->
-          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;background:rgba(255,255,255,0.04);padding:8px 12px;border-radius:14px;border:1px solid var(--border-color);">
-            <span style="font-size:0.78rem;font-weight:700;color:var(--text-muted);">Filtrar por:</span>
-            <div class="segmented-pill-switch">
-              <button type="button" class="pill-switch-btn active" data-mode="musicas">Músicas</button>
-              <button type="button" class="pill-switch-btn" data-mode="coletanea">Coletânea</button>
-            </div>
-          </div>
-
-          <!-- Genre Modal Loading -->
-          <div id="genreModalLoading" style="display:none;text-align:center;padding:40px 24px;">
-            <div class="spinner" style="margin:0 auto 12px auto;width:32px;height:32px;border:3px solid rgba(255,255,255,0.1);border-top-color:var(--accent-cyan);border-radius:50%;animation:spin 0.8s linear infinite;"></div>
-            <p style="font-size:0.84rem;color:var(--text-muted);margin:0;">Carregando faixas deste gênero...</p>
-          </div>
-
-          <!-- Genre Modal Songs Results -->
-          <div id="genreModalResultsContainer">
-            <div id="genreModalResultsHeader" style="font-size:0.76rem;font-weight:700;color:var(--text-dim);margin-bottom:12px;text-transform:uppercase;letter-spacing:0.06em;">Resultados</div>
-            <div class="song-list" id="genreModalSongsList"></div>
-          </div>
-        </div>
-      </div>
     </section>
 
     <!-- TAB 2: FAVORITOS & PLAYLISTS -->
@@ -9870,11 +9837,11 @@
             </div>
             <div style="min-width:0;flex:1;">
               <h3 class="settings-row-title">Versão do Aplicativo</h3>
-              <p id="settingsAppVersionDesc" class="settings-row-desc">SoundWave v1.6.2 (Build 23)</p>
+              <p id="settingsAppVersionDesc" class="settings-row-desc">SoundWave v1.6.3 (Build 24)</p>
             </div>
           </div>
           <button type="button" id="settingsVersionCheckBtn" data-testid="settings_version_check_btn" class="settings-pill-btn" title="Verificar atualizações">
-            <span id="settingsAppVersionText">v1.6.2</span>
+            <span id="settingsAppVersionText">v1.6.3</span>
           </button>
         </div>
       </div>
@@ -9947,6 +9914,122 @@
       <div id="podcastsFeedContainer"></div>
     </section>
   </main>
+
+  <!-- MODAL / PAINEL DE OPÇÕES DE MEU MOMENTO (fora de <main> para nunca ser cortado pela barra lateral em tablet/TV) -->
+  <div id="aiCuratorModal" class="modal-fullscreen-slide">
+    <div style="max-width:600px;margin:0 auto;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+        <h2 style="font-size:1.25rem;font-weight:800;color:#FFFFFF;margin:0;display:flex;align-items:center;gap:8px;">
+          <svg class="ui-ico-lg" style="color:var(--accent-cyan);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3L12 3z"/></svg>
+          Meu Momento
+        </h2>
+        <button type="button" id="closeAiModalBtn" style="background:rgba(255,255,255,0.08);border:none;color:#FFFFFF;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;">
+          <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <!-- SELETOR DE MÚSICA VS COLETÂNEA -->
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;background:rgba(255,255,255,0.05);padding:8px 12px;border-radius:14px;border:1px solid var(--border-color);">
+        <span style="font-size:0.78rem;font-weight:700;color:var(--text-muted);">Filtrar por:</span>
+        <div class="segmented-pill-switch">
+          <button type="button" class="pill-switch-btn active" data-mode="musicas">Músicas</button>
+          <button type="button" class="pill-switch-btn" data-mode="coletanea">Coletânea</button>
+        </div>
+      </div>
+
+      <p style="font-size:0.82rem;color:var(--text-muted);margin-bottom:14px;">Escolha a energia desejada para montar a trilha sonora:</p>
+      
+      <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:18px;" id="aiMomentOptions">
+        <button type="button" class="ai-moment-btn" data-moment="treino" data-vibe="treino pesado academia phonk eletrônica">Treino &amp; Academia</button>
+        <button type="button" class="ai-moment-btn" data-moment="churrasco" data-vibe="churrasco sertanejo pagode animado">Churrasco &amp; Festa</button>
+        <button type="button" class="ai-moment-btn" data-moment="romantica" data-vibe="noite romântica mpb acústico amor">Noite Romântica</button>
+        <button type="button" class="ai-moment-btn" data-moment="foco" data-vibe="foco estudos lo-fi instrumental">Foco &amp; Estudos</button>
+        <button type="button" class="ai-moment-btn" data-moment="funk_danca" data-vibe="funk carioca piseiro dança">Funk &amp; Dança</button>
+        <button type="button" class="ai-moment-btn" data-moment="rock_classico" data-vibe="rock clássico internacional guitarra">Rock Clássico</button>
+        <button type="button" class="ai-moment-btn" data-moment="abencoado" data-vibe="gospel louvor adoração música cristã">Abençoado</button>
+        <button type="button" class="ai-moment-btn" data-moment="festeiro" data-vibe="festa balada hits animados sertanejo funk">Festeiro</button>
+      </div>
+
+      <div style="margin-bottom:14px;">
+        <input type="text" id="aiCustomVibeInput" placeholder="Ou digite o que quiser (ex: samba raiz, pop 2000...)" style="width:100%;background:var(--bg-card);border:1px solid var(--border-strong);color:#FFFFFF;padding:12px 14px;border-radius:12px;font-size:0.88rem;outline:none;">
+      </div>
+
+      <button type="button" id="runAiCuratorSearchBtn" style="width:100%;background:var(--accent-cyan);color:#051A0D;border:none;border-radius:14px;padding:14px;font-weight:800;font-size:0.9rem;cursor:pointer;">
+        Montar Sequência do Momento
+      </button>
+
+      <!-- STATUS DO BLOCO & BOTÃO RENOVAR (MEU MOMENTO) -->
+      <div id="momentStatusControls" style="display:none;align-items:center;justify-content:space-between;margin-top:14px;gap:8px;">
+        <div id="momentSavedStatusBadge" style="display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:20px;font-size:0.74rem;font-weight:700;background:rgba(255,255,255,0.06);color:var(--text-muted);border:1px solid var(--border-color);">
+          <span>Novo Mix</span>
+        </div>
+        <button type="button" id="refreshMomentSongsBtn" style="display:inline-flex;align-items:center;gap:6px;background:var(--accent-soft);border:1px solid var(--accent-border);color:var(--accent-cyan);padding:6px 14px;border-radius:20px;font-size:0.76rem;font-weight:700;cursor:pointer;">
+          <span>Sortear Novas (50)</span>
+        </button>
+      </div>
+
+      <!-- AI Loading -->
+      <div id="aiModalLoading" style="display:none;text-align:center;padding:24px;">
+        <div class="spinner" style="margin:0 auto 10px auto;width:28px;height:28px;border:3px solid rgba(255,255,255,0.1);border-top-color:var(--accent-cyan);border-radius:50%;animation:spin 0.8s linear infinite;"></div>
+        <p style="font-size:0.82rem;color:var(--text-muted);margin:0;">Montando sua sequência de 50 músicas...</p>
+      </div>
+
+      <!-- AI Playlist Results -->
+      <div id="aiModalResults" style="margin-top:16px;display:none;">
+        <div id="aiModalResultsHeader" style="font-size:0.76rem;font-weight:700;color:var(--text-dim);margin-bottom:10px;text-transform:uppercase;letter-spacing:0.06em;">Sua Sequência do Momento</div>
+        <div class="song-list" id="aiModalSongsList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE DETALHES DO GÊNERO (fora de <main> para nunca ser cortado pela barra lateral em tablet/TV) -->
+  <div id="genreDetailModal" class="modal-fullscreen-slide">
+    <div style="max-width:600px;margin:0 auto;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+        <div id="genreModalHeaderBanner" style="display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:16px;background:var(--bg-card);border:1px solid var(--border-color);flex:1;margin-right:10px;min-width:0;">
+          <span id="genreModalTitleEmoji" style="display:none;"></span>
+          <div style="min-width:0;">
+            <h2 id="genreModalTitleText" style="font-size:1.15rem;font-weight:800;color:#FFFFFF;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Brasil Hits</h2>
+            <p style="font-size:0.74rem;color:rgba(255,255,255,0.75);margin:2px 0 0 0;">Seleção atualizada do gênero</p>
+          </div>
+        </div>
+        <button type="button" id="closeGenreModalBtn" style="background:rgba(255,255,255,0.08);border:none;color:#FFFFFF;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;">
+          <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <!-- STATUS DO BLOCO & BOTÃO RENOVAR -->
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;gap:8px;flex-wrap:wrap;">
+        <div id="genreSavedStatusBadge" style="display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:20px;font-size:0.74rem;font-weight:700;background:rgba(255,255,255,0.06);color:var(--text-muted);border:1px solid var(--border-color);">
+          <span>Novo Mix</span>
+        </div>
+        <button type="button" id="refreshGenreSongsBtn" style="display:inline-flex;align-items:center;gap:6px;background:var(--accent-soft);border:1px solid var(--accent-border);color:var(--accent-cyan);padding:6px 14px;border-radius:20px;font-size:0.76rem;font-weight:700;cursor:pointer;">
+          <span>Sortear Novas (50)</span>
+        </button>
+      </div>
+
+      <!-- SELETOR DE MÚSICA VS COLETÂNEA NO GÊNERO -->
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;background:rgba(255,255,255,0.04);padding:8px 12px;border-radius:14px;border:1px solid var(--border-color);">
+        <span style="font-size:0.78rem;font-weight:700;color:var(--text-muted);">Filtrar por:</span>
+        <div class="segmented-pill-switch">
+          <button type="button" class="pill-switch-btn active" data-mode="musicas">Músicas</button>
+          <button type="button" class="pill-switch-btn" data-mode="coletanea">Coletânea</button>
+        </div>
+      </div>
+
+      <!-- Genre Modal Loading -->
+      <div id="genreModalLoading" style="display:none;text-align:center;padding:40px 24px;">
+        <div class="spinner" style="margin:0 auto 12px auto;width:32px;height:32px;border:3px solid rgba(255,255,255,0.1);border-top-color:var(--accent-cyan);border-radius:50%;animation:spin 0.8s linear infinite;"></div>
+        <p style="font-size:0.84rem;color:var(--text-muted);margin:0;">Carregando faixas deste gênero...</p>
+      </div>
+
+      <!-- Genre Modal Songs Results -->
+      <div id="genreModalResultsContainer">
+        <div id="genreModalResultsHeader" style="font-size:0.76rem;font-weight:700;color:var(--text-dim);margin-bottom:12px;text-transform:uppercase;letter-spacing:0.06em;">Resultados</div>
+        <div class="song-list" id="genreModalSongsList"></div>
+      </div>
+    </div>
+  </div>
 
   <!-- MODAL TOP ÁLBUNS (RANKING COMPLETO) -->
   <div id="topAlbumsModal" class="modal-fullscreen-slide">
@@ -11718,16 +11801,16 @@ const GENRE_ARTISTS = {
         } catch (_) {}
       }
       return {
-        versionName: '1.6.2',
-        versionCode: 23,
+        versionName: '1.6.3',
+        versionCode: 24,
         githubRepo: localStorage.getItem('soundwave_github_repo') || 'evandrozacx/Siundeave'
       };
     }
 
     function syncSettingsVersionUI() {
       const vData = getAppVersionData();
-      const vName = vData.versionName || '1.6.2';
-      const vCode = vData.versionCode || 23;
+      const vName = vData.versionName || '1.6.3';
+      const vCode = vData.versionCode || 24;
       const settingsVerText = document.getElementById('settingsAppVersionText');
       if (settingsVerText) {
         settingsVerText.textContent = 'v' + vName;
@@ -16561,7 +16644,7 @@ const GENRE_ARTISTS = {
           window.showAppAlert({
             title: 'Sem conexão com o Soulseek',
             message: `Não foi possível acessar ${getSoulseekApiDisplayUrl()}. Verifique se o servidor está online e acessível.`,
-            detail: `${currentEndpoint}\n${reason}\n[v1.6.2 | bridge=${hasNativeHttp ? 'ok' : 'no'}]`,
+            detail: `${currentEndpoint}\n${reason}\n[v1.6.3 | bridge=${hasNativeHttp ? 'ok' : 'no'}]`,
             tone: 'warning'
           });
         }
@@ -18343,7 +18426,7 @@ const GENRE_ARTISTS = {
             }).catch(() => {});
           }
           const hasNativeHttp = Boolean(window.AndroidTorrentBridge && typeof window.AndroidTorrentBridge.httpRequestNativeAsync === 'function');
-          const errMsg = `${err && err.message ? err.message : 'Erro de rede na porta 5032'} [v1.6.2 | bridge=${hasNativeHttp ? 'ok' : 'no'}]`;
+          const errMsg = `${err && err.message ? err.message : 'Erro de rede na porta 5032'} [v1.6.3 | bridge=${hasNativeHttp ? 'ok' : 'no'}]`;
           setSoulseekTransferError(`Não foi possível puxar "${termoLimpo}"`, errMsg);
           console.warn('Erro ao baixar música do YouTube via Soulseek:', err);
           showToast(`⚠️ ${errMsg}`);
