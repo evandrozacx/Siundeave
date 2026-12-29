@@ -11,6 +11,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.os.Environment
 import android.util.Log
+import android.view.View
 import android.view.ViewGroup
 import android.webkit.JavascriptInterface
 import android.webkit.JsResult
@@ -432,6 +433,24 @@ class MainActivity : ComponentActivity() {
   private val ytAlbumSearchCache = ConcurrentHashMap<String, Pair<Long, String>>()
   private val ytAlbumDetailCache = ConcurrentHashMap<String, Pair<Long, String>>()
   @Volatile private var ytApiKeyBlockedUntil: Long = 0L
+  private var customVideoView: View? = null
+  private var customVideoCallback: WebChromeClient.CustomViewCallback? = null
+
+  private fun hideCustomVideoView() {
+    val cv = customVideoView ?: return
+    try {
+      (cv.parent as? ViewGroup)?.removeView(cv)
+    } catch (_: Exception) {}
+    customVideoView = null
+    try {
+      customVideoCallback?.onCustomViewHidden()
+    } catch (_: Exception) {}
+    customVideoCallback = null
+    webView?.visibility = View.VISIBLE
+    try {
+      requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+    } catch (_: Exception) {}
+  }
 
   fun pruneAudioStreamCache(maxItems: Int = 30) {
     try {
@@ -1541,6 +1560,20 @@ class MainActivity : ComponentActivity() {
     @JavascriptInterface
     fun isLowPowerSafeMode(): Boolean {
       return lowPowerSafeModeActive
+    }
+
+    @JavascriptInterface
+    fun setVideoFullscreenMode(enabled: Boolean) {
+      runOnUiThread {
+        try {
+          if (enabled) {
+            requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+          } else {
+            hideCustomVideoView()
+            requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+          }
+        } catch (_: Exception) {}
+      }
     }
 
     @JavascriptInterface
@@ -4993,6 +5026,10 @@ class MainActivity : ComponentActivity() {
         this,
         object : OnBackPressedCallback(true) {
           override fun handleOnBackPressed() {
+            if (customVideoView != null) {
+              hideCustomVideoView()
+              return
+            }
             val wv = webView
             if (wv != null) {
               wv.evaluateJavascript(
@@ -5126,6 +5163,31 @@ class MainActivity : ComponentActivity() {
               return false
             }
           }
+
+          override fun onShowCustomView(view: View?, callback: CustomViewCallback?) {
+            if (view == null) {
+              callback?.onCustomViewHidden()
+              return
+            }
+            if (customVideoView != null) {
+              callback?.onCustomViewHidden()
+              return
+            }
+            customVideoView = view
+            customVideoCallback = callback
+            webView?.visibility = View.GONE
+            container.addView(
+                view,
+                FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+            try {
+              requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+            } catch (_: Exception) {}
+          }
+
+          override fun onHideCustomView() {
+            hideCustomVideoView()
+          }
         }
 
     newWebView.webViewClient =
@@ -5161,6 +5223,13 @@ class MainActivity : ComponentActivity() {
               val videoId = (request.url.getQueryParameter("v") ?: "").replace(Regex("[^a-zA-Z0-9_-]"), "")
               val reqQuality = request.url.getQueryParameter("quality") ?: "tiny"
               val targetVq = if (reqQuality == "tiny" || reqQuality == "small" || reqQuality == "144p") "tiny" else "hd720"
+              val showControls = request.url.getQueryParameter("controls") == "1"
+              val embedSource = if (request.url.getQueryParameter("source") == "podcast") "podcast" else "music"
+              val controlsInt = if (showControls) 1 else 0
+              val fsInt = if (showControls) 1 else 0
+              val disableKbInt = if (showControls) 0 else 1
+              val pointerCss = if (showControls) "auto" else "none"
+              val blockerDiv = if (showControls) "" else """<div style="position:fixed;inset:0;z-index:9999;background:transparent;"></div>"""
               val embedHtml = """
                 <!DOCTYPE html>
                 <html>
@@ -5195,18 +5264,19 @@ class MainActivity : ComponentActivity() {
                   </script>
                   <style>
                     * { margin: 0; padding: 0; box-sizing: border-box; }
-                    html, body { width: 100%; height: 100%; background: #000; overflow: hidden; pointer-events: none; user-select: none; -webkit-user-select: none; }
-                    #ytplayer { width: 100%; height: 100%; border: none; pointer-events: none; }
+                    html, body { width: 100%; height: 100%; background: #000; overflow: hidden; pointer-events: $pointerCss; user-select: none; -webkit-user-select: none; }
+                    #ytplayer { width: 100%; height: 100%; border: none; pointer-events: $pointerCss; }
                   </style>
                 </head>
                 <body>
                   <div id="ytplayer"></div>
-                  <div style="position:fixed;inset:0;z-index:9999;background:transparent;"></div>
+                  $blockerDiv
                   <script>
                     var player = null;
                     var progressTimer = null;
                     var initialVideoId = "$videoId";
                     var targetQuality = "$targetVq";
+                    var embedSource = "$embedSource";
                     var userPaused = false;
                     var isBackgroundMode = false;
                     var bgAutoResumeCount = 0;
@@ -5214,6 +5284,7 @@ class MainActivity : ComponentActivity() {
 
                     function notifyParent(payload) {
                       try {
+                        if (embedSource && !payload.source) payload.source = embedSource;
                         window.parent.postMessage(JSON.stringify(payload), "*");
                       } catch (e) {}
                     }
@@ -5263,9 +5334,9 @@ class MainActivity : ComponentActivity() {
                         playerVars: {
                           autoplay: 1,
                           playsinline: 1,
-                          controls: 0,
-                          disablekb: 1,
-                          fs: 0,
+                          controls: $controlsInt,
+                          disablekb: $disableKbInt,
+                          fs: $fsInt,
                           iv_load_policy: 3,
                           cc_load_policy: 0,
                           rel: 0,
@@ -6235,6 +6306,7 @@ class MainActivity : ComponentActivity() {
   }
 
   override fun onDestroy() {
+    hideCustomVideoView()
     pendingWebViewRecoveryRunnable?.let { mainHandler.removeCallbacks(it) }
     pendingWebViewRecoveryRunnable = null
     if (instance == this) instance = null
