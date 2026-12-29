@@ -9631,9 +9631,45 @@
 
     <!-- TAB 2: BIBLIOTECA -->
     <section id="localSearchTab" class="tab-pane">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px;">
-        <h1 style="font-size:1.4rem;font-weight:800;color:#fff;margin:0;">Biblioteca</h1>
-        <button type="button" id="favNewPlaylistBtn" data-testid="fav_new_playlist_btn" class="settings-pill-btn primary" style="min-height:40px;padding:0 14px;">+ Nova Playlist</button>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+        <h1 style="font-size:1.6rem;font-weight:800;color:#fff;margin:0;">Biblioteca</h1>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <button type="button" id="libSearchToggleBtn" aria-label="Buscar na biblioteca" style="background:transparent;border:none;color:#fff;cursor:pointer;padding:6px;">
+            <svg style="width:22px;height:22px;fill:currentColor;" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+          </button>
+          <button type="button" id="favNewPlaylistBtn" data-testid="fav_new_playlist_btn" aria-label="Criar nova playlist" style="background:transparent;border:none;color:#fff;cursor:pointer;padding:6px;">
+            <svg style="width:22px;height:22px;fill:currentColor;" viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Filter Chips Pill Row -->
+      <div style="display:flex;gap:8px;margin-bottom:14px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none;">
+        <button type="button" class="lib-filter-pill active" data-filter="all" style="background:var(--accent-cyan);color:#051A0D;border:none;border-radius:999px;padding:6px 16px;font-size:0.82rem;font-weight:700;white-space:nowrap;cursor:pointer;">Tudo</button>
+        <button type="button" class="lib-filter-pill" data-filter="playlists" style="background:rgba(255,255,255,0.08);color:#fff;border:none;border-radius:999px;padding:6px 16px;font-size:0.82rem;font-weight:600;white-space:nowrap;cursor:pointer;">Playlists</button>
+        <button type="button" class="lib-filter-pill" data-filter="albums" style="background:rgba(255,255,255,0.08);color:#fff;border:none;border-radius:999px;padding:6px 16px;font-size:0.82rem;font-weight:600;white-space:nowrap;cursor:pointer;">Álbuns</button>
+        <button type="button" class="lib-filter-pill" data-filter="artists" style="background:rgba(255,255,255,0.08);color:#fff;border:none;border-radius:999px;padding:6px 16px;font-size:0.82rem;font-weight:600;white-space:nowrap;cursor:pointer;">Artistas</button>
+        <button type="button" class="lib-filter-pill" data-filter="liked" style="background:rgba(255,255,255,0.08);color:#fff;border:none;border-radius:999px;padding:6px 16px;font-size:0.82rem;font-weight:600;white-space:nowrap;cursor:pointer;">Músicas Curtidas</button>
+      </div>
+
+      <!-- Sort & View Bar -->
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+        <button type="button" id="libSortBtn" style="background:transparent;border:none;color:var(--text-muted);font-size:0.82rem;font-weight:700;display:flex;align-items:center;gap:6px;cursor:pointer;padding:4px 0;">
+          <svg style="width:16px;height:16px;fill:currentColor;" viewBox="0 0 24 24"><path d="M3 18h6v-2H3v2zM3 6v2h18V6H3zm0 7h12v-2H3v5z"/></svg>
+          <span id="libSortLabel">Recentes</span>
+        </button>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <button type="button" id="libViewToggleBtn" aria-label="Alternar exibição" style="background:transparent;border:none;color:var(--text-muted);cursor:pointer;padding:4px;">
+            <svg style="width:20px;height:20px;fill:currentColor;" viewBox="0 0 24 24"><path d="M4 11h5V5H4v6zm0 7h5v-6H4v6zm7 0h5v-6h-5v6zm0-12v6h5V5h-5zm7 6h5v-6h-5v6zm0 7h5v-6h-5v6z"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Inline Search bar -->
+      <div id="libSearchWrapper" class="search-wrapper" style="display:none;margin-bottom:12px;">
+        <svg class="search-icon" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+        <input type="text" id="libSearchInput" class="search-input" placeholder="Buscar na biblioteca..." autocomplete="off">
+        <button id="libSearchClearBtn" class="search-clear">&times;</button>
       </div>
 
       <div id="playlistsListWrapper">
@@ -14717,6 +14753,9 @@ const GENRE_ARTISTS = {
       }
     };
 
+    let libCurrentFilter = 'all';
+    let libSearchQuery = '';
+
     window.renderFavPlaylistsView = function() {
       updatePlaylistCountBadges();
       const listWrapper = document.getElementById('playlistsListWrapper');
@@ -14732,90 +14771,204 @@ const GENRE_ARTISTS = {
         window.refreshPlaylistDetailModalIfOpen(activePlaylistDetailId);
       }
 
-      // Prepend Músicas Curtidas virtual playlist card
+      const q = libSearchQuery.trim().toLowerCase();
+
+      // 1. Músicas Curtidas
       const likedTracks = AppState.favorites || [];
-      const likedCovers = [];
-      likedTracks.forEach(t => {
-        const c = t && t.coverUrl ? String(t.coverUrl) : '';
-        if (c && !c.includes('placeholder') && !likedCovers.includes(c)) likedCovers.push(c);
-      });
-      let likedThumbHtml = '<svg class="ui-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>';
-      if (likedCovers.length >= 4) {
-        likedThumbHtml = `<div class="pl-cover-collage">${likedCovers.slice(0, 4).map(u => `<img src="${escapeHtml(u)}" alt="" onerror="this.style.visibility='hidden';">`).join('')}</div>`;
-      } else if (likedCovers.length > 0) {
-        likedThumbHtml = `<img src="${escapeHtml(likedCovers[0])}" alt="Músicas Curtidas" onerror="this.remove();">`;
-      }
-
-      const likedCard = document.createElement('div');
-      likedCard.className = 'playlist-item-card';
-      likedCard.innerHTML = `
-        <div class="playlist-cover-thumb" style="background:linear-gradient(135deg,#8B5CF6,#EC4899);display:flex;align-items:center;justify-content:center;">${likedThumbHtml}</div>
-        <div class="playlist-item-meta">
-          <div class="playlist-item-name">Músicas Curtidas</div>
-          <div class="playlist-item-sub">Playlist automática • ${likedTracks.length} faixa${likedTracks.length === 1 ? '' : 's'}</div>
-        </div>
-        <button type="button" class="playlist-quick-play settings-pill-btn primary" style="min-height:38px;padding:0 12px;" aria-label="Tocar Músicas Curtidas">
-          <svg style="width:14px;height:14px;fill:currentColor;" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-        </button>
-      `;
-      likedCard.addEventListener('click', () => {
-        window.switchFavoritesSubTab('favorites');
-      });
-      const qPlayLiked = likedCard.querySelector('.playlist-quick-play');
-      if (qPlayLiked) {
-        qPlayLiked.addEventListener('click', (e) => {
-          e.stopPropagation();
-          if (likedTracks.length === 0) {
-            showToast('Nenhuma música curtida ainda.');
-            return;
-          }
-          playTrack(likedTracks[0], { type: 'favorites', title: 'Músicas Curtidas' });
-        });
-      }
-      listEl.appendChild(likedCard);
-
-      const playlists = AppState.playlists || [];
-      playlists.forEach(pl => {
-        const tracks = Array.isArray(pl.tracks) ? pl.tracks : [];
-        const uniqueCovers = [];
-        tracks.forEach(t => {
+      const showLiked = (libCurrentFilter === 'all' || libCurrentFilter === 'liked' || libCurrentFilter === 'playlists') &&
+        (!q || 'músicas curtidas'.includes(q) || likedTracks.some(t => (t.title && t.title.toLowerCase().includes(q)) || (t.artist && t.artist.toLowerCase().includes(q))));
+      
+      if (showLiked) {
+        const likedCovers = [];
+        likedTracks.forEach(t => {
           const c = t && t.coverUrl ? String(t.coverUrl) : '';
-          if (c && !c.includes('placeholder') && !uniqueCovers.includes(c)) uniqueCovers.push(c);
+          if (c && !c.includes('placeholder') && !likedCovers.includes(c)) likedCovers.push(c);
         });
-        let thumbHtml = '<svg class="ui-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>';
-        if (uniqueCovers.length >= 4) {
-          thumbHtml = `<div class="pl-cover-collage">${uniqueCovers.slice(0, 4).map(u => `<img src="${escapeHtml(u)}" alt="" onerror="this.style.visibility='hidden';">`).join('')}</div>`;
-        } else if (uniqueCovers.length > 0) {
-          thumbHtml = `<img src="${escapeHtml(uniqueCovers[0])}" alt="${escapeHtml(pl.name)}" onerror="this.remove();">`;
+        let likedThumbHtml = '<svg class="ui-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>';
+        if (likedCovers.length >= 4) {
+          likedThumbHtml = `<div class="pl-cover-collage">${likedCovers.slice(0, 4).map(u => `<img src="${escapeHtml(u)}" alt="" onerror="this.style.visibility='hidden';">`).join('')}</div>`;
+        } else if (likedCovers.length > 0) {
+          likedThumbHtml = `<img src="${escapeHtml(likedCovers[0])}" alt="Músicas Curtidas" onerror="this.remove();">`;
         }
-        const card = document.createElement('div');
-        card.className = 'playlist-item-card';
-        card.innerHTML = `
-          <div class="playlist-cover-thumb">${thumbHtml}</div>
+
+        const likedCard = document.createElement('div');
+        likedCard.className = 'playlist-item-card';
+        likedCard.innerHTML = `
+          <div class="playlist-cover-thumb" style="background:linear-gradient(135deg,#8B5CF6,#EC4899);display:flex;align-items:center;justify-content:center;">${likedThumbHtml}</div>
           <div class="playlist-item-meta">
-            <div class="playlist-item-name">${escapeHtml(pl.name)}</div>
-            <div class="playlist-item-sub">${pl.desc ? escapeHtml(pl.desc) + ' • ' : ''}${tracks.length} faixa${tracks.length === 1 ? '' : 's'}</div>
+            <div class="playlist-item-name">Músicas Curtidas</div>
+            <div class="playlist-item-sub">📌 Playlist automática • ${likedTracks.length} faixa${likedTracks.length === 1 ? '' : 's'}</div>
           </div>
-          <button type="button" class="playlist-quick-play settings-pill-btn primary" style="min-height:38px;padding:0 12px;" aria-label="Tocar ${escapeHtml(pl.name)}">
+          <button type="button" class="playlist-quick-play settings-pill-btn primary" style="min-height:38px;padding:0 12px;" aria-label="Tocar Músicas Curtidas">
             <svg style="width:14px;height:14px;fill:currentColor;" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
           </button>
         `;
-        card.addEventListener('click', () => window.openPlaylistDetail(pl.id));
-        const qPlay = card.querySelector('.playlist-quick-play');
-        if (qPlay) {
-          qPlay.addEventListener('click', (e) => {
+        likedCard.addEventListener('click', () => {
+          window.openPlaylistDetail('liked_songs');
+        });
+        const qPlayLiked = likedCard.querySelector('.playlist-quick-play');
+        if (qPlayLiked) {
+          qPlayLiked.addEventListener('click', (e) => {
             e.stopPropagation();
-            if (tracks.length === 0) {
-              showToast('Adicione faixas nesta playlist para reproduzir.');
-              window.openPlaylistDetail(pl.id);
+            if (likedTracks.length === 0) {
+              showToast('Nenhuma música curtida ainda.');
               return;
             }
-            playTrack(tracks[0], tagCustomPlaylistContext(tracks, pl));
+            playTrack(likedTracks[0], { type: 'favorites', title: 'Músicas Curtidas' });
           });
         }
-        listEl.appendChild(card);
-      });
+        listEl.appendChild(likedCard);
+      }
+
+      // 2. Músicas Sincronizadas
+      const offlineTracks = typeof getFlatOfflineTracks === 'function' ? getFlatOfflineTracks() : [];
+      const showOffline = (libCurrentFilter === 'all' || libCurrentFilter === 'playlists') &&
+        (!q || 'sincronizadas'.includes(q) || offlineTracks.length > 0);
+      if (showOffline && offlineTracks.length > 0) {
+        const offCard = document.createElement('div');
+        offCard.className = 'playlist-item-card';
+        offCard.innerHTML = `
+          <div class="playlist-cover-thumb" style="background:linear-gradient(135deg,#06B6D4,#3B82F6);display:flex;align-items:center;justify-content:center;">
+            <svg style="width:24px;height:24px;fill:#fff;" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+          </div>
+          <div class="playlist-item-meta">
+            <div class="playlist-item-name">Sincronizadas</div>
+            <div class="playlist-item-sub">📌 Músicas sincronizadas • ${offlineTracks.length} faixa${offlineTracks.length === 1 ? '' : 's'}</div>
+          </div>
+          <button type="button" class="playlist-quick-play settings-pill-btn primary" style="min-height:38px;padding:0 12px;" aria-label="Tocar Sincronizadas">
+            <svg style="width:14px;height:14px;fill:currentColor;" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          </button>
+        `;
+        offCard.addEventListener('click', () => {
+          document.getElementById('navOfflineBtn')?.click();
+        });
+        listEl.appendChild(offCard);
+      }
+
+      // 3. User Playlists
+      if (libCurrentFilter === 'all' || libCurrentFilter === 'playlists') {
+        const playlists = AppState.playlists || [];
+        playlists.forEach(pl => {
+          if (q && !(pl.name && pl.name.toLowerCase().includes(q)) && !(pl.desc && pl.desc.toLowerCase().includes(q))) return;
+          const tracks = Array.isArray(pl.tracks) ? pl.tracks : [];
+          const uniqueCovers = [];
+          tracks.forEach(t => {
+            const c = t && t.coverUrl ? String(t.coverUrl) : '';
+            if (c && !c.includes('placeholder') && !uniqueCovers.includes(c)) uniqueCovers.push(c);
+          });
+          let thumbHtml = '<svg class="ui-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>';
+          if (uniqueCovers.length >= 4) {
+            thumbHtml = `<div class="pl-cover-collage">${uniqueCovers.slice(0, 4).map(u => `<img src="${escapeHtml(u)}" alt="" onerror="this.style.visibility='hidden';">`).join('')}</div>`;
+          } else if (uniqueCovers.length > 0) {
+            thumbHtml = `<img src="${escapeHtml(uniqueCovers[0])}" alt="${escapeHtml(pl.name)}" onerror="this.remove();">`;
+          }
+          const card = document.createElement('div');
+          card.className = 'playlist-item-card';
+          card.innerHTML = `
+            <div class="playlist-cover-thumb">${thumbHtml}</div>
+            <div class="playlist-item-meta">
+              <div class="playlist-item-name">${escapeHtml(pl.name)}</div>
+              <div class="playlist-item-sub">Playlist • ${pl.desc ? escapeHtml(pl.desc) : 'EMDS INVENTÁRIOS'} • ${tracks.length} faixa${tracks.length === 1 ? '' : 's'}</div>
+            </div>
+            <button type="button" class="playlist-quick-play settings-pill-btn primary" style="min-height:38px;padding:0 12px;" aria-label="Tocar ${escapeHtml(pl.name)}">
+              <svg style="width:14px;height:14px;fill:currentColor;" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            </button>
+          `;
+          card.addEventListener('click', () => window.openPlaylistDetail(pl.id));
+          const qPlay = card.querySelector('.playlist-quick-play');
+          if (qPlay) {
+            qPlay.addEventListener('click', (e) => {
+              e.stopPropagation();
+              if (tracks.length === 0) {
+                showToast('Adicione faixas nesta playlist para reproduzir.');
+                window.openPlaylistDetail(pl.id);
+                return;
+              }
+              playTrack(tracks[0], tagCustomPlaylistContext(tracks, pl));
+            });
+          }
+          listEl.appendChild(card);
+        });
+      }
+
+      // 4. Artists
+      if (libCurrentFilter === 'all' || libCurrentFilter === 'artists') {
+        const artistMap = new Map();
+        [...(AppState.favorites || []), ...(AppState.recentlyPlayed || [])].forEach(t => {
+          if (t && t.artist) {
+            const artName = String(t.artist).trim();
+            if (artName && !artistMap.has(artName.toLowerCase())) {
+              artistMap.set(artName.toLowerCase(), { name: artName, coverUrl: t.coverUrl || '' });
+            }
+          }
+        });
+        artistMap.forEach(art => {
+          if (q && !art.name.toLowerCase().includes(q)) return;
+          const card = document.createElement('div');
+          card.className = 'playlist-item-card';
+          card.innerHTML = `
+            <div class="playlist-cover-thumb" style="border-radius:50%;overflow:hidden;">
+              ${art.coverUrl && !art.coverUrl.includes('placeholder')
+                ? `<img src="${escapeHtml(art.coverUrl)}" alt="${escapeHtml(art.name)}" onerror="this.remove();">`
+                : '<svg class="ui-ico-lg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>'}
+            </div>
+            <div class="playlist-item-meta">
+              <div class="playlist-item-name">${escapeHtml(art.name)}</div>
+              <div class="playlist-item-sub">Artista</div>
+            </div>
+          `;
+          card.addEventListener('click', () => {
+            if (typeof searchYouTube === 'function') {
+              searchYouTube(art.name);
+            }
+          });
+          listEl.appendChild(card);
+        });
+      }
     };
+
+    // Wire Library UI filters and search
+    (function wireLibraryWListen2UI() {
+      const searchToggle = document.getElementById('libSearchToggleBtn');
+      const searchWrap = document.getElementById('libSearchWrapper');
+      const searchInput = document.getElementById('libSearchInput');
+      const searchClear = document.getElementById('libSearchClearBtn');
+
+      searchToggle?.addEventListener('click', () => {
+        if (!searchWrap) return;
+        const show = searchWrap.style.display !== 'block';
+        searchWrap.style.display = show ? 'block' : 'none';
+        if (show && searchInput) setTimeout(() => searchInput.focus(), 50);
+      });
+
+      searchInput?.addEventListener('input', (e) => {
+        libSearchQuery = e.target.value;
+        window.renderFavPlaylistsView();
+      });
+
+      searchClear?.addEventListener('click', () => {
+        if (searchInput) searchInput.value = '';
+        libSearchQuery = '';
+        window.renderFavPlaylistsView();
+      });
+
+      document.querySelectorAll('.lib-filter-pill').forEach(pill => {
+        pill.addEventListener('click', () => {
+          document.querySelectorAll('.lib-filter-pill').forEach(p => {
+            p.classList.remove('active');
+            p.style.background = 'rgba(255,255,255,0.08)';
+            p.style.color = '#fff';
+            p.style.fontWeight = '600';
+          });
+          pill.classList.add('active');
+          pill.style.background = 'var(--accent-cyan)';
+          pill.style.color = '#051A0D';
+          pill.style.fontWeight = '700';
+          libCurrentFilter = pill.getAttribute('data-filter') || 'all';
+          window.renderFavPlaylistsView();
+        });
+      });
+    })();
 
     function renderPlaylistDetailContent(pl, container) {
       const tracks = Array.isArray(pl.tracks) ? pl.tracks : [];
