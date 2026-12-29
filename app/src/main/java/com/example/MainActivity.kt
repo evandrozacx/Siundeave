@@ -2594,12 +2594,62 @@ class MainActivity : ComponentActivity() {
                   val durSecs = parseHumanDurationToSeconds(lengthStr)
                   val thumbUrl = "https://i.ytimg.com/vi/$videoId/hqdefault.jpg"
 
+                  // Detect active LIVE broadcast from badges, overlays, or watching viewCountText
+                  var isLiveBroadcast = false
+                  val vrBadges = vr?.optJSONArray("badges")
+                  if (vrBadges != null) {
+                    for (b in 0 until vrBadges.length()) {
+                      val mBadge = vrBadges.optJSONObject(b)?.optJSONObject("metadataBadgeRenderer") ?: continue
+                      val bStyle = mBadge.optString("style", "")
+                      val bLabel = mBadge.optString("label", "")
+                      if (bStyle.contains("LIVE_NOW", ignoreCase = true) ||
+                          bLabel.equals("AO VIVO", ignoreCase = true) ||
+                          bLabel.equals("LIVE", ignoreCase = true)) {
+                        isLiveBroadcast = true
+                        break
+                      }
+                    }
+                  }
+                  if (!isLiveBroadcast) {
+                    val overlays = vr?.optJSONArray("thumbnailOverlays")
+                    if (overlays != null) {
+                      for (o in 0 until overlays.length()) {
+                        val tsOverlay = overlays.optJSONObject(o)?.optJSONObject("thumbnailOverlayTimeStatusRenderer") ?: continue
+                        if (tsOverlay.optString("style", "").equals("LIVE", ignoreCase = true)) {
+                          isLiveBroadcast = true
+                          break
+                        }
+                      }
+                    }
+                  }
+                  val viewRuns = vr?.optJSONObject("viewCountText")?.optJSONArray("runs")
+                  val viewCountRaw = if (viewRuns != null && viewRuns.length() > 0) {
+                    val sb = StringBuilder()
+                    for (rIdx in 0 until viewRuns.length()) {
+                      sb.append(viewRuns.optJSONObject(rIdx)?.optString("text") ?: "")
+                    }
+                    sb.toString().trim()
+                  } else {
+                    vr?.optJSONObject("viewCountText")?.optString("simpleText", "")?.trim() ?: ""
+                  }
+                  val viewLower = viewCountRaw.lowercase()
+                  val isWatchingText = viewLower.contains("assistindo") || viewLower.contains("watching")
+                  if (isWatchingText && lengthStr.isEmpty()) {
+                    isLiveBroadcast = true
+                  }
+                  val viewerCountLabel = if (isLiveBroadcast && viewCountRaw.isNotEmpty() &&
+                      (isWatchingText || !viewLower.contains("visualiza"))) {
+                    viewCountRaw
+                  } else {
+                    ""
+                  }
+
                   val publishedTimeStr =
                       vr?.optJSONObject("publishedTimeText")?.optString("simpleText")
                           ?: vr?.optJSONObject("publishedTimeText")?.optJSONArray("runs")?.optJSONObject(0)?.optString("text")
                           ?: ""
                   val pubLower = publishedTimeStr.lowercase()
-                  val isUnder24h = pubLower.isNotEmpty() &&
+                  val isUnder24h = isLiveBroadcast || (pubLower.isNotEmpty() &&
                       (pubLower.contains("hora") || pubLower.contains("hour") ||
                           pubLower.contains("minuto") || pubLower.contains("minute") ||
                           pubLower.contains("segundo") || pubLower.contains("second") ||
@@ -2607,13 +2657,14 @@ class MainActivity : ComponentActivity() {
                       !pubLower.contains("dia") && !pubLower.contains("day") &&
                       !pubLower.contains("semana") && !pubLower.contains("week") &&
                       !pubLower.contains("mês") && !pubLower.contains("mes") && !pubLower.contains("month") &&
-                      !pubLower.contains("ano") && !pubLower.contains("year")
+                      !pubLower.contains("ano") && !pubLower.contains("year"))
 
                   val numMatch = Regex("(\\d+)").find(pubLower)?.groupValues?.getOrNull(1)?.toLongOrNull() ?: 1L
                   val isWeek = pubLower.contains("semana") || pubLower.contains("week")
                   val isMonth = pubLower.contains("mês") || pubLower.contains("mes") || pubLower.contains("month")
                   val isYear = pubLower.contains("ano") || pubLower.contains("year")
                   val approxAgeMs = when {
+                    isLiveBroadcast -> 0L
                     pubLower.contains("agora") || pubLower.contains("just now") -> 60_000L
                     pubLower.contains("segundo") || pubLower.contains("second") -> numMatch * 1000L
                     pubLower.contains("minuto") || pubLower.contains("minute") -> numMatch * 60_000L
@@ -2634,12 +2685,14 @@ class MainActivity : ComponentActivity() {
                         put("title", rawTitle)
                         put("channelTitle", channelName)
                         put("thumbnailUrl", thumbUrl)
-                        put("duration", durSecs)
-                        put("durationText", lengthStr)
-                        put("publishedTimeText", publishedTimeStr)
+                        put("duration", if (isLiveBroadcast) 0 else durSecs)
+                        put("durationText", if (isLiveBroadcast) "AO VIVO" else lengthStr)
+                        put("publishedTimeText", if (isLiveBroadcast && publishedTimeStr.isEmpty()) "Ao vivo agora" else publishedTimeStr)
                         put("publishedAgeSeconds", approxAgeSec)
                         put("publishedAt", approxIso)
                         put("isNew24h", isUnder24h)
+                        put("isLive", isLiveBroadcast)
+                        put("viewerCountText", viewerCountLabel)
                         put("isOfficial", isOfficial)
                         put("isVerified", isVerified)
                         put("source", if (isOfficial) "YouTube Oficial" else "YouTube")
@@ -3159,6 +3212,211 @@ class MainActivity : ComponentActivity() {
 
         val jsonOut = resultsArray.toString()
         if (resultsArray.length() > 0 && cacheKey.length >= 9) {
+          if (ytSearchCache.size > 120) {
+            ytSearchCache.clear()
+          }
+          ytSearchCache[cacheKey] = System.currentTimeMillis() to jsonOut
+        }
+
+        withContext(Dispatchers.Main) {
+          val quotedBody = JSONObject.quote(jsonOut)
+          val quotedCb = JSONObject.quote(callbackId)
+          webView?.evaluateJavascript(
+              "if (window.onYouTubeSearchLoaded) { window.onYouTubeSearchLoaded($quotedCb, $quotedBody); }",
+              null)
+        }
+      }
+    }
+
+    @JavascriptInterface
+    fun searchYouTubeLiveVideosAsync(query: String, callbackId: String) {
+      lifecycleScope.launch(Dispatchers.IO) {
+        val cleanQuery = query.trim()
+        val cacheKey = "live:" + cleanQuery.lowercase()
+        val now = System.currentTimeMillis()
+        val cached = if (cacheKey.length >= 7) ytSearchCache[cacheKey] else null
+        if (cached != null && (now - cached.first) < 90_000L) {
+          withContext(Dispatchers.Main) {
+            val quotedBody = JSONObject.quote(cached.second)
+            val quotedCb = JSONObject.quote(callbackId)
+            webView?.evaluateJavascript(
+                "if (window.onYouTubeSearchLoaded) { window.onYouTubeSearchLoaded($quotedCb, $quotedBody); }",
+                null)
+          }
+          return@launch
+        }
+
+        val collected = mutableListOf<JSONObject>()
+        val seenVideoIds = mutableSetOf<String>()
+
+        if (cleanQuery.length >= 2) {
+          val encoded = try { URLEncoder.encode(cleanQuery, "UTF-8") } catch (_: Exception) { "" }
+          val apiKey = try { BuildConfig.YOUTUBE_API_KEY.trim() } catch (_: Exception) { "" }
+
+          // 1. Official YouTube Data API v3 live broadcasts (if configured and not blocked)
+          if (encoded.isNotEmpty() &&
+              now > ytApiKeyBlockedUntil &&
+              apiKey.isNotEmpty() &&
+              apiKey != "MY_YOUTUBE_API_KEY" &&
+              !apiKey.startsWith("YOUR_")) {
+            try {
+              val searchUrl =
+                  "https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&eventType=live&videoEmbeddable=true&maxResults=16&q=$encoded&key=$apiKey"
+              val req =
+                  Request.Builder()
+                      .url(searchUrl)
+                      .header("User-Agent", "Mozilla/5.0 (Linux; Android 14) SoundWave/2.0")
+                      .header("Accept", "application/json")
+                      .build()
+
+              fastSearchHttpClient.newCall(req).execute().use { resp ->
+                if (resp.isSuccessful) {
+                  val json = JSONObject(resp.body?.string() ?: "{}")
+                  val items = json.optJSONArray("items")
+                  if (items != null) {
+                    for (i in 0 until items.length()) {
+                      val item = items.optJSONObject(i) ?: continue
+                      val videoId = item.optJSONObject("id")?.optString("videoId") ?: ""
+                      val snippet = item.optJSONObject("snippet") ?: continue
+                      if (videoId.isNotEmpty() && !seenVideoIds.contains(videoId)) {
+                        seenVideoIds.add(videoId)
+                        val title =
+                            android.text.Html.fromHtml(
+                                    snippet.optString("title", "Podcast ao vivo"),
+                                    android.text.Html.FROM_HTML_MODE_LEGACY)
+                                .toString()
+                        val channelTitle = snippet.optString("channelTitle", "Podcast")
+                        val thumbs = snippet.optJSONObject("thumbnails")
+                        val thumbUrl =
+                            thumbs?.optJSONObject("high")?.optString("url")
+                                ?: thumbs?.optJSONObject("medium")?.optString("url")
+                                ?: "https://i.ytimg.com/vi/$videoId/hqdefault.jpg"
+                        collected.add(
+                            JSONObject().apply {
+                              put("videoId", videoId)
+                              put("title", title)
+                              put("channelTitle", channelTitle)
+                              put("thumbnailUrl", thumbUrl)
+                              put("duration", 0)
+                              put("durationText", "AO VIVO")
+                              put("publishedTimeText", "Ao vivo agora")
+                              put("publishedAgeSeconds", 0L)
+                              put("isNew24h", true)
+                              put("isLive", true)
+                              put("viewerCountText", "")
+                              put("source", "YouTube Live API")
+                            })
+                      }
+                    }
+                  }
+                } else if (resp.code == 400 || resp.code == 403 || resp.code == 429) {
+                  ytApiKeyBlockedUntil = System.currentTimeMillis() + 10 * 60_000L
+                }
+              }
+            } catch (e: Exception) {
+              Log.w("SoundWaveYouTube", "Live Data API v3 error: ${e.message}")
+            }
+          }
+
+          // 2. InnerTube WEB search filtered by LIVE broadcasts (EgJAAQ==)
+          if (collected.size < 6) {
+            try {
+              val payload =
+                  JSONObject()
+                      .apply {
+                        put(
+                            "context",
+                            JSONObject().apply {
+                              put(
+                                  "client",
+                                  JSONObject().apply {
+                                    put("clientName", "WEB")
+                                    put("clientVersion", "2.20241120.01.00")
+                                    put("hl", "pt")
+                                    put("gl", "BR")
+                                  })
+                            })
+                        put("query", cleanQuery)
+                        put("params", "EgJAAQ==")
+                      }
+                      .toString()
+              val body = payload.toRequestBody("application/json; charset=utf-8".toMediaType())
+              val innerReq =
+                  Request.Builder()
+                      .url("https://www.youtube.com/youtubei/v1/search?prettyPrint=false")
+                      .post(body)
+                      .header(
+                          "User-Agent",
+                          "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36")
+                      .header("Origin", "https://www.youtube.com")
+                      .header("Referer", "https://www.youtube.com/")
+                      .header("Accept-Language", "pt-BR,pt;q=0.9,en-US;q=0.8")
+                      .build()
+
+              fastSearchHttpClient.newCall(innerReq).execute().use { resp ->
+                if (resp.isSuccessful) {
+                  val jsonStr = resp.body?.string() ?: ""
+                  if (jsonStr.isNotEmpty()) {
+                    val extracted = mutableListOf<JSONObject>()
+                    extractVideoRenderersFromJson(JSONObject(jsonStr), extracted, seenVideoIds)
+                    for (obj in extracted) {
+                      if (obj.optBoolean("isLive", false)) {
+                        collected.add(obj)
+                      }
+                    }
+                  }
+                }
+              }
+            } catch (e: Exception) {
+              Log.w("SoundWaveYouTube", "Live InnerTube error: ${e.message}")
+            }
+          }
+
+          // 3. HTML fallback filtered by Live (sp=EgJAAQ%3D%3D)
+          if (collected.isEmpty() && encoded.isNotEmpty()) {
+            try {
+              val ytSearchUrl = "https://www.youtube.com/results?search_query=$encoded&sp=EgJAAQ%3D%3D"
+              val req =
+                  Request.Builder()
+                      .url(ytSearchUrl)
+                      .header(
+                          "User-Agent",
+                          "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36")
+                      .header("Accept-Language", "pt-BR,pt;q=0.9,en-US;q=0.8")
+                      .build()
+              fastSearchHttpClient.newCall(req).execute().use { resp ->
+                if (resp.isSuccessful) {
+                  val html = resp.body?.string() ?: ""
+                  val marker = "var ytInitialData = "
+                  val startIdx = html.indexOf(marker)
+                  if (startIdx != -1) {
+                    val jsonStart = startIdx + marker.length
+                    val endIdx = html.indexOf(";</script>", jsonStart)
+                    if (endIdx != -1) {
+                      val extracted = mutableListOf<JSONObject>()
+                      extractVideoRenderersFromJson(JSONObject(html.substring(jsonStart, endIdx).trim()), extracted, seenVideoIds)
+                      for (obj in extracted) {
+                        if (obj.optBoolean("isLive", false)) {
+                          collected.add(obj)
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            } catch (e: Exception) {
+              Log.w("SoundWaveYouTube", "Live YouTube HTML fallback error: ${e.message}")
+            }
+          }
+        }
+
+        val resultsArray = org.json.JSONArray()
+        for (item in collected.take(18)) {
+          resultsArray.put(item)
+        }
+
+        val jsonOut = resultsArray.toString()
+        if (cacheKey.length >= 7) {
           if (ytSearchCache.size > 120) {
             ytSearchCache.clear()
           }

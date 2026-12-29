@@ -1,8 +1,8 @@
 {
-  "versionCode": 24,
-  "versionName": "1.6.3",
-  "releaseName": "SoundWave v1.6.3",
+  "versionCode": 25,
+  "versionName": "1.6.4",
+  "releaseName": "SoundWave v1.6.4",
   "releaseDate": "2026-12-29",
-  "changelog": "• Correção dos modais de Gênero, Meu Momento e Top Álbuns em tablet/TV: agora abrem corretamente ao lado da barra lateral, com fundo sólido e sem nenhum texto ou botão cortado\n• Player de vídeo de Podcasts em tela cheia corrigido em tablet/TV: removido o limite de largura (1040px) que deixava uma faixa preta na lateral direita e reforçado o modo tela cheia sem barras do Android\n• Modais de Podcasts, Artistas e Álbuns ajustados para usar toda a largura da tela em dispositivos maiores",
+  "changelog": "• Nova seção de Podcasts ao vivo na aba Podcasts: faixa horizontal exibida automaticamente em Em alta quando há transmissões acontecendo agora e aba dedicada Ao vivo com contagem de espectadores\n• Player adaptado para transmissões ao vivo com selo AO VIVO, ocultação de controles de avanço/velocidade e tela de recarga caso a transmissão encerre\n• Busca real de lives no YouTube usando filtro de transmissões ao vivo em tempo real",
   "apkName": "soundwave-pwa/soundwave.apk"
 }
