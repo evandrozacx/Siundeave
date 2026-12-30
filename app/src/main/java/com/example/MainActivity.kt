@@ -433,6 +433,7 @@ class MainActivity : ComponentActivity() {
   private val ytMusicSongSearchCache = ConcurrentHashMap<String, Pair<Long, String>>()
   private val ytTopAlbumsCache = ConcurrentHashMap<String, Pair<Long, String>>()
   private val ytChartsSongsCache = ConcurrentHashMap<String, Pair<Long, String>>()
+  private val ytTopPlaylistsCache = ConcurrentHashMap<String, Pair<Long, String>>()
   private val ytAlbumSearchCache = ConcurrentHashMap<String, Pair<Long, String>>()
   private val ytAlbumDetailCache = ConcurrentHashMap<String, Pair<Long, String>>()
   @Volatile private var ytApiKeyBlockedUntil: Long = 0L
@@ -3996,6 +3997,192 @@ class MainActivity : ComponentActivity() {
       }
     }
 
+    private fun parseYouTubeMusicPlaylistItem(item: JSONObject, sourceTag: String, fallbackRank: Int = 0): JSONObject? {
+      val navObj = item.optJSONObject("navigationEndpoint")?.optJSONObject("browseEndpoint")
+          ?: item.optJSONObject("title")?.optJSONArray("runs")?.optJSONObject(0)
+              ?.optJSONObject("navigationEndpoint")?.optJSONObject("browseEndpoint")
+      var browseId = navObj?.optString("browseId")?.trim() ?: ""
+      if (browseId.isEmpty()) {
+        val playWatch = item.optJSONObject("thumbnailOverlay")
+            ?.optJSONObject("musicItemThumbnailOverlayRenderer")
+            ?.optJSONObject("content")
+            ?.optJSONObject("musicPlayButtonRenderer")
+            ?.optJSONObject("playNavigationEndpoint")
+            ?.optJSONObject("watchPlaylistEndpoint")
+        val pid = playWatch?.optString("playlistId")?.trim() ?: ""
+        if (pid.startsWith("PL") || pid.startsWith("RDCLAK")) {
+          browseId = "VL$pid"
+        }
+      }
+      if (!browseId.startsWith("VL")) return null
+      val rawPid = browseId.removePrefix("VL")
+      if (rawPid.startsWith("RDAM") || rawPid.startsWith("RDAT") || rawPid.startsWith("RDEM") ||
+          rawPid.startsWith("RDTMAK") || rawPid == "LM" || rawPid == "SE" || rawPid == "LL") {
+        return null
+      }
+
+      val isListItem = item.has("flexColumns")
+      val title = if (isListItem) {
+        extractInnerTubeRunsText(
+            item.optJSONArray("flexColumns")?.optJSONObject(0)
+                ?.optJSONObject("musicResponsiveListItemFlexColumnRenderer")?.optJSONObject("text")
+        ).trim()
+      } else {
+        extractInnerTubeRunsText(item.optJSONObject("title")).trim()
+      }
+      if (title.isEmpty()) return null
+      val titleLower = title.lowercase()
+      if (titleLower.contains("músicas curtidas") || titleLower.contains("liked music") ||
+          titleLower.contains("episódios para mais tarde") || titleLower.contains("novos episódios") ||
+          titleLower.contains("podcasts") || titleLower.contains("audiolivro")) {
+        return null
+      }
+
+      val subtitle = if (isListItem) {
+        extractInnerTubeRunsText(
+            item.optJSONArray("flexColumns")?.optJSONObject(1)
+                ?.optJSONObject("musicResponsiveListItemFlexColumnRenderer")?.optJSONObject("text")
+        ).trim()
+      } else {
+        extractInnerTubeRunsText(item.optJSONObject("subtitle")).trim()
+      }
+
+      val thumbs = (item.optJSONObject("thumbnailRenderer") ?: item.optJSONObject("thumbnail"))
+          ?.optJSONObject("musicThumbnailRenderer")
+          ?.optJSONObject("thumbnail")
+          ?.optJSONArray("thumbnails")
+      val coverUrl = pickBestInnerTubeThumbUrl(thumbs)
+      if (coverUrl.isEmpty()) return null
+
+      var artistLabel = "YouTube Music"
+      if (subtitle.isNotEmpty()) {
+        val parts = subtitle.split("•").map { it.trim() }.filter { p ->
+          val pl = p.lowercase()
+          p.isNotEmpty() && pl != "playlist" && !pl.contains("visualiza") && !pl.contains("views") &&
+              !pl.contains("faixa") && !pl.contains("música") && !pl.contains("song")
+        }
+        if (parts.isNotEmpty()) {
+          artistLabel = parts.first().take(42)
+        }
+      }
+
+      val isOfficial = rawPid.startsWith("RDCLAK") || artistLabel.lowercase().contains("youtube music")
+      return JSONObject().apply {
+        put("browseId", browseId)
+        put("playlistId", rawPid)
+        put("title", title)
+        put("artist", artistLabel)
+        put("subtitle", subtitle.ifEmpty { "Playlist • YouTube Music" })
+        put("albumType", "Playlist")
+        put("isPlaylist", true)
+        put("isOfficial", isOfficial)
+        put("coverUrl", coverUrl)
+        put("rank", fallbackRank)
+        put("source", sourceTag)
+      }
+    }
+
+    @JavascriptInterface
+    fun fetchYouTubeTopPlaylistsAsync(forceFresh: Boolean, callbackId: String) {
+      lifecycleScope.launch(Dispatchers.IO) {
+        val now = System.currentTimeMillis()
+        val cached = ytTopPlaylistsCache["BR"]
+        if (!forceFresh && cached != null && (now - cached.first) < 30 * 60_000L) {
+          withContext(Dispatchers.Main) {
+            val quotedBody = JSONObject.quote(cached.second)
+            val quotedCb = JSONObject.quote(callbackId)
+            webView?.evaluateJavascript(
+                "if (window.onYouTubeTopPlaylistsLoaded) { window.onYouTubeTopPlaylistsLoaded($quotedCb, $quotedBody); }",
+                null)
+          }
+          return@launch
+        }
+
+        val outArr = org.json.JSONArray()
+        val seenIds = mutableSetOf<String>()
+        val seenTitles = mutableSetOf<String>()
+
+        fun addPlaylist(obj: JSONObject?) {
+          if (obj == null || outArr.length() >= 20) return
+          val bid = obj.optString("browseId")
+          val tKey = obj.optString("title").lowercase().replace(Regex("[^a-z0-9]"), "")
+          if (bid.isEmpty() || seenIds.contains(bid) || (tKey.isNotEmpty() && seenTitles.contains(tKey))) return
+          seenIds.add(bid)
+          if (tKey.isNotEmpty()) seenTitles.add(tKey)
+          obj.put("rank", outArr.length() + 1)
+          outArr.put(obj)
+        }
+
+        fun collectFromRoot(root: JSONObject?, sourceTag: String, skipSections: List<String> = emptyList()) {
+          if (root == null) return
+          val carousels = mutableListOf<JSONObject>()
+          findMusicObjectsByKey(root, "musicCarouselShelfRenderer", carousels)
+          for (c in carousels) {
+            val hTitle = extractInnerTubeRunsText(
+                c.optJSONObject("header")?.optJSONObject("musicCarouselShelfBasicHeaderRenderer")?.optJSONObject("title")
+            ).lowercase()
+            if (skipSections.any { hTitle.contains(it) }) continue
+            val contents = c.optJSONArray("contents") ?: continue
+            for (i in 0 until contents.length()) {
+              if (outArr.length() >= 20) break
+              val entry = contents.optJSONObject(i) ?: continue
+              val renderer = entry.optJSONObject("musicTwoRowItemRenderer")
+                  ?: entry.optJSONObject("musicResponsiveListItemRenderer") ?: continue
+              addPlaylist(parseYouTubeMusicPlaylistItem(renderer, sourceTag, outArr.length() + 1))
+            }
+          }
+        }
+
+        try {
+          // 1. Playlists oficiais em alta dos Charts Brasil (Top 100 Brasil, Em alta, etc.)
+          val chartsRoot = postYouTubeMusicInnerTube("browse", JSONObject().apply { put("browseId", "FEmusic_charts") })
+          collectFromRoot(chartsRoot, "YouTube Music Charts BR", listOf("álbun", "albun", "album", "artista", "artist"))
+
+          // 2. Playlists editoriais em destaque da página inicial do YouTube Music Brasil
+          if (outArr.length() < 16) {
+            val homeRoot = postYouTubeMusicInnerTube("browse", JSONObject().apply { put("browseId", "FEmusic_home") })
+            collectFromRoot(homeRoot, "YouTube Music Brasil", listOf("álbun", "albun", "album", "vídeo", "video", "podcast", "episódio"))
+          }
+
+          // 3. Busca filtrada por playlists em destaque no Brasil caso ainda falte volume
+          if (outArr.length() < 12) {
+            val fallbackQueries = listOf("Brasil hits", "Top Brasil")
+            for (q in fallbackQueries) {
+              if (outArr.length() >= 18) break
+              val searchRoot = postYouTubeMusicInnerTube(
+                  "search",
+                  JSONObject().apply {
+                    put("query", q)
+                    put("params", "EgeKAQQoADgBagwQDhAKEAMQBBAJEAU%3D")
+                  })
+              if (searchRoot != null) {
+                val listItems = mutableListOf<JSONObject>()
+                findMusicObjectsByKey(searchRoot, "musicResponsiveListItemRenderer", listItems)
+                for (tr in listItems) {
+                  if (outArr.length() >= 20) break
+                  addPlaylist(parseYouTubeMusicPlaylistItem(tr, "YouTube Music Brasil", outArr.length() + 1))
+                }
+              }
+            }
+          }
+        } catch (e: Exception) {
+          Log.w("SoundWavePlaylists", "Error fetching YouTube Music top playlists: ${e.message}")
+        }
+
+        val jsonOut = outArr.toString()
+        if (outArr.length() > 0) {
+          ytTopPlaylistsCache["BR"] = System.currentTimeMillis() to jsonOut
+        }
+        withContext(Dispatchers.Main) {
+          val quotedBody = JSONObject.quote(jsonOut)
+          val quotedCb = JSONObject.quote(callbackId)
+          webView?.evaluateJavascript(
+              "if (window.onYouTubeTopPlaylistsLoaded) { window.onYouTubeTopPlaylistsLoaded($quotedCb, $quotedBody); }",
+              null)
+        }
+      }
+    }
+
     @JavascriptInterface
     fun searchYouTubeAlbumsAsync(query: String, callbackId: String) {
       lifecycleScope.launch(Dispatchers.IO) {
@@ -4335,7 +4522,9 @@ class MainActivity : ComponentActivity() {
                 val fixedCols = tr.optJSONArray("fixedColumns")
                 val durText = extractInnerTubeRunsText(fixedCols?.optJSONObject(0)?.optJSONObject("musicResponsiveListItemFixedColumnRenderer")?.optJSONObject("text"))
                 val durSecs = parseHumanDurationToSeconds(durText)
-                val fallbackThumb = albumCover.ifEmpty { "https://i.ytimg.com/vi/$videoId/hqdefault.jpg" }
+                val itemThumbs = tr.optJSONObject("thumbnail")?.optJSONObject("musicThumbnailRenderer")?.optJSONObject("thumbnail")?.optJSONArray("thumbnails")
+                val itemCover = if (cleanBrowseId.startsWith("VL")) pickBestInnerTubeThumbUrl(itemThumbs) else ""
+                val fallbackThumb = itemCover.ifEmpty { albumCover.ifEmpty { "https://i.ytimg.com/vi/$videoId/hqdefault.jpg" } }
 
                 tracksArray.put(JSONObject().apply {
                   put("trackNumber", trackNum)

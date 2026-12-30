@@ -1,8 +1,8 @@
 {
-  "versionCode": 37,
-  "versionName": "1.7.6",
-  "releaseName": "SoundWave v1.7.6",
+  "versionCode": 38,
+  "versionName": "1.7.7",
+  "releaseName": "SoundWave v1.7.7",
   "releaseDate": "2026-12-30",
-  "changelog": "• Seção Em alta agora puxa diretamente do YouTube Music Charts Brasil (Top músicas e Em alta do país, com faixas prontas para tocar instantaneamente)\n• Botão de atualizar força uma nova consulta direto nos charts do YouTube Music",
+  "changelog": "• Nova seção Top Playlists logo após Mix dos seus artistas na aba Descobrir\n• Playlists oficiais e em destaque puxadas direto do YouTube Music Brasil (Charts + Home)\n• Ao abrir qualquer playlist, cada faixa exibe sua própria capa e toca imediatamente\n• Cache de 30 minutos com botão para atualizar quando quiser",
   "apkName": "soundwave-pwa/soundwave.apk"
 }
