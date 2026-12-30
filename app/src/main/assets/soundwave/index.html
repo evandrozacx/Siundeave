@@ -15933,6 +15933,15 @@ const GENRE_ARTISTS = {
       }
     };
 
+    window._ytChartsSongsCallbacks = {};
+    window.onYouTubeChartsSongsLoaded = function(callbackId, dataStr) {
+      if (callbackId && window._ytChartsSongsCallbacks && window._ytChartsSongsCallbacks[callbackId]) {
+        const resolve = window._ytChartsSongsCallbacks[callbackId];
+        delete window._ytChartsSongsCallbacks[callbackId];
+        resolve(dataStr || '[]');
+      }
+    };
+
     window._ytAlbumSearchCallbacks = {};
     window.onYouTubeAlbumsSearchLoaded = function(callbackId, dataStr) {
       if (callbackId && window._ytAlbumSearchCallbacks && window._ytAlbumSearchCallbacks[callbackId]) {
@@ -34002,7 +34011,7 @@ const GENRE_ARTISTS = {
        EM ALTA — TOP MÚSICAS EM ALTA AGORA (LAYOUT IDÊNTICO A RECOMENDADO)
        ===================================================================== */
     (function initTrendingNowShelf() {
-      const CACHE_KEY = 'soundwave_trending_now_v1';
+      const CACHE_KEY = 'soundwave_trending_now_ytm_v2';
       const CACHE_TTL_MS = 30 * 60 * 1000;
       let trendingTracks = [];
       let isLoading = false;
@@ -34172,8 +34181,83 @@ const GENRE_ARTISTS = {
 
         let collected = [];
 
-        // 1. Apple Music Brasil Top Songs RSS (ranking real do momento no Brasil)
-        if (typeof fetchJsonSafe === 'function') {
+        // 1. YouTube Music Charts Brasil real (via InnerTube WEB_REMIX nativo)
+        if (window.AndroidTorrentBridge && typeof window.AndroidTorrentBridge.fetchYouTubeChartsSongsAsync === 'function') {
+          try {
+            const rawJson = await new Promise((resolve) => {
+              const cbId = 'yt_charts_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+              const timer = setTimeout(() => {
+                if (window._ytChartsSongsCallbacks) delete window._ytChartsSongsCallbacks[cbId];
+                resolve('[]');
+              }, 11000);
+              window._ytChartsSongsCallbacks = window._ytChartsSongsCallbacks || {};
+              window._ytChartsSongsCallbacks[cbId] = (dataStr) => {
+                clearTimeout(timer);
+                resolve(dataStr || '[]');
+              };
+              try {
+                window.AndroidTorrentBridge.fetchYouTubeChartsSongsAsync(Boolean(forceRefresh), cbId);
+              } catch (_) {
+                clearTimeout(timer);
+                delete window._ytChartsSongsCallbacks[cbId];
+                resolve('[]');
+              }
+            });
+            let parsed = [];
+            try { parsed = JSON.parse(rawJson); } catch (_) {}
+            if (Array.isArray(parsed)) {
+              parsed.forEach(item => {
+                const vid = String(item && item.videoId || '').trim();
+                const title = String(item && item.title || '').trim();
+                if (vid.length === 11 && title) {
+                  collected.push({
+                    id: `yt_${vid}`,
+                    videoId: vid,
+                    title,
+                    artist: String(item.artist || item.channelTitle || 'YouTube Music').trim(),
+                    coverUrl: String(item.coverUrl || item.thumbnailUrl || '').trim(),
+                    thumbnailUrl: String(item.thumbnailUrl || item.coverUrl || '').trim(),
+                    audioUrl: `https://soundwave.app/yt_embed?v=${encodeURIComponent(vid)}`,
+                    duration: Number(item.duration) || 0,
+                    needsYtResolve: false,
+                    isVideo: true,
+                    sourceKey: 'youtube',
+                    source: 'YouTube Music Charts BR',
+                    availabilityType: 'youtube',
+                    canPlayDirect: true,
+                    format: 'YouTube Music',
+                    musicVideoType: String(item.musicVideoType || ''),
+                    isAudioTrack: Boolean(item.isAudioTrack)
+                  });
+                }
+              });
+            }
+          } catch (_) {}
+        }
+
+        // 2. Fallback no YouTube Music (caso bridge não esteja disponível ou rede oscile)
+        if (collected.length === 0 && typeof searchProviderYouTube === 'function') {
+          try {
+            const ytList = await searchProviderYouTube('top brasil mais tocadas', null, { skipSuffix: true, timeoutMs: 6500 });
+            if (Array.isArray(ytList)) {
+              ytList.slice(0, 20).forEach(t => {
+                if (t && t.title) {
+                  collected.push({
+                    ...t,
+                    isVideo: true,
+                    sourceKey: 'youtube',
+                    availabilityType: 'youtube',
+                    canPlayDirect: true,
+                    format: 'YouTube Music'
+                  });
+                }
+              });
+            }
+          } catch (_) {}
+        }
+
+        // 3. Último fallback (ex.: preview no navegador sem bridge Android): Apple Music BR RSS
+        if (collected.length === 0 && typeof fetchJsonSafe === 'function') {
           try {
             const itunesData = await fetchJsonSafe('https://itunes.apple.com/br/rss/topsongs/limit=24/json', null, 6800, true);
             const entries = itunesData && itunesData.feed && Array.isArray(itunesData.feed.entry) ? itunesData.feed.entry : [];
@@ -34200,56 +34284,6 @@ const GENRE_ARTISTS = {
                 });
               }
             });
-          } catch (_) {}
-        }
-
-        // 2. Fallback / complemento: Deezer Chart Top Tracks
-        if (collected.length < 10 && typeof fetchJsonSafe === 'function') {
-          try {
-            const dzData = await fetchJsonSafe('https://api.deezer.com/chart/0/tracks?limit=24', null, 6800, true);
-            const list = dzData && Array.isArray(dzData.data) ? dzData.data : [];
-            list.forEach(item => {
-              const title = String(item && item.title || '').trim();
-              const artist = String(item && item.artist && item.artist.name || '').trim();
-              const cover = String(item && item.album && (item.album.cover_big || item.album.cover_medium) || '').trim();
-              if (title && artist) {
-                collected.push({
-                  id: `trend_dz_${item.id}`,
-                  title,
-                  artist,
-                  coverUrl: cover,
-                  duration: Number(item.duration) || 0,
-                  needsYtResolve: true,
-                  isVideo: true,
-                  sourceKey: 'youtube',
-                  source: 'Em alta',
-                  availabilityType: 'youtube',
-                  canPlayDirect: true,
-                  format: 'YouTube Music'
-                });
-              }
-            });
-          } catch (_) {}
-        }
-
-        // 3. Fallback final: YouTube Music Brasil em alta
-        if (collected.length === 0 && typeof searchProviderYouTube === 'function') {
-          try {
-            const ytList = await searchProviderYouTube('top brasil mais tocadas', null, { skipSuffix: true, timeoutMs: 6500 });
-            if (Array.isArray(ytList)) {
-              ytList.slice(0, 20).forEach(t => {
-                if (t && t.title) {
-                  collected.push({
-                    ...t,
-                    isVideo: true,
-                    sourceKey: 'youtube',
-                    availabilityType: 'youtube',
-                    canPlayDirect: true,
-                    format: 'YouTube Music'
-                  });
-                }
-              });
-            }
           } catch (_) {}
         }
 

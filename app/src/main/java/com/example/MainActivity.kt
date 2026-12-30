@@ -432,6 +432,7 @@ class MainActivity : ComponentActivity() {
   private val ytSearchCache = ConcurrentHashMap<String, Pair<Long, String>>()
   private val ytMusicSongSearchCache = ConcurrentHashMap<String, Pair<Long, String>>()
   private val ytTopAlbumsCache = ConcurrentHashMap<String, Pair<Long, String>>()
+  private val ytChartsSongsCache = ConcurrentHashMap<String, Pair<Long, String>>()
   private val ytAlbumSearchCache = ConcurrentHashMap<String, Pair<Long, String>>()
   private val ytAlbumDetailCache = ConcurrentHashMap<String, Pair<Long, String>>()
   @Volatile private var ytApiKeyBlockedUntil: Long = 0L
@@ -3753,6 +3754,243 @@ class MainActivity : ComponentActivity() {
           val quotedCb = JSONObject.quote(callbackId)
           webView?.evaluateJavascript(
               "if (window.onYouTubeTopAlbumsLoaded) { window.onYouTubeTopAlbumsLoaded($quotedCb, $quotedBody); }",
+              null)
+        }
+      }
+    }
+
+    private fun parseYouTubeMusicChartSongItem(tr: JSONObject, fallbackRank: Int = 0): JSONObject? {
+      val playWatch = tr.optJSONObject("overlay")
+          ?.optJSONObject("musicItemThumbnailOverlayRenderer")
+          ?.optJSONObject("content")
+          ?.optJSONObject("musicPlayButtonRenderer")
+          ?.optJSONObject("playNavigationEndpoint")
+          ?.optJSONObject("watchEndpoint")
+      val flexCols = tr.optJSONArray("flexColumns")
+      val col0TextObj = flexCols?.optJSONObject(0)?.optJSONObject("musicResponsiveListItemFlexColumnRenderer")?.optJSONObject("text")
+      val col0NavWatch = col0TextObj?.optJSONArray("runs")?.optJSONObject(0)?.optJSONObject("navigationEndpoint")?.optJSONObject("watchEndpoint")
+
+      val videoId = tr.optJSONObject("playlistItemData")?.optString("videoId")?.takeIf { it.isNotEmpty() }
+          ?: playWatch?.optString("videoId")?.takeIf { it.isNotEmpty() }
+          ?: col0NavWatch?.optString("videoId")?.takeIf { it.isNotEmpty() }
+          ?: tr.optJSONObject("navigationEndpoint")?.optJSONObject("watchEndpoint")?.optString("videoId")?.takeIf { it.isNotEmpty() }
+          ?: ""
+      if (videoId.length != 11) return null
+
+      val title = extractInnerTubeRunsText(col0TextObj).ifEmpty {
+        extractInnerTubeRunsText(tr.optJSONObject("title"))
+      }
+      if (title.isEmpty()) return null
+
+      val videoType = playWatch
+          ?.optJSONObject("watchEndpointMusicSupportedConfigs")
+          ?.optJSONObject("watchEndpointMusicConfig")
+          ?.optString("musicVideoType")
+          ?.takeIf { it.isNotEmpty() }
+          ?: col0NavWatch
+              ?.optJSONObject("watchEndpointMusicSupportedConfigs")
+              ?.optJSONObject("watchEndpointMusicConfig")
+              ?.optString("musicVideoType")
+          ?: ""
+
+      val col1Obj = flexCols?.optJSONObject(1)?.optJSONObject("musicResponsiveListItemFlexColumnRenderer")?.optJSONObject("text")
+      val col1Runs = col1Obj?.optJSONArray("runs") ?: tr.optJSONObject("subtitle")?.optJSONArray("runs")
+      var artist = ""
+      var durSecs = 0
+      val fallbackArtists = mutableListOf<String>()
+      if (col1Runs != null) {
+        for (i in 0 until col1Runs.length()) {
+          val r = col1Runs.optJSONObject(i) ?: continue
+          val txt = r.optString("text", "").trim()
+          if (txt.isEmpty() || txt == "•" || txt == "·" || txt == "-") continue
+          val tl = txt.lowercase()
+          if (tl == "música" || tl == "musica" || tl == "song" || tl == "vídeo" || tl == "video" || tl == "ep" || tl == "single" || tl == "álbum" || tl == "album") continue
+          if (Regex("^\\d{1,2}:\\d{2}(?::\\d{2})?$").matches(txt)) {
+            if (durSecs == 0) durSecs = parseHumanDurationToSeconds(txt)
+            continue
+          }
+          if (tl.contains("tocou") || tl.contains("plays") || tl.contains("visualiza") || tl.contains("views") || tl.contains("ouvintes")) {
+            continue
+          }
+          val browseId = r.optJSONObject("navigationEndpoint")?.optJSONObject("browseEndpoint")?.optString("browseId") ?: ""
+          if (browseId.startsWith("MPREb_")) continue
+          if (browseId.startsWith("UC")) {
+            artist = if (artist.isEmpty()) txt else "$artist, $txt"
+            continue
+          }
+          fallbackArtists.add(txt)
+        }
+      }
+      if (artist.isEmpty() && fallbackArtists.isNotEmpty()) {
+        artist = fallbackArtists.first()
+      }
+      if (durSecs == 0) {
+        val fixedCols = tr.optJSONArray("fixedColumns")
+        val durText = extractInnerTubeRunsText(fixedCols?.optJSONObject(0)?.optJSONObject("musicResponsiveListItemFixedColumnRenderer")?.optJSONObject("text"))
+        durSecs = parseHumanDurationToSeconds(durText)
+      }
+
+      val thumbs = tr.optJSONObject("thumbnail")?.optJSONObject("musicThumbnailRenderer")?.optJSONObject("thumbnail")?.optJSONArray("thumbnails")
+          ?: tr.optJSONObject("thumbnailRenderer")?.optJSONObject("musicThumbnailRenderer")?.optJSONObject("thumbnail")?.optJSONArray("thumbnails")
+      val thumbUrl = pickBestInnerTubeThumbUrl(thumbs).ifEmpty { "https://i.ytimg.com/vi/$videoId/hqdefault.jpg" }
+      val rankText = extractInnerTubeRunsText(tr.optJSONObject("customIndexColumn")?.optJSONObject("musicCustomIndexColumnRenderer")?.optJSONObject("text"))
+      val rankNum = rankText.toIntOrNull() ?: fallbackRank
+      val isAtv = videoType == "MUSIC_VIDEO_TYPE_ATV" || (!videoType.contains("OMV") && !videoType.contains("UGC") && videoType.isNotEmpty())
+
+      return JSONObject().apply {
+        put("videoId", videoId)
+        put("title", title)
+        put("channelTitle", artist.ifEmpty { "YouTube Music" })
+        put("artist", artist.ifEmpty { "YouTube Music" })
+        put("thumbnailUrl", thumbUrl)
+        put("coverUrl", thumbUrl)
+        put("duration", durSecs)
+        put("rank", rankNum)
+        put("musicVideoType", videoType)
+        put("isAudioTrack", isAtv || videoType.isEmpty())
+        put("source", "YouTube Music Charts BR")
+      }
+    }
+
+    @JavascriptInterface
+    fun fetchYouTubeChartsSongsAsync(forceFresh: Boolean, callbackId: String) {
+      lifecycleScope.launch(Dispatchers.IO) {
+        val now = System.currentTimeMillis()
+        val cached = ytChartsSongsCache["BR"]
+        if (!forceFresh && cached != null && (now - cached.first) < 30 * 60_000L) {
+          withContext(Dispatchers.Main) {
+            val quotedBody = JSONObject.quote(cached.second)
+            val quotedCb = JSONObject.quote(callbackId)
+            webView?.evaluateJavascript(
+                "if (window.onYouTubeChartsSongsLoaded) { window.onYouTubeChartsSongsLoaded($quotedCb, $quotedBody); }",
+                null)
+          }
+          return@launch
+        }
+
+        val outArr = org.json.JSONArray()
+        val seenIds = mutableSetOf<String>()
+
+        fun addParsedTrack(parsed: JSONObject?) {
+          if (parsed == null || outArr.length() >= 30) return
+          val vid = parsed.optString("videoId")
+          if (vid.length == 11 && !seenIds.contains(vid)) {
+            seenIds.add(vid)
+            outArr.put(parsed)
+          }
+        }
+
+        try {
+          val root = postYouTubeMusicInnerTube("browse", JSONObject().apply { put("browseId", "FEmusic_charts") })
+          if (root != null) {
+            val carousels = mutableListOf<JSONObject>()
+            findMusicObjectsByKey(root, "musicCarouselShelfRenderer", carousels)
+
+            val chartPlaylistCandidates = mutableListOf<Pair<Int, String>>()
+            val songShelves = mutableListOf<JSONObject>()
+            val videoShelves = mutableListOf<JSONObject>()
+
+            for (c in carousels) {
+              val hTitle = extractInnerTubeRunsText(
+                  c.optJSONObject("header")?.optJSONObject("musicCarouselShelfBasicHeaderRenderer")?.optJSONObject("title")
+              ).lowercase()
+              if (hTitle.contains("álbun") || hTitle.contains("album") || hTitle.contains("albun") || hTitle.contains("artista") || hTitle.contains("artist")) {
+                continue
+              }
+              if (hTitle.contains("música") || hTitle.contains("musica") || hTitle.contains("song") || hTitle.contains("top 100") || hTitle.contains("em alta") || hTitle.contains("trending")) {
+                songShelves.add(c)
+              } else if (hTitle.contains("vídeo") || hTitle.contains("video")) {
+                videoShelves.add(c)
+              }
+
+              // Coleta playlists oficiais dos charts (ex.: Top 100 músicas Brasil / Em alta Brasil)
+              val contents = c.optJSONArray("contents") ?: continue
+              for (i in 0 until contents.length()) {
+                val twoRow = contents.optJSONObject(i)?.optJSONObject("musicTwoRowItemRenderer")
+                val listItem = contents.optJSONObject(i)?.optJSONObject("musicResponsiveListItemRenderer")
+                val navObj = twoRow?.optJSONObject("navigationEndpoint")?.optJSONObject("browseEndpoint")
+                    ?: listItem?.optJSONObject("navigationEndpoint")?.optJSONObject("browseEndpoint")
+                val bid = navObj?.optString("browseId") ?: ""
+                if (bid.startsWith("VL")) {
+                  val pTitle = (if (twoRow != null) extractInnerTubeRunsText(twoRow.optJSONObject("title"))
+                  else extractInnerTubeRunsText(listItem?.optJSONArray("flexColumns")?.optJSONObject(0)?.optJSONObject("musicResponsiveListItemFlexColumnRenderer")?.optJSONObject("text"))).lowercase()
+                  var score = 0
+                  if (pTitle.contains("brasil") || pTitle.contains("brazil")) score += 10
+                  if (pTitle.contains("top 100") || pTitle.contains("top songs") || pTitle.contains("músicas") || pTitle.contains("musicas")) score += 8
+                  if (pTitle.contains("em alta") || pTitle.contains("trending") || pTitle.contains("daily") || pTitle.contains("diário")) score += 6
+                  if (pTitle.contains("vídeo") || pTitle.contains("video")) score -= 2
+                  if (score > 0) chartPlaylistCandidates.add(score to bid)
+                }
+              }
+            }
+
+            // 1. Primeiro extrai músicas diretas das prateleiras de músicas/trending do FEmusic_charts
+            for (shelf in songShelves) {
+              val contents = shelf.optJSONArray("contents") ?: continue
+              for (i in 0 until contents.length()) {
+                val obj = contents.optJSONObject(i) ?: continue
+                val tr = obj.optJSONObject("musicResponsiveListItemRenderer") ?: obj.optJSONObject("musicTwoRowItemRenderer") ?: continue
+                addParsedTrack(parseYouTubeMusicChartSongItem(tr, outArr.length() + 1))
+              }
+            }
+
+            // 2. Se vierem poucas faixas diretas, abre a playlist oficial de chart do Brasil (VL...)
+            if (outArr.length() < 15 && chartPlaylistCandidates.isNotEmpty()) {
+              val bestPlaylistId = chartPlaylistCandidates.sortedByDescending { it.first }.first().second
+              val plRoot = postYouTubeMusicInnerTube("browse", JSONObject().apply { put("browseId", bestPlaylistId) })
+              if (plRoot != null) {
+                val plItems = mutableListOf<JSONObject>()
+                findMusicObjectsByKey(plRoot, "musicResponsiveListItemRenderer", plItems)
+                for (tr in plItems) {
+                  if (outArr.length() >= 30) break
+                  addParsedTrack(parseYouTubeMusicChartSongItem(tr, outArr.length() + 1))
+                }
+              }
+            }
+
+            // 3. Complementa com videoclipes em alta do FEmusic_charts se ainda tiver poucas faixas
+            if (outArr.length() < 10) {
+              for (shelf in videoShelves) {
+                val contents = shelf.optJSONArray("contents") ?: continue
+                for (i in 0 until contents.length()) {
+                  val obj = contents.optJSONObject(i) ?: continue
+                  val tr = obj.optJSONObject("musicResponsiveListItemRenderer") ?: obj.optJSONObject("musicTwoRowItemRenderer") ?: continue
+                  addParsedTrack(parseYouTubeMusicChartSongItem(tr, outArr.length() + 1))
+                }
+              }
+            }
+          }
+
+          // 4. Fallback final dentro do próprio YouTube Music (filtro oficial de músicas)
+          if (outArr.length() == 0) {
+            val fallbackRoot = postYouTubeMusicInnerTube(
+                "search",
+                JSONObject().apply {
+                  put("query", "Top 100 Brasil")
+                  put("params", "EgWKAQIIAWoKEAMQBBAJEAoQBQ%3D%3D")
+                })
+            if (fallbackRoot != null) {
+              val fbItems = mutableListOf<JSONObject>()
+              findMusicObjectsByKey(fallbackRoot, "musicResponsiveListItemRenderer", fbItems)
+              for (tr in fbItems) {
+                if (outArr.length() >= 24) break
+                addParsedTrack(parseYouTubeMusicChartSongItem(tr, outArr.length() + 1))
+              }
+            }
+          }
+        } catch (e: Exception) {
+          Log.w("SoundWaveCharts", "Error fetching YouTube Music charts: ${e.message}")
+        }
+
+        val jsonOut = outArr.toString()
+        if (outArr.length() > 0) {
+          ytChartsSongsCache["BR"] = System.currentTimeMillis() to jsonOut
+        }
+        withContext(Dispatchers.Main) {
+          val quotedBody = JSONObject.quote(jsonOut)
+          val quotedCb = JSONObject.quote(callbackId)
+          webView?.evaluateJavascript(
+              "if (window.onYouTubeChartsSongsLoaded) { window.onYouTubeChartsSongsLoaded($quotedCb, $quotedBody); }",
               null)
         }
       }

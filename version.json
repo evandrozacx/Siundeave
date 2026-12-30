@@ -1,8 +1,8 @@
 {
-  "versionCode": 36,
-  "versionName": "1.7.5",
-  "releaseName": "SoundWave v1.7.5",
+  "versionCode": 37,
+  "versionName": "1.7.6",
+  "releaseName": "SoundWave v1.7.6",
   "releaseDate": "2026-12-30",
-  "changelog": "• Posição das seções Ao vivo e Álbuns dos seus artistas invertida na tela Descobrir (Álbuns dos seus artistas acima, seguido por Mix por Gênero, Em alta e Ao vivo)",
+  "changelog": "• Seção Em alta agora puxa diretamente do YouTube Music Charts Brasil (Top músicas e Em alta do país, com faixas prontas para tocar instantaneamente)\n• Botão de atualizar força uma nova consulta direto nos charts do YouTube Music",
   "apkName": "soundwave-pwa/soundwave.apk"
 }
