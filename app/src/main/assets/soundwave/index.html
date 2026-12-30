@@ -231,7 +231,7 @@
     /* Main Container */
     main {
       flex: 1;
-      padding: 10px 16px 180px;
+      padding: 6px 16px 140px;
       max-width: 1024px;
       width: 100%;
       margin: 0 auto;
@@ -254,7 +254,7 @@
       bottom: 0;
       left: 0;
       right: 0;
-      height: calc(62px + env(safe-area-inset-bottom, 0px));
+      height: calc(50px + env(safe-area-inset-bottom, 0px));
       padding-bottom: env(safe-area-inset-bottom, 0px);
       background: #09090B;
       border-top: 1px solid rgba(255, 255, 255, 0.06);
@@ -271,22 +271,22 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 4px;
+      gap: 2px;
       background: transparent;
       border: none;
       color: rgba(255, 255, 255, 0.48);
-      font-size: 0.66rem;
+      font-size: 0.62rem;
       font-weight: 500;
       letter-spacing: 0.01em;
       cursor: pointer;
-      padding: 6px 0;
+      padding: 2px 0 3px;
       min-height: 48px;
       transition: color 0.18s ease, transform 0.15s ease;
     }
 
     .bottom-nav-item svg {
-      width: 21px;
-      height: 21px;
+      width: 20px;
+      height: 20px;
       transition: transform 0.18s ease;
     }
 
@@ -1492,7 +1492,7 @@
     /* FLOATING MINI PLAYER */
     .bottom-player {
       position: fixed;
-      bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+      bottom: calc(53px + env(safe-area-inset-bottom, 0px));
       left: 10px;
       right: 10px;
       max-width: 680px;
@@ -1501,7 +1501,7 @@
       background: #14141A;
       border-radius: 14px;
       border: 1px solid rgba(255, 255, 255, 0.08);
-      padding: 8px 10px 10px 8px;
+      padding: 9px 10px 6px 8px;
       box-shadow: 0 10px 26px rgba(0, 0, 0, 0.58);
       transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease, background 0.3s ease;
       overflow: hidden;
@@ -1512,12 +1512,12 @@
     body:has(#playlistDetailModal.open) .bottom-player,
     body:has(#topAlbumsModal.open) .bottom-player,
     body:has(#genreDetailModal.open) .bottom-player {
-      bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+      bottom: calc(8px + env(safe-area-inset-bottom, 0px));
     }
 
     .mini-progress-track {
       position: absolute;
-      bottom: 0;
+      top: 0;
       left: 0;
       right: 0;
       height: 2.5px;
@@ -1552,8 +1552,8 @@
     }
 
     .mini-cover {
-      width: 42px;
-      height: 42px;
+      width: 40px;
+      height: 40px;
       border-radius: 9px;
       object-fit: cover;
       background: rgba(255, 255, 255, 0.06);
@@ -6981,7 +6981,7 @@
 
     /* Personalized Discover / Home / Favorites / Search Strips */
     .fav-invite-card {
-      margin: 14px 0 8px 0;
+      margin: 4px 0 8px 0;
       padding: 14px 15px;
       border-radius: 16px;
       background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.16) 0%, var(--bg-card) 72%);
@@ -7079,7 +7079,7 @@
       text-overflow: ellipsis;
     }
     .fav-mix-hero-card {
-      margin-top: 16px;
+      margin-top: 2px;
       padding: 14px 15px;
       border-radius: 16px;
       background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.24) 0%, var(--bg-card) 82%);
@@ -10111,14 +10111,7 @@
 
     <!-- TAB: DESCOBRIR (TELA INICIAL MODERNA EM GRADE DE CARDS - DARK GLASS) -->
     <section id="discoverTab" class="tab-pane active">
-      <div id="discoverStickySearchWrap" class="discover-sticky-search-wrap">
-        <div id="discoverSearchShortcut" class="discover-search-pill">
-          <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
-          <span>O que você quer ouvir?</span>
-        </div>
-      </div>
-
-        <!-- ÁREA PERSONALIZADA: ARTISTAS FAVORITOS, MIX & RECOMENDAÇÕES -->
+        <!-- ÁREA PERSONALIZADA: MIX DOS SEUS ARTISTAS -->
         <div id="discoverFavArtistsInvite" class="fav-invite-card" style="display:none;">
           <div style="min-width:0;flex:1;">
             <div class="fav-invite-title">Personalize o SoundWave</div>
@@ -10127,12 +10120,7 @@
           <button type="button" id="discoverChooseFavArtistsBtn" data-testid="discover_choose_fav_artists_btn" class="fav-invite-btn">Escolher</button>
         </div>
 
-        <div id="discoverFavArtistsSection" style="display:none;margin:22px 0 8px 0;">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;">
-            <h2 class="section-title" style="margin:0;">Seus Artistas Favoritos</h2>
-            <button type="button" id="discoverEditFavArtistsBtn" data-testid="discover_edit_fav_artists_btn" class="albums-see-all-btn">Editar</button>
-          </div>
-          <div id="discoverFavArtistsRow" class="fav-strip-scroll"></div>
+        <div id="discoverFavArtistsSection" style="display:none;margin:4px 0 8px 0;">
           <div id="discoverFavMixCard" class="fav-mix-hero-card" data-testid="discover_fav_mix_card" role="button" tabindex="0">
             <div class="fav-mix-avatars" id="discoverFavMixAvatars"></div>
             <div class="fav-mix-meta">
@@ -11617,6 +11605,13 @@
         <path class="ico-filled" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm2.19 12.19L6 18l3.81-8.19L18 6l-3.81 8.19zm-2.19-3.19a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"/>
       </svg>
       <span>Descobrir</span>
+    </button>
+    <button class="bottom-nav-item" data-tab="torrentWebTab" id="navSearchBtn" data-testid="nav_search_btn" aria-label="Buscar">
+      <svg viewBox="0 0 24 24">
+        <g class="ico-outline"><circle cx="10.5" cy="10.5" r="6.8"/><line x1="15.5" y1="15.5" x2="21" y2="21"/></g>
+        <path class="ico-filled" d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/>
+      </svg>
+      <span>Buscar</span>
     </button>
     <button class="bottom-nav-item" data-tab="podcastsTab" id="navPodcastsBtn" data-testid="nav_podcasts_btn">
       <svg viewBox="0 0 24 24">
@@ -15284,6 +15279,12 @@ const GENRE_ARTISTS = {
         const alreadyOnTab = Boolean(targetPane && targetPane.classList.contains('active') && btn.classList.contains('active'));
         if (alreadyOnTab) {
           window.scrollTo(0, 0);
+          if (tabId === 'torrentWebTab') {
+            setTimeout(() => {
+              const input = document.getElementById('searchInput');
+              if (input) input.focus();
+            }, 60);
+          }
           return;
         }
 
@@ -15298,6 +15299,15 @@ const GENRE_ARTISTS = {
           if (typeof window.loadDiscoverSection === 'function') {
             window.loadDiscoverSection(false);
           }
+        }
+        if (tabId === 'torrentWebTab') {
+          setTimeout(() => {
+            const input = document.getElementById('searchInput');
+            if (input) {
+              input.focus();
+              if (input.value) input.select();
+            }
+          }, 80);
         }
         if (tabId === 'podcastsTab') {
           if (typeof window.onPodcastsTabOpened === 'function') {
@@ -29713,15 +29723,15 @@ const GENRE_ARTISTS = {
         });
       }
 
-      // Funções globais para abrir e fechar a tela de Busca via barra fixa do Descobrir
+      // Funções globais para abrir e fechar a tela de Busca via barra inferior
       window.openSearchScreen = function(initialQuery = null) {
         document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
         const searchPane = document.getElementById('torrentWebTab');
         if (searchPane) searchPane.classList.add('active');
 
         document.querySelectorAll('.bottom-nav-item').forEach(b => b.classList.remove('active'));
-        const discBtn = document.getElementById('navDiscoverBtn');
-        if (discBtn) discBtn.classList.add('active');
+        const searchNavBtn = document.getElementById('navSearchBtn');
+        if (searchNavBtn) searchNavBtn.classList.add('active');
 
         try { window.scrollTo(0, 0); } catch (_) {}
 
@@ -29937,9 +29947,7 @@ const GENRE_ARTISTS = {
       function collectTvFocusables(scope) {
         const selector = [
           '.bottom-nav-item',
-          '#discoverSearchShortcut',
           '#discoverChooseFavArtistsBtn',
-          '#discoverEditFavArtistsBtn',
           '#discoverFavMixCard',
           '#discoverFavMixPlayBtn',
           '#refreshForYouBtn',
@@ -30631,7 +30639,7 @@ const GENRE_ARTISTS = {
         ['closeModalBtn', 'openModalBtn', 'queueToggleBtn', 'upNextPreviewBar', 'closeQueueOverlayBtn',
          'lyricsToggleBtn', 'closeLyricsOverlayBtn', 'closeGenreModalBtn', 'closeAiModalBtn',
          'eqModalToggleBtn', 'closeEqualizerOverlayBtn', 'eqModalMasterToggleBtn', 'eqResetFlatBtn',
-         'discoverSearchShortcut', 'closeSearchTabBtn', 'aiCuratorHeroCard'].forEach(id => {
+         'navSearchBtn', 'closeSearchTabBtn', 'aiCuratorHeroCard'].forEach(id => {
           const el = document.getElementById(id);
           if (el) {
             el.addEventListener('click', () => {
@@ -31721,9 +31729,13 @@ const GENRE_ARTISTS = {
       window.openArtistInSearch = function(artistName) {
         const clean = String(artistName || '').trim();
         if (!clean) return;
-        const shortcut = document.getElementById('discoverSearchShortcut');
         const mainSearchInput = document.getElementById('searchInput');
-        if (shortcut) shortcut.click();
+        if (typeof window.openSearchScreen === 'function') {
+          window.openSearchScreen(clean);
+        } else {
+          const navSearch = document.getElementById('navSearchBtn');
+          if (navSearch) navSearch.click();
+        }
         setTimeout(() => {
           if (mainSearchInput) {
             mainSearchInput.value = clean;

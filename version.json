@@ -1,8 +1,8 @@
 {
-  "versionCode": 41,
-  "versionName": "1.7.10",
-  "releaseName": "SoundWave v1.7.10",
+  "versionCode": 42,
+  "versionName": "1.7.11",
+  "releaseName": "SoundWave v1.7.11",
   "releaseDate": "2026-12-30",
-  "changelog": "• Nova fileira Participações e feats ao pesquisar pelo nome do artista\n• Exibe em blocos quadrados álbuns e singles em que o artista aparece ou faz feat, logo abaixo de Álbuns e acima das músicas\n• Abertura direta no modal de álbum com todas as faixas e cache de busca",
+  "changelog": "• Barra de pesquisa movida para a barra inferior com ícone de lupa (Buscar), liberando o topo da tela\n• Removido o bloco inicial de artistas favoritos no topo de Descobrir para ganhar mais espaço\n• Barra inferior mais compacta, mini player posicionado mais embaixo e barra de progresso movida para o topo do mini player",
   "apkName": "soundwave-pwa/soundwave.apk"
 }
