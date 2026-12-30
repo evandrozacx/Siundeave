@@ -10111,7 +10111,7 @@
 
     <!-- TAB: DESCOBRIR (TELA INICIAL MODERNA EM GRADE DE CARDS - DARK GLASS) -->
     <section id="discoverTab" class="tab-pane active">
-        <!-- ÁREA PERSONALIZADA: MIX DOS SEUS ARTISTAS -->
+        <!-- ÁREA PERSONALIZADA: ARTISTAS FAVORITOS & RECOMENDAÇÕES -->
         <div id="discoverFavArtistsInvite" class="fav-invite-card" style="display:none;">
           <div style="min-width:0;flex:1;">
             <div class="fav-invite-title">Personalize o SoundWave</div>
@@ -10120,18 +10120,12 @@
           <button type="button" id="discoverChooseFavArtistsBtn" data-testid="discover_choose_fav_artists_btn" class="fav-invite-btn">Escolher</button>
         </div>
 
-        <div id="discoverFavArtistsSection" style="display:none;margin:4px 0 8px 0;">
-          <div id="discoverFavMixCard" class="fav-mix-hero-card" data-testid="discover_fav_mix_card" role="button" tabindex="0">
-            <div class="fav-mix-avatars" id="discoverFavMixAvatars"></div>
-            <div class="fav-mix-meta">
-              <div class="fav-mix-eyebrow">Feito para você</div>
-              <div class="fav-mix-title">Mix dos seus artistas</div>
-              <div class="fav-mix-sub" id="discoverFavMixSubtitle">Músicas completas baseadas no seu gosto</div>
-            </div>
-            <button type="button" class="fav-mix-play-btn" id="discoverFavMixPlayBtn" data-testid="discover_fav_mix_play_btn" aria-label="Tocar Mix dos seus artistas">
-              <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-            </button>
+        <div id="discoverFavArtistsSection" style="display:none;margin:6px 0 8px 0;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
+            <h2 class="section-title" style="margin:0;">Seus Artistas Favoritos</h2>
+            <button type="button" id="discoverEditFavArtistsBtn" data-testid="discover_edit_fav_artists_btn" class="albums-see-all-btn">Editar</button>
           </div>
+          <div id="discoverFavArtistsRow" class="fav-strip-scroll"></div>
         </div>
 
         <div id="discoverTopPlaylistsSection" class="top-playlists-section">
@@ -29948,8 +29942,7 @@ const GENRE_ARTISTS = {
         const selector = [
           '.bottom-nav-item',
           '#discoverChooseFavArtistsBtn',
-          '#discoverFavMixCard',
-          '#discoverFavMixPlayBtn',
+          '#discoverEditFavArtistsBtn',
           '#refreshForYouBtn',
           '#refreshTrendingNowBtn',
           '#refreshGenreMixRowBtn',

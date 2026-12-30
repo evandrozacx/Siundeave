@@ -1,8 +1,8 @@
 {
-  "versionCode": 42,
-  "versionName": "1.7.11",
-  "releaseName": "SoundWave v1.7.11",
+  "versionCode": 43,
+  "versionName": "1.7.12",
+  "releaseName": "SoundWave v1.7.12",
   "releaseDate": "2026-12-30",
-  "changelog": "• Barra de pesquisa movida para a barra inferior com ícone de lupa (Buscar), liberando o topo da tela\n• Removido o bloco inicial de artistas favoritos no topo de Descobrir para ganhar mais espaço\n• Barra inferior mais compacta, mini player posicionado mais embaixo e barra de progresso movida para o topo do mini player",
+  "changelog": "• Restaurada a fileira Seus Artistas Favoritos exatamente como estava no topo da aba Descobrir\n• Removido o card verde Mix dos seus artistas para liberar mais espaço\n• Mantida a busca na barra inferior (lupa), barra mais compacta, mini player mais embaixo e barra de progresso no topo",
   "apkName": "soundwave-pwa/soundwave.apk"
 }
