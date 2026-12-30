@@ -4763,33 +4763,115 @@
       color: inherit;
     }
 
-    /* Playlist Cards & Detail View inside Favorites */
+    /* Library (Biblioteca) Flat Layout & Permanent Pinned Playlists */
+    .lib-filter-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .lib-filter-row::-webkit-scrollbar {
+      display: none;
+    }
+    .lib-filter-pill {
+      background: rgba(255, 255, 255, 0.09);
+      color: #F3F4F6;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 8px;
+      padding: 8px 14px;
+      min-height: 36px;
+      font-size: 0.86rem;
+      font-weight: 500;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+    }
+    .lib-filter-pill.active {
+      background: rgba(255, 255, 255, 0.22);
+      border-color: rgba(255, 255, 255, 0.26);
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+    .lib-toolbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      min-height: 40px;
+    }
+    .lib-icon-btn {
+      background: transparent;
+      border: none;
+      color: #F3F4F6;
+      cursor: pointer;
+      width: 44px;
+      height: 44px;
+      min-width: 44px;
+      min-height: 44px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      transition: background 0.14s ease;
+    }
+    .lib-icon-btn:active {
+      background: rgba(255, 255, 255, 0.10);
+    }
+    #favPlaylistsList.lib-list-mode {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    #favPlaylistsList.lib-grid-mode {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px 12px;
+      padding-top: 4px;
+    }
     .playlist-item-card {
       display: flex;
       align-items: center;
-      gap: 12px;
-      padding: 10px 12px;
-      border-radius: 14px;
-      background: rgba(22, 22, 26, 0.82);
-      border: 1px solid rgba(255, 255, 255, 0.06);
-      margin-bottom: 10px;
+      gap: 14px;
+      padding: 8px 4px;
+      border-radius: 8px;
+      background: transparent;
+      border: none;
+      margin-bottom: 2px;
       cursor: pointer;
-      transition: background 0.15s ease;
+      transition: background 0.14s ease;
     }
     .playlist-item-card:active {
-      background: var(--bg-card-hover);
+      background: rgba(255, 255, 255, 0.06);
     }
     .playlist-cover-thumb {
-      width: 52px;
-      height: 52px;
-      border-radius: 10px;
+      width: 56px;
+      height: 56px;
+      border-radius: 6px;
       overflow: hidden;
-      background: var(--bg-elevated);
+      background: #232328;
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-      color: var(--accent-cyan);
+      color: #E5E7EB;
+    }
+    .playlist-cover-thumb.is-artist {
+      border-radius: 50%;
+    }
+    .playlist-cover-thumb.pl-pin-liked {
+      background: linear-gradient(135deg, #4F46E5 0%, #9333EA 100%);
+      color: #FFFFFF;
+    }
+    .playlist-cover-thumb.pl-pin-offline {
+      background: linear-gradient(135deg, #0D9488 0%, #0284C7 100%);
+      color: #FFFFFF;
+    }
+    .playlist-cover-thumb.pl-pin-device {
+      background: linear-gradient(135deg, #2563EB 0%, #4F46E5 100%);
+      color: #FFFFFF;
     }
     .playlist-cover-thumb img {
       width: 100%;
@@ -4802,20 +4884,50 @@
       min-width: 0;
     }
     .playlist-item-name {
-      font-size: 0.94rem;
-      font-weight: 700;
-      color: var(--text-main);
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: #FFFFFF;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      line-height: 1.28;
     }
     .playlist-item-sub {
-      font-size: 0.76rem;
-      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.84rem;
+      font-weight: 400;
+      color: #9CA3AF;
       margin-top: 2px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+    }
+    .lib-pin-ico {
+      width: 13px;
+      height: 13px;
+      fill: #EF4444;
+      flex-shrink: 0;
+    }
+    #favPlaylistsList.lib-grid-mode .playlist-item-card {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 4px;
+      margin-bottom: 0;
+    }
+    #favPlaylistsList.lib-grid-mode .playlist-cover-thumb {
+      width: 100%;
+      height: auto;
+      aspect-ratio: 1 / 1;
+      border-radius: 8px;
+    }
+    #favPlaylistsList.lib-grid-mode .playlist-cover-thumb.is-artist {
+      border-radius: 50%;
+    }
+    #favPlaylistsList.lib-grid-mode .playlist-item-meta {
+      width: 100%;
     }
     .playlist-detail-header {
       background: linear-gradient(180deg, rgba(var(--accent-rgb), 0.11) 0%, rgba(22, 22, 26, 0.85) 100%);
@@ -5622,16 +5734,40 @@
     body.light-theme .pl-track-num {
       color: #64748B;
     }
-    body.light-theme .playlist-item-card,
+    body.light-theme .playlist-item-card {
+      background: transparent;
+      border-color: transparent;
+      box-shadow: none;
+    }
+    body.light-theme .playlist-item-card:hover,
+    body.light-theme .playlist-item-card:active {
+      background: rgba(15, 23, 42, 0.05);
+    }
+    body.light-theme .playlist-item-name {
+      color: #0F172A;
+    }
+    body.light-theme .playlist-item-sub {
+      color: #64748B;
+    }
+    body.light-theme .lib-filter-pill {
+      background: rgba(15, 23, 42, 0.07);
+      border-color: rgba(15, 23, 42, 0.08);
+      color: #0F172A;
+    }
+    body.light-theme .lib-filter-pill.active {
+      background: rgba(15, 23, 42, 0.16);
+      border-color: rgba(15, 23, 42, 0.22);
+      color: #0F172A;
+    }
+    body.light-theme .lib-icon-btn {
+      color: #0F172A;
+    }
     body.light-theme .home-stat-card,
     body.light-theme .home-artist-card,
     body.light-theme .home-playlist-card {
       background: #FFFFFF;
       border-color: rgba(15, 23, 42, 0.08);
       box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
-    }
-    body.light-theme .playlist-item-card:hover {
-      background: #F8FAFC;
     }
     body.light-theme .card-actions {
       border-top-color: rgba(15, 23, 42, 0.07);
@@ -7206,65 +7342,78 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 8px 6px 10px 6px;
+      padding: 6px 4px 10px 6px;
       gap: 10px;
     }
     .pl-toolbar-count {
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: var(--text-muted);
+      font-size: 1.02rem;
+      font-weight: 600;
+      color: #FFFFFF;
+      letter-spacing: -0.01em;
+    }
+    .pl-toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 2px;
     }
     .pl-sort-btn {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      min-height: 36px;
-      padding: 4px 12px;
-      border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      background: rgba(255, 255, 255, 0.06);
-      color: #FFFFFF;
+      justify-content: center;
+      gap: 5px;
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0 8px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: #E5E7EB;
       font-size: 0.78rem;
-      font-weight: 700;
+      font-weight: 600;
       cursor: pointer;
     }
     .pl-sort-btn:active {
+      background: rgba(255, 255, 255, 0.10);
       transform: scale(0.96);
     }
     .pl-track-row {
       position: relative;
       display: flex;
       align-items: center;
-      gap: 10px;
-      padding: 8px 4px 8px 8px;
-      border-radius: 12px;
+      gap: 12px;
+      padding: 8px 0 8px 6px;
+      border-radius: 8px;
       cursor: pointer;
-      min-height: 60px;
+      min-height: 64px;
+      background: transparent;
       transition: background 0.14s ease;
     }
     .pl-track-row:active {
       background: rgba(255, 255, 255, 0.06);
     }
     .pl-track-row.now-playing {
-      background: var(--accent-soft);
+      background: rgba(255, 255, 255, 0.06);
     }
     .pl-track-row.now-playing .pl-track-title,
     .pl-track-row.now-playing .pl-track-num {
       color: var(--accent-cyan);
     }
     .pl-track-thumb {
-      width: 44px;
-      height: 44px;
-      border-radius: 8px;
+      position: relative;
+      width: 48px;
+      height: 48px;
+      border-radius: 6px;
       overflow: hidden;
-      background: rgba(255, 255, 255, 0.08);
+      background: #232328;
       flex-shrink: 0;
       display: flex;
       align-items: center;
       justify-content: center;
-      color: var(--text-dim);
+      color: #9CA3AF;
     }
     .pl-track-thumb img {
+      position: absolute;
+      inset: 0;
       width: 100%;
       height: 100%;
       object-fit: cover;
@@ -7275,21 +7424,22 @@
       min-width: 0;
     }
     .pl-track-title {
-      font-size: 0.92rem;
-      font-weight: 700;
-      line-height: 1.25;
+      font-size: 0.96rem;
+      font-weight: 500;
+      line-height: 1.28;
       color: #FFFFFF;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
     .pl-track-sub {
-      font-size: 0.77rem;
-      color: var(--text-muted);
+      font-size: 0.84rem;
+      font-weight: 400;
+      color: #9CA3AF;
+      margin-top: 2px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      margin-top: 2px;
     }
     .pl-recs-section {
       margin-top: 22px;
@@ -9631,36 +9781,38 @@
 
     <!-- TAB 2: BIBLIOTECA -->
     <section id="localSearchTab" class="tab-pane">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
-        <h1 style="font-size:1.6rem;font-weight:800;color:#fff;margin:0;">Biblioteca</h1>
-        <div style="display:flex;align-items:center;gap:12px;">
-          <button type="button" id="libSearchToggleBtn" aria-label="Buscar na biblioteca" style="background:transparent;border:none;color:#fff;cursor:pointer;padding:6px;">
-            <svg style="width:22px;height:22px;fill:currentColor;" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+        <h1 style="font-size:1.58rem;font-weight:600;color:#fff;margin:0;letter-spacing:-0.01em;">Biblioteca</h1>
+        <div style="display:flex;align-items:center;gap:2px;">
+          <button type="button" id="favNewPlaylistBtn" data-testid="fav_new_playlist_btn" class="lib-icon-btn" aria-label="Criar nova playlist" title="Nova playlist">
+            <svg style="width:24px;height:24px;fill:currentColor;" viewBox="0 0 24 24"><path d="M14 10H3v2h11v-2zm0-4H3v2h11V6zm4 8v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zM3 16h7v-2H3v2z"/></svg>
           </button>
-          <button type="button" id="favNewPlaylistBtn" data-testid="fav_new_playlist_btn" aria-label="Criar nova playlist" style="background:transparent;border:none;color:#fff;cursor:pointer;padding:6px;">
-            <svg style="width:22px;height:22px;fill:currentColor;" viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+          <button type="button" id="libSearchToggleBtn" class="lib-icon-btn" aria-label="Buscar na biblioteca" title="Buscar">
+            <svg style="width:22px;height:22px;fill:currentColor;" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
           </button>
         </div>
       </div>
 
-      <!-- Filter Chips Pill Row -->
-      <div style="display:flex;gap:8px;margin-bottom:14px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none;">
-        <button type="button" class="lib-filter-pill active" data-filter="all" style="background:var(--accent-cyan);color:#051A0D;border:none;border-radius:999px;padding:6px 16px;font-size:0.82rem;font-weight:700;white-space:nowrap;cursor:pointer;">Tudo</button>
-        <button type="button" class="lib-filter-pill" data-filter="playlists" style="background:rgba(255,255,255,0.08);color:#fff;border:none;border-radius:999px;padding:6px 16px;font-size:0.82rem;font-weight:600;white-space:nowrap;cursor:pointer;">Playlists</button>
-        <button type="button" class="lib-filter-pill" data-filter="albums" style="background:rgba(255,255,255,0.08);color:#fff;border:none;border-radius:999px;padding:6px 16px;font-size:0.82rem;font-weight:600;white-space:nowrap;cursor:pointer;">Álbuns</button>
-        <button type="button" class="lib-filter-pill" data-filter="artists" style="background:rgba(255,255,255,0.08);color:#fff;border:none;border-radius:999px;padding:6px 16px;font-size:0.82rem;font-weight:600;white-space:nowrap;cursor:pointer;">Artistas</button>
-        <button type="button" class="lib-filter-pill" data-filter="liked" style="background:rgba(255,255,255,0.08);color:#fff;border:none;border-radius:999px;padding:6px 16px;font-size:0.82rem;font-weight:600;white-space:nowrap;cursor:pointer;">Músicas Curtidas</button>
+      <!-- Filter Chips Pill Row (matches reference screenshot) -->
+      <div class="lib-filter-row" role="tablist" aria-label="Filtrar biblioteca">
+        <button type="button" class="lib-filter-pill" data-filter="playlists">Playlists</button>
+        <button type="button" class="lib-filter-pill" data-filter="albums">Álbuns</button>
+        <button type="button" class="lib-filter-pill" data-filter="artists">Artistas</button>
+        <button type="button" class="lib-filter-pill" data-filter="liked">Músicas Curtidas</button>
       </div>
 
       <!-- Sort & View Bar -->
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
-        <button type="button" id="libSortBtn" style="background:transparent;border:none;color:var(--text-muted);font-size:0.82rem;font-weight:700;display:flex;align-items:center;gap:6px;cursor:pointer;padding:4px 0;">
-          <svg style="width:16px;height:16px;fill:currentColor;" viewBox="0 0 24 24"><path d="M3 18h6v-2H3v2zM3 6v2h18V6H3zm0 7h12v-2H3v5z"/></svg>
+      <div class="lib-toolbar-row">
+        <button type="button" id="libSortBtn" data-testid="lib_sort_btn" style="background:transparent;border:none;color:#F3F4F6;font-size:0.9rem;font-weight:500;display:inline-flex;align-items:center;gap:8px;cursor:pointer;min-height:44px;padding:0 4px;">
+          <svg style="width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;" viewBox="0 0 24 24"><path d="M3 6h10M3 12h7M3 18h4"/><path d="M18 4v16M15 7l3-3 3 3M15 17l3 3 3-3"/></svg>
           <span id="libSortLabel">Recentes</span>
         </button>
-        <div style="display:flex;align-items:center;gap:8px;">
-          <button type="button" id="libViewToggleBtn" aria-label="Alternar exibição" style="background:transparent;border:none;color:var(--text-muted);cursor:pointer;padding:4px;">
-            <svg style="width:20px;height:20px;fill:currentColor;" viewBox="0 0 24 24"><path d="M4 11h5V5H4v6zm0 7h5v-6H4v6zm7 0h5v-6h-5v6zm0-12v6h5V5h-5zm7 6h5v-6h-5v6zm0 7h5v-6h-5v6z"/></svg>
+        <div style="display:flex;align-items:center;gap:0;">
+          <button type="button" id="libInlineSearchBtn" class="lib-icon-btn" aria-label="Filtrar biblioteca">
+            <svg style="width:20px;height:20px;fill:currentColor;" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+          </button>
+          <button type="button" id="libViewToggleBtn" data-testid="lib_view_toggle_btn" class="lib-icon-btn" aria-label="Alternar grade e lista" title="Alternar grade / lista">
+            <svg id="libViewToggleIcon" style="width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round;" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
           </button>
         </div>
       </div>
@@ -9673,7 +9825,7 @@
       </div>
 
       <div id="playlistsListWrapper">
-        <div id="favPlaylistsList"></div>
+        <div id="favPlaylistsList" class="lib-list-mode"></div>
       </div>
       <div id="playlistDetailView" style="display:none;"></div>
     </section>
@@ -9727,7 +9879,7 @@
       </div>
 
       <div id="offlineScanStatus" style="display:none;padding:12px 14px;border-radius:12px;background:var(--accent-soft);border:1px solid var(--accent-border);color:var(--accent-cyan);font-size:0.8rem;font-weight:700;margin-bottom:12px;text-align:center;">
-        Buscando músicas do armazenamento do celular...
+        Lendo músicas da pasta selecionada...
       </div>
 
       <div id="offlineSongsList" class="song-list">
@@ -9736,10 +9888,10 @@
 
       <div id="offlineEmptyState" class="empty-state" style="display:none;">
         <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 8V6h2v4h3l-4 4-4-4h3zm6 7H7v-2h10v2z"/></svg>
-        <p class="empty-state-text" id="offlineEmptyTitle">Nenhuma música encontrada no armazenamento.</p>
-        <p style="font-size:0.8rem;color:var(--text-dim);margin-bottom:14px;" id="offlineEmptyDesc">Toque abaixo para carregar as músicas do seu celular.</p>
+        <p class="empty-state-text" id="offlineEmptyTitle">Nenhuma pasta de músicas selecionada.</p>
+        <p style="font-size:0.8rem;color:var(--text-dim);margin-bottom:14px;" id="offlineEmptyDesc">Selecione uma pasta específica para listar apenas os áudios desejados.</p>
         <button type="button" id="offlineEmptyScanBtn" class="btn-browse" style="background:var(--accent-cyan);color:#051A0D;font-weight:800;margin:0 auto;">
-          Buscar Músicas do Celular
+          Selecionar Pasta de Músicas
         </button>
       </div>
 
@@ -10654,11 +10806,16 @@
 
     <div class="pl-content-wrap">
       <div class="pl-toolbar-row" id="plToolbarRow">
-        <span class="pl-toolbar-count" id="plToolbarCount">0 músicas</span>
-        <button type="button" class="pl-sort-btn" id="plSortCycleBtn" data-testid="pl_sort_cycle_btn">
-          <span id="plSortLabel">Personalizada</span>
-          <svg style="width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;" viewBox="0 0 24 24"><polyline points="17 3 21 7 17 11"/><line x1="21" y1="7" x2="3" y2="7"/><polyline points="7 21 3 17 7 13"/><line x1="3" y1="17" x2="21" y2="17"/></svg>
-        </button>
+        <span class="pl-toolbar-count" id="plToolbarCount">Músicas (0)</span>
+        <div class="pl-toolbar-actions">
+          <button type="button" class="pl-sort-btn" id="plToolbarSearchBtn" data-testid="pl_toolbar_search_btn" aria-label="Buscar músicas">
+            <svg style="width:20px;height:20px;fill:currentColor;" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+          </button>
+          <button type="button" class="pl-sort-btn" id="plSortCycleBtn" data-testid="pl_sort_cycle_btn" aria-label="Ordenar músicas" title="Alternar ordenação">
+            <svg style="width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;" viewBox="0 0 24 24"><path d="M3 6h10M3 12h7M3 18h4"/><path d="M18 4v16M15 7l3-3 3 3M15 17l3 3 3-3"/></svg>
+            <span id="plSortLabel" style="display:none;">Personalizada</span>
+          </button>
+        </div>
       </div>
 
       <div id="plModalTracksList"></div>
@@ -14385,21 +14542,55 @@ const GENRE_ARTISTS = {
       }
     }
 
-    function triggerOfflineStorageScan(showLoadingFeedback = true) {
-      if (window.AndroidTorrentBridge && typeof window.AndroidTorrentBridge.scanDeviceMediaStore === 'function') {
-        hasAutoScannedOffline = true;
-        if (showLoadingFeedback) setOfflineScanningState(true);
-        window.AndroidTorrentBridge.scanDeviceMediaStore();
-        try {
-          if (typeof window.AndroidTorrentBridge.getLastFolderUri === 'function' &&
-              typeof window.AndroidTorrentBridge.syncLastFolder === 'function') {
-            const lastFolder = window.AndroidTorrentBridge.getLastFolderUri();
-            if (lastFolder && lastFolder !== 'Memória Interna') {
-              window.AndroidTorrentBridge.syncLastFolder();
-            }
-          }
-        } catch (_) {}
+    function hasSelectedOfflineFolder() {
+      if (!window.AndroidTorrentBridge) return false;
+      try {
+        if (typeof window.AndroidTorrentBridge.hasSelectedFolder === 'function') {
+          return Boolean(window.AndroidTorrentBridge.hasSelectedFolder());
+        }
+        if (typeof window.AndroidTorrentBridge.getLastFolderUri === 'function') {
+          const lastFolder = window.AndroidTorrentBridge.getLastFolderUri();
+          return Boolean(lastFolder && lastFolder !== 'Memória Interna');
+        }
+      } catch (_) {}
+      return false;
+    }
+
+    function openOfflineFolderPicker() {
+      const isTv = document.body.classList.contains('tv-mode') ||
+        (window.AndroidTorrentBridge && typeof window.AndroidTorrentBridge.isAndroidTv === 'function' && window.AndroidTorrentBridge.isAndroidTv());
+      if (isTv && typeof window.openTvFolderPicker === 'function') {
+        window.openTvFolderPicker();
+      } else if (window.AndroidTorrentBridge && typeof window.AndroidTorrentBridge.scanDeviceFolder === 'function') {
+        window.AndroidTorrentBridge.scanDeviceFolder();
       } else {
+        const browserInput = document.getElementById('offlineBrowserFileInput');
+        if (browserInput) browserInput.click();
+      }
+    }
+
+    function clearLocalDeviceTracksFromLibrary() {
+      AppState.library = (AppState.library || []).filter(
+        t => t && (isSoulseekAppOfflineTrack(t) || !(t.source === 'Local' || t.actionType === 'local'))
+      );
+      try { saveLibraryToStorage(); } catch (_) {}
+      try { renderLibrary(); } catch (_) {}
+      try { updateLibraryCount(); } catch (_) {}
+      offlineTabDirty = true;
+    }
+
+    function triggerOfflineStorageScan(showLoadingFeedback = true, openPickerIfEmpty = true) {
+      if (window.AndroidTorrentBridge) {
+        if (hasSelectedOfflineFolder() && typeof window.AndroidTorrentBridge.syncLastFolder === 'function') {
+          hasAutoScannedOffline = true;
+          if (showLoadingFeedback) setOfflineScanningState(true);
+          window.AndroidTorrentBridge.syncLastFolder();
+        } else if (openPickerIfEmpty) {
+          openOfflineFolderPicker();
+        } else {
+          setOfflineScanningState(false);
+        }
+      } else if (openPickerIfEmpty) {
         const browserInput = document.getElementById('offlineBrowserFileInput');
         if (browserInput) browserInput.click();
       }
@@ -14488,9 +14679,21 @@ const GENRE_ARTISTS = {
           if (emptyDesc) emptyDesc.textContent = 'Baixe uma música via Soulseek para salvá-la aqui e ouvir sem internet.';
           if (emptyScanBtn) emptyScanBtn.style.display = 'none';
         } else {
-          if (emptyTitle) emptyTitle.textContent = 'Nenhuma música encontrada no armazenamento.';
-          if (emptyDesc) emptyDesc.textContent = 'Toque abaixo para listar todas as músicas do seu celular aqui dentro.';
-          if (emptyScanBtn) emptyScanBtn.style.display = 'inline-flex';
+          const folderSelected = hasSelectedOfflineFolder();
+          if (emptyTitle) {
+            emptyTitle.textContent = folderSelected
+              ? 'Nenhuma música encontrada nesta pasta.'
+              : 'Nenhuma pasta de músicas selecionada.';
+          }
+          if (emptyDesc) {
+            emptyDesc.textContent = folderSelected
+              ? 'A pasta selecionada está vazia. Toque abaixo para escolher outra pasta.'
+              : 'Selecione uma pasta específica para listar apenas os áudios desejados.';
+          }
+          if (emptyScanBtn) {
+            emptyScanBtn.textContent = folderSelected ? 'Selecionar Outra Pasta' : 'Selecionar Pasta de Músicas';
+            emptyScanBtn.style.display = 'inline-flex';
+          }
         }
         return;
       }
@@ -14543,12 +14746,12 @@ const GENRE_ARTISTS = {
 
       if (refreshBtn) {
         refreshBtn.addEventListener('click', () => {
-          triggerOfflineStorageScan(true);
+          triggerOfflineStorageScan(true, true);
         });
       }
       if (emptyScanBtn) {
         emptyScanBtn.addEventListener('click', () => {
-          triggerOfflineStorageScan(true);
+          openOfflineFolderPicker();
         });
       }
       if (playAllBtn) {
@@ -14678,9 +14881,9 @@ const GENRE_ARTISTS = {
             updateOfflineFilterCounts();
             updateNowPlayingHighlight();
           }
-          if (!hasAutoScannedOffline && window.AndroidTorrentBridge && typeof window.AndroidTorrentBridge.scanDeviceMediaStore === 'function') {
+          if (!hasAutoScannedOffline && hasSelectedOfflineFolder()) {
             const existingOffline = getFlatOfflineTracks();
-            triggerOfflineStorageScan(existingOffline.length === 0);
+            triggerOfflineStorageScan(existingOffline.length === 0, false);
           }
         }
         if (tabId === 'settingsTab') {
@@ -14758,6 +14961,85 @@ const GENRE_ARTISTS = {
 
     let libCurrentFilter = 'all';
     let libSearchQuery = '';
+    let libViewMode = localStorage.getItem('soundwave_lib_view') || 'list';
+    const LIB_SORT_MODES = [
+      { key: 'recent', label: 'Recentes' },
+      { key: 'alpha', label: 'A–Z' },
+      { key: 'count', label: 'Mais faixas' }
+    ];
+    let libSortIdx = 0;
+
+    function getSavedOfflinePlaylistTracks() {
+      const seenUrls = new Set();
+      const seenKeys = new Set();
+      const raw = (AppState.library || []).filter(t => t && (
+        isSoulseekAppOfflineTrack(t) ||
+        t.actionType === 'download' ||
+        t.folder === 'Downloads (SoundWave)'
+      ));
+      const unique = [];
+      raw.forEach(t => {
+        const urlKey = t.audioUrl ? String(t.audioUrl) : '';
+        const titleArtistKey = `${normalizeOfflineText(t.title)}|${normalizeOfflineText(t.artist)}`;
+        if (urlKey && seenUrls.has(urlKey)) return;
+        if (titleArtistKey && titleArtistKey !== '|' && seenKeys.has(titleArtistKey)) return;
+        if (urlKey) seenUrls.add(urlKey);
+        if (titleArtistKey && titleArtistKey !== '|') seenKeys.add(titleArtistKey);
+        unique.push(t);
+      });
+      return sortOfflineTracks(unique, 'recent');
+    }
+
+    function getDeviceMemoryPlaylistTracks() {
+      const seenUrls = new Set();
+      const seenKeys = new Set();
+      const raw = (AppState.library || []).filter(t => t && (
+        (t.source === 'Local' || t.actionType === 'local') &&
+        !isSoulseekAppOfflineTrack(t) &&
+        t.actionType !== 'download' &&
+        t.folder !== 'Downloads (SoundWave)'
+      ));
+      const unique = [];
+      raw.forEach(t => {
+        const urlKey = t.audioUrl ? String(t.audioUrl) : '';
+        const titleArtistKey = `${normalizeOfflineText(t.title)}|${normalizeOfflineText(t.artist)}`;
+        if (urlKey && seenUrls.has(urlKey)) return;
+        if (titleArtistKey && titleArtistKey !== '|' && seenKeys.has(titleArtistKey)) return;
+        if (urlKey) seenUrls.add(urlKey);
+        if (titleArtistKey && titleArtistKey !== '|') seenKeys.add(titleArtistKey);
+        unique.push(t);
+      });
+      return sortOfflineTracks(unique, 'title');
+    }
+
+    const PIN_ICON_SVG = '<svg class="lib-pin-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 12V4h1V2H7v2h1v8l-2 2v2h5.2v6h1.6v-6H18v-2l-2-2z"/></svg>';
+    const HEART_ICON_SVG = '<svg style="width:26px;height:26px;fill:#FFFFFF;" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>';
+    const SYNC_ICON_SVG = '<svg style="width:26px;height:26px;fill:none;stroke:#FFFFFF;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 1-15.3 6.4L3 16"/><path d="M3 20v-4h4"/><path d="M3 12a9 9 0 0 1 15.3-6.4L21 8"/><path d="M21 4v4h-4"/></svg>';
+    const FOLDER_DEVICE_ICON_SVG = '<svg style="width:26px;height:26px;fill:#FFFFFF;" viewBox="0 0 24 24"><path d="M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg>';
+
+    function getSelectedFolderDisplayLabel() {
+      try {
+        if (window.AndroidTorrentBridge && typeof window.AndroidTorrentBridge.getLastFolderUri === 'function') {
+          const name = window.AndroidTorrentBridge.getLastFolderUri();
+          if (name && name !== 'Memória Interna') return name;
+        }
+      } catch (_) {}
+      return '';
+    }
+
+    function updateLibViewToggleIcon() {
+      const iconEl = document.getElementById('libViewToggleIcon');
+      if (!iconEl) return;
+      if (libViewMode === 'grid') {
+        iconEl.setAttribute('fill', 'none');
+        iconEl.setAttribute('stroke', 'currentColor');
+        iconEl.innerHTML = '<line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>';
+      } else {
+        iconEl.setAttribute('fill', 'none');
+        iconEl.setAttribute('stroke', 'currentColor');
+        iconEl.innerHTML = '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>';
+      }
+    }
 
     window.renderFavPlaylistsView = function() {
       updatePlaylistCountBadges();
@@ -14768,90 +15050,95 @@ const GENRE_ARTISTS = {
 
       detailEl.style.display = 'none';
       listWrapper.style.display = 'block';
+      listEl.classList.toggle('lib-grid-mode', libViewMode === 'grid');
+      listEl.classList.toggle('lib-list-mode', libViewMode !== 'grid');
       listEl.innerHTML = '';
+      updateLibViewToggleIcon();
 
       if (activePlaylistDetailId && typeof window.refreshPlaylistDetailModalIfOpen === 'function') {
         window.refreshPlaylistDetailModalIfOpen(activePlaylistDetailId);
       }
 
       const q = libSearchQuery.trim().toLowerCase();
+      const sortKey = (LIB_SORT_MODES[libSortIdx] || LIB_SORT_MODES[0]).key;
 
-      // 1. Músicas Curtidas
       const likedTracks = AppState.favorites || [];
+      const savedOfflineTracks = getSavedOfflinePlaylistTracks();
+      const deviceMemoryTracks = getDeviceMemoryPlaylistTracks();
+      const selectedFolderName = getSelectedFolderDisplayLabel();
+
+      const appendPinnedRow = ({ id, title, subtitleText, thumbClass, iconHtml, tracks }) => {
+        const card = document.createElement('div');
+        card.className = 'playlist-item-card';
+        card.setAttribute('data-testid', `lib_pinned_${id}`);
+        card.innerHTML = `
+          <div class="playlist-cover-thumb ${thumbClass}">${iconHtml}</div>
+          <div class="playlist-item-meta">
+            <div class="playlist-item-name">${escapeHtml(title)}</div>
+            <div class="playlist-item-sub">${PIN_ICON_SVG}<span>${escapeHtml(subtitleText)}</span></div>
+          </div>
+        `;
+        card.addEventListener('click', () => {
+          window.openPlaylistDetail(id);
+        });
+        listEl.appendChild(card);
+      };
+
+      // 1. Pinned permanent playlist: Músicas Curtidas
       const showLiked = (libCurrentFilter === 'all' || libCurrentFilter === 'liked' || libCurrentFilter === 'playlists') &&
-        (!q || 'músicas curtidas'.includes(q) || likedTracks.some(t => (t.title && t.title.toLowerCase().includes(q)) || (t.artist && t.artist.toLowerCase().includes(q))));
-      
+        (!q || 'musicas curtidas'.includes(q) || 'músicas curtidas'.includes(q) || likedTracks.some(t => (t && t.title && t.title.toLowerCase().includes(q)) || (t && t.artist && t.artist.toLowerCase().includes(q))));
       if (showLiked) {
-        const likedCovers = [];
-        likedTracks.forEach(t => {
-          const c = t && t.coverUrl ? String(t.coverUrl) : '';
-          if (c && !c.includes('placeholder') && !likedCovers.includes(c)) likedCovers.push(c);
+        appendPinnedRow({
+          id: 'liked_songs',
+          title: 'Músicas Curtidas',
+          subtitleText: `Playlist automática • ${likedTracks.length} ${likedTracks.length === 1 ? 'faixa' : 'faixas'}`,
+          thumbClass: 'pl-pin-liked',
+          iconHtml: HEART_ICON_SVG,
+          tracks: likedTracks
         });
-        let likedThumbHtml = '<svg class="ui-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>';
-        if (likedCovers.length >= 4) {
-          likedThumbHtml = `<div class="pl-cover-collage">${likedCovers.slice(0, 4).map(u => `<img src="${escapeHtml(u)}" alt="" onerror="this.style.visibility='hidden';">`).join('')}</div>`;
-        } else if (likedCovers.length > 0) {
-          likedThumbHtml = `<img src="${escapeHtml(likedCovers[0])}" alt="Músicas Curtidas" onerror="this.remove();">`;
-        }
-
-        const likedCard = document.createElement('div');
-        likedCard.className = 'playlist-item-card';
-        likedCard.innerHTML = `
-          <div class="playlist-cover-thumb" style="background:linear-gradient(135deg,#8B5CF6,#EC4899);display:flex;align-items:center;justify-content:center;">${likedThumbHtml}</div>
-          <div class="playlist-item-meta">
-            <div class="playlist-item-name">Músicas Curtidas</div>
-            <div class="playlist-item-sub">📌 Playlist automática • ${likedTracks.length} faixa${likedTracks.length === 1 ? '' : 's'}</div>
-          </div>
-          <button type="button" class="playlist-quick-play settings-pill-btn primary" style="min-height:38px;padding:0 12px;" aria-label="Tocar Músicas Curtidas">
-            <svg style="width:14px;height:14px;fill:currentColor;" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-          </button>
-        `;
-        likedCard.addEventListener('click', () => {
-          window.openPlaylistDetail('liked_songs');
-        });
-        const qPlayLiked = likedCard.querySelector('.playlist-quick-play');
-        if (qPlayLiked) {
-          qPlayLiked.addEventListener('click', (e) => {
-            e.stopPropagation();
-            if (likedTracks.length === 0) {
-              showToast('Nenhuma música curtida ainda.');
-              return;
-            }
-            playTrack(likedTracks[0], { type: 'favorites', title: 'Músicas Curtidas' });
-          });
-        }
-        listEl.appendChild(likedCard);
       }
 
-      // 2. Músicas Sincronizadas
-      const offlineTracks = typeof getFlatOfflineTracks === 'function' ? getFlatOfflineTracks() : [];
-      const showOffline = (libCurrentFilter === 'all' || libCurrentFilter === 'playlists') &&
-        (!q || 'sincronizadas'.includes(q) || offlineTracks.length > 0);
-      if (showOffline && offlineTracks.length > 0) {
-        const offCard = document.createElement('div');
-        offCard.className = 'playlist-item-card';
-        offCard.innerHTML = `
-          <div class="playlist-cover-thumb" style="background:linear-gradient(135deg,#06B6D4,#3B82F6);display:flex;align-items:center;justify-content:center;">
-            <svg style="width:24px;height:24px;fill:#fff;" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
-          </div>
-          <div class="playlist-item-meta">
-            <div class="playlist-item-name">Sincronizadas</div>
-            <div class="playlist-item-sub">📌 Músicas sincronizadas • ${offlineTracks.length} faixa${offlineTracks.length === 1 ? '' : 's'}</div>
-          </div>
-          <button type="button" class="playlist-quick-play settings-pill-btn primary" style="min-height:38px;padding:0 12px;" aria-label="Tocar Sincronizadas">
-            <svg style="width:14px;height:14px;fill:currentColor;" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-          </button>
-        `;
-        offCard.addEventListener('click', () => {
-          document.getElementById('navOfflineBtn')?.click();
+      // 2. Pinned permanent playlist: Salvas Offline (downloads feitos dentro do app)
+      const showSavedOffline = (libCurrentFilter === 'all' || libCurrentFilter === 'playlists') &&
+        (!q || 'salvas offline'.includes(q) || savedOfflineTracks.some(t => (t && t.title && t.title.toLowerCase().includes(q)) || (t && t.artist && t.artist.toLowerCase().includes(q))));
+      if (showSavedOffline) {
+        appendPinnedRow({
+          id: 'saved_offline',
+          title: 'Salvas Offline',
+          subtitleText: `Baixadas no app • ${savedOfflineTracks.length} ${savedOfflineTracks.length === 1 ? 'faixa' : 'faixas'}`,
+          thumbClass: 'pl-pin-offline',
+          iconHtml: SYNC_ICON_SVG,
+          tracks: savedOfflineTracks
         });
-        listEl.appendChild(offCard);
       }
 
-      // 3. User Playlists
+      // 3. Pinned permanent playlist: Da Memória Interna (pasta selecionada em Configurações)
+      const showDeviceMemory = (libCurrentFilter === 'all' || libCurrentFilter === 'playlists') &&
+        (!q || 'da memoria interna'.includes(q) || 'da memória interna'.includes(q) || deviceMemoryTracks.some(t => (t && t.title && t.title.toLowerCase().includes(q)) || (t && t.artist && t.artist.toLowerCase().includes(q))));
+      if (showDeviceMemory) {
+        const memSub = selectedFolderName
+          ? `${selectedFolderName} • ${deviceMemoryTracks.length} ${deviceMemoryTracks.length === 1 ? 'faixa' : 'faixas'}`
+          : `Pasta selecionada • ${deviceMemoryTracks.length} ${deviceMemoryTracks.length === 1 ? 'faixa' : 'faixas'}`;
+        appendPinnedRow({
+          id: 'device_memory',
+          title: 'Da Memória Interna',
+          subtitleText: memSub,
+          thumbClass: 'pl-pin-device',
+          iconHtml: FOLDER_DEVICE_ICON_SVG,
+          tracks: deviceMemoryTracks
+        });
+      }
+
+      // 4. User Playlists
       if (libCurrentFilter === 'all' || libCurrentFilter === 'playlists') {
-        const playlists = AppState.playlists || [];
+        const playlists = (AppState.playlists || []).slice();
+        if (sortKey === 'alpha') {
+          playlists.sort((a, b) => String(a && a.name || '').localeCompare(String(b && b.name || ''), 'pt-BR', { sensitivity: 'base' }));
+        } else if (sortKey === 'count') {
+          playlists.sort((a, b) => (Array.isArray(b && b.tracks) ? b.tracks.length : 0) - (Array.isArray(a && a.tracks) ? a.tracks.length : 0));
+        }
         playlists.forEach(pl => {
+          if (!pl) return;
           if (q && !(pl.name && pl.name.toLowerCase().includes(q)) && !(pl.desc && pl.desc.toLowerCase().includes(q))) return;
           const tracks = Array.isArray(pl.tracks) ? pl.tracks : [];
           const uniqueCovers = [];
@@ -14871,46 +15158,86 @@ const GENRE_ARTISTS = {
             <div class="playlist-cover-thumb">${thumbHtml}</div>
             <div class="playlist-item-meta">
               <div class="playlist-item-name">${escapeHtml(pl.name)}</div>
-              <div class="playlist-item-sub">Playlist • ${pl.desc ? escapeHtml(pl.desc) : 'EMDS INVENTÁRIOS'} • ${tracks.length} faixa${tracks.length === 1 ? '' : 's'}</div>
+              <div class="playlist-item-sub">Playlist • ${tracks.length} ${tracks.length === 1 ? 'faixa' : 'faixas'}</div>
             </div>
-            <button type="button" class="playlist-quick-play settings-pill-btn primary" style="min-height:38px;padding:0 12px;" aria-label="Tocar ${escapeHtml(pl.name)}">
-              <svg style="width:14px;height:14px;fill:currentColor;" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-            </button>
           `;
           card.addEventListener('click', () => window.openPlaylistDetail(pl.id));
-          const qPlay = card.querySelector('.playlist-quick-play');
-          if (qPlay) {
-            qPlay.addEventListener('click', (e) => {
-              e.stopPropagation();
-              if (tracks.length === 0) {
-                showToast('Adicione faixas nesta playlist para reproduzir.');
-                window.openPlaylistDetail(pl.id);
-                return;
-              }
-              playTrack(tracks[0], tagCustomPlaylistContext(tracks, pl));
-            });
-          }
           listEl.appendChild(card);
         });
       }
 
-      // 4. Artists
+      // 5. Albums filter view
+      if (libCurrentFilter === 'albums') {
+        const albumMap = new Map();
+        [...(AppState.favorites || []), ...(AppState.library || [])].forEach(t => {
+          if (!t || !t.album) return;
+          const albName = String(t.album).trim();
+          if (!albName || albName === '<unknown>' || albName === 'Soulseek Downloads' || albName === 'Downloads (SoundWave)' || albName === 'Memória Interna') return;
+          const key = albName.toLowerCase();
+          if (!albumMap.has(key)) {
+            albumMap.set(key, { name: albName, artist: t.artist || 'Vários artistas', coverUrl: t.coverUrl || '', count: 1 });
+          } else {
+            const cur = albumMap.get(key);
+            cur.count++;
+            if (!cur.coverUrl && t.coverUrl) cur.coverUrl = t.coverUrl;
+          }
+        });
+        let albums = Array.from(albumMap.values());
+        if (sortKey === 'alpha') {
+          albums.sort((a, b) => a.name.localeCompare(b.name, 'pt-BR', { sensitivity: 'base' }));
+        } else if (sortKey === 'count') {
+          albums.sort((a, b) => b.count - a.count);
+        }
+        albums.forEach(alb => {
+          if (q && !alb.name.toLowerCase().includes(q) && !alb.artist.toLowerCase().includes(q)) return;
+          const card = document.createElement('div');
+          card.className = 'playlist-item-card';
+          card.innerHTML = `
+            <div class="playlist-cover-thumb">
+              ${alb.coverUrl && !alb.coverUrl.includes('placeholder')
+                ? `<img src="${escapeHtml(alb.coverUrl)}" alt="${escapeHtml(alb.name)}" onerror="this.remove();">`
+                : '<svg class="ui-ico-lg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 14.5c-2.49 0-4.5-2.01-4.5-4.5S9.51 7.5 12 7.5s4.5 2.01 4.5 4.5-2.01 4.5-4.5 4.5zm0-5.5c-.55 0-1 .45-1 1s.45 1 1 1 1-.45 1-1-.45-1-1-1z"/></svg>'}
+            </div>
+            <div class="playlist-item-meta">
+              <div class="playlist-item-name">${escapeHtml(alb.name)}</div>
+              <div class="playlist-item-sub">Álbum • ${escapeHtml(alb.artist)}</div>
+            </div>
+          `;
+          card.addEventListener('click', () => {
+            if (typeof searchYouTube === 'function') searchYouTube(`${alb.artist} ${alb.name}`);
+          });
+          listEl.appendChild(card);
+        });
+        if (listEl.children.length === 0) {
+          listEl.innerHTML = '<div style="text-align:center;padding:28px 16px;color:var(--text-dim);font-size:0.86rem;">Nenhum álbum encontrado na sua biblioteca ainda.</div>';
+        }
+      }
+
+      // 6. Artists
       if (libCurrentFilter === 'all' || libCurrentFilter === 'artists') {
         const artistMap = new Map();
         [...(AppState.favorites || []), ...(AppState.recentlyPlayed || [])].forEach(t => {
           if (t && t.artist) {
             const artName = String(t.artist).trim();
-            if (artName && !artistMap.has(artName.toLowerCase())) {
-              artistMap.set(artName.toLowerCase(), { name: artName, coverUrl: t.coverUrl || '' });
+            if (!artName || artName === 'Arquivo Local' || artName === '<unknown>' || artName === 'Artista desconhecido') return;
+            const key = artName.toLowerCase();
+            if (!artistMap.has(key)) {
+              artistMap.set(key, { name: artName, coverUrl: t.coverUrl || '' });
+            } else if (!artistMap.get(key).coverUrl && t.coverUrl) {
+              artistMap.get(key).coverUrl = t.coverUrl;
             }
           }
         });
-        artistMap.forEach(art => {
+        let artists = Array.from(artistMap.values());
+        if (sortKey === 'alpha') {
+          artists.sort((a, b) => a.name.localeCompare(b.name, 'pt-BR', { sensitivity: 'base' }));
+        }
+        artists.forEach(art => {
           if (q && !art.name.toLowerCase().includes(q)) return;
           const card = document.createElement('div');
           card.className = 'playlist-item-card';
           card.innerHTML = `
-            <div class="playlist-cover-thumb" style="border-radius:50%;overflow:hidden;">
+            <div class="playlist-cover-thumb is-artist">
               ${art.coverUrl && !art.coverUrl.includes('placeholder')
                 ? `<img src="${escapeHtml(art.coverUrl)}" alt="${escapeHtml(art.name)}" onerror="this.remove();">`
                 : '<svg class="ui-ico-lg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>'}
@@ -14930,19 +15257,31 @@ const GENRE_ARTISTS = {
       }
     };
 
-    // Wire Library UI filters and search
+    // Wire Library UI filters, sort, grid toggle, and search
     (function wireLibraryWListen2UI() {
       const searchToggle = document.getElementById('libSearchToggleBtn');
+      const inlineSearchBtn = document.getElementById('libInlineSearchBtn');
       const searchWrap = document.getElementById('libSearchWrapper');
       const searchInput = document.getElementById('libSearchInput');
       const searchClear = document.getElementById('libSearchClearBtn');
+      const sortBtn = document.getElementById('libSortBtn');
+      const sortLabel = document.getElementById('libSortLabel');
+      const viewToggleBtn = document.getElementById('libViewToggleBtn');
 
-      searchToggle?.addEventListener('click', () => {
+      const toggleLibSearch = () => {
         if (!searchWrap) return;
         const show = searchWrap.style.display !== 'block';
         searchWrap.style.display = show ? 'block' : 'none';
         if (show && searchInput) setTimeout(() => searchInput.focus(), 50);
-      });
+        if (!show && searchInput && searchInput.value) {
+          searchInput.value = '';
+          libSearchQuery = '';
+          window.renderFavPlaylistsView();
+        }
+      };
+
+      searchToggle?.addEventListener('click', toggleLibSearch);
+      inlineSearchBtn?.addEventListener('click', toggleLibSearch);
 
       searchInput?.addEventListener('input', (e) => {
         libSearchQuery = e.target.value;
@@ -14955,19 +15294,29 @@ const GENRE_ARTISTS = {
         window.renderFavPlaylistsView();
       });
 
+      sortBtn?.addEventListener('click', () => {
+        libSortIdx = (libSortIdx + 1) % LIB_SORT_MODES.length;
+        if (sortLabel) sortLabel.textContent = LIB_SORT_MODES[libSortIdx].label;
+        window.renderFavPlaylistsView();
+      });
+
+      viewToggleBtn?.addEventListener('click', () => {
+        libViewMode = libViewMode === 'grid' ? 'list' : 'grid';
+        try { localStorage.setItem('soundwave_lib_view', libViewMode); } catch (_) {}
+        window.renderFavPlaylistsView();
+      });
+
       document.querySelectorAll('.lib-filter-pill').forEach(pill => {
         pill.addEventListener('click', () => {
-          document.querySelectorAll('.lib-filter-pill').forEach(p => {
-            p.classList.remove('active');
-            p.style.background = 'rgba(255,255,255,0.08)';
-            p.style.color = '#fff';
-            p.style.fontWeight = '600';
-          });
-          pill.classList.add('active');
-          pill.style.background = 'var(--accent-cyan)';
-          pill.style.color = '#051A0D';
-          pill.style.fontWeight = '700';
-          libCurrentFilter = pill.getAttribute('data-filter') || 'all';
+          const clickedFilter = pill.getAttribute('data-filter') || 'all';
+          const isSameActive = pill.classList.contains('active');
+          document.querySelectorAll('.lib-filter-pill').forEach(p => p.classList.remove('active'));
+          if (isSameActive) {
+            libCurrentFilter = 'all';
+          } else {
+            pill.classList.add('active');
+            libCurrentFilter = clickedFilter;
+          }
           window.renderFavPlaylistsView();
         });
       });
@@ -18064,6 +18413,7 @@ const GENRE_ARTISTS = {
       saveLibraryToStorage();
       renderLibrary();
       try { renderOfflineTab(true); } catch (_) {}
+      try { if (typeof window.renderFavPlaylistsView === 'function') window.renderFavPlaylistsView(); } catch (_) {}
       try { updateSoulseekCardOfflineBadgeInDom(track.slskFilename); } catch (_) {}
 
       if (triggerPhoneFileSave) {
@@ -23226,6 +23576,7 @@ const GENRE_ARTISTS = {
       saveLibraryToStorage();
       renderLibrary();
       renderSearchResults(AppState.searchResults);
+      try { if (typeof window.renderFavPlaylistsView === 'function') window.renderFavPlaylistsView(); } catch (_) {}
     }
 
     function removeTrackFromLibrary(track) {
@@ -23245,6 +23596,7 @@ const GENRE_ARTISTS = {
         saveLibraryToStorage();
         renderLibrary();
         renderSearchResults(AppState.searchResults);
+        try { if (typeof window.renderFavPlaylistsView === 'function') window.renderFavPlaylistsView(); } catch (_) {}
         showToast(`🗑️ Excluído da biblioteca: "${removed.title}"`);
       }
     }
@@ -23540,6 +23892,9 @@ const GENRE_ARTISTS = {
       if (typeof window.refreshFavoritesTab === 'function') {
         window.refreshFavoritesTab();
       }
+      if (typeof window.renderFavPlaylistsView === 'function') {
+        window.renderFavPlaylistsView();
+      }
 
       // Atualiza TODOS os botões de coração desta música na interface
       const nowFav = isTrackFavorite(track);
@@ -23582,7 +23937,7 @@ const GENRE_ARTISTS = {
       clearFolderBtn.addEventListener('click', async () => {
         const ok = await window.showAppConfirm({
           title: 'Limpar pasta selecionada',
-          message: 'Deseja remover a pasta selecionada e limpar os áudios offline?',
+          message: 'Deseja remover a pasta selecionada e limpar os áudios offline dela?',
           confirmText: 'Limpar',
           cancelText: 'Cancelar',
           danger: true
@@ -23592,33 +23947,26 @@ const GENRE_ARTISTS = {
           window.AndroidTorrentBridge.clearLastFolder();
         } else {
           localStorage.removeItem('soundwave_last_folder');
+          window.onFolderCleared();
         }
-        if (syncFolderLabel) syncFolderLabel.style.display = 'none';
-        if (clearFolderBtn) clearFolderBtn.style.display = 'none';
-        showToast('Pasta offline limpa. Selecione outra pasta.');
-        if (typeof renderOfflineTab === 'function') renderOfflineTab(true);
       });
     }
 
     window.onFolderCleared = function() {
+      hasAutoScannedOffline = false;
+      clearLocalDeviceTracksFromLibrary();
       if (syncFolderLabel) syncFolderLabel.style.display = 'none';
       if (clearFolderBtn) clearFolderBtn.style.display = 'none';
-      showToast('Pasta offline limpa. Selecione outra pasta.');
       if (typeof renderOfflineTab === 'function') renderOfflineTab(true);
+      if (typeof window.renderFavPlaylistsView === 'function') window.renderFavPlaylistsView();
+      if (typeof window.refreshPlaylistDetailModalIfOpen === 'function') window.refreshPlaylistDetailModalIfOpen('device_memory');
+      showToast('Pasta offline limpa. Selecione outra pasta.');
     };
 
     if (browseFolderBtn && localFolderInput) {
       browseFolderBtn.addEventListener('click', (e) => {
         e.stopPropagation();
-        const isTv = document.body.classList.contains('tv-mode') ||
-          (window.AndroidTorrentBridge && typeof window.AndroidTorrentBridge.isAndroidTv === 'function' && window.AndroidTorrentBridge.isAndroidTv());
-        if (isTv && typeof window.openTvFolderPicker === 'function') {
-          window.openTvFolderPicker();
-        } else if (window.AndroidTorrentBridge && typeof window.AndroidTorrentBridge.scanDeviceFolder === 'function') {
-          window.AndroidTorrentBridge.scanDeviceFolder();
-        } else {
-          localFolderInput.click();
-        }
+        openOfflineFolderPicker();
       });
 
       localFolderInput.addEventListener('change', (e) => {
@@ -23628,7 +23976,7 @@ const GENRE_ARTISTS = {
     }
 
     /* Callback para quando a ponte Android varre nativamente uma pasta ou MediaStore */
-    window.onNativeFolderScanned = function(filesJsonStr, isSyncMode = false) {
+    window.onNativeFolderScanned = function(filesJsonStr, isSyncMode = false, replaceDeviceTracks = false) {
       setOfflineScanningState(false);
       try {
         let files = [];
@@ -23646,9 +23994,41 @@ const GENRE_ARTISTS = {
           try { files = JSON.parse(files); } catch (_) {}
         }
 
+        if (replaceDeviceTracks) {
+          const prevDeviceByUri = new Map();
+          (AppState.library || []).forEach(t => {
+            if (t && t.audioUrl && (t.source === 'Local' || t.actionType === 'local') && !isSoulseekAppOfflineTrack(t)) {
+              prevDeviceByUri.set(t.audioUrl, t);
+            }
+          });
+          AppState.library = (AppState.library || []).filter(
+            t => t && (isSoulseekAppOfflineTrack(t) || !(t.source === 'Local' || t.actionType === 'local'))
+          );
+          if (!Array.isArray(files) || files.length === 0) {
+            try { saveLibraryToStorage(); } catch (_) {}
+            try { renderLibrary(); } catch (_) {}
+            try { renderOfflineTab(true); } catch (_) {}
+            try { updateLibraryCount(); } catch (_) {}
+            try { updateSyncLabel(); } catch (_) {}
+            showToast('Nenhuma música encontrada na pasta selecionada.');
+            return;
+          }
+          // Restore cached covers for tracks that were already in this folder
+          for (let k = 0; k < files.length; k++) {
+            const it = files[k];
+            if (it && it.uri && prevDeviceByUri.has(it.uri)) {
+              const old = prevDeviceByUri.get(it.uri);
+              if (old.coverUrl && !old.coverUrl.includes('placeholder') && !old._coverFailed && (!it.coverUrl || it.coverUrl.includes('audio_cover'))) {
+                it.coverUrl = old.coverUrl;
+                if (old.hasFolderCover) it.hasFolderCover = true;
+              }
+            }
+          }
+        }
+
         if (!Array.isArray(files) || files.length === 0) {
           try { renderOfflineTab(); } catch (_) {}
-          showToast('Nenhuma música encontrada no armazenamento do dispositivo.');
+          showToast('Nenhuma música encontrada na pasta selecionada.');
           return;
         }
 
@@ -23790,6 +24170,7 @@ const GENRE_ARTISTS = {
         try { saveLibraryToStorage(); } catch (e) { console.warn(e); }
         try { renderLibrary(); } catch (e) { console.warn(e); }
         try { renderOfflineTab(true); } catch (e) { console.warn(e); }
+        try { if (typeof window.renderFavPlaylistsView === 'function') window.renderFavPlaylistsView(); } catch (_) {}
         try { updateLibraryCount(); } catch (e) { console.warn(e); }
         try { updateSyncLabel(); } catch (e) { console.warn(e); }
         setTimeout(() => {
@@ -29186,13 +29567,20 @@ const GENRE_ARTISTS = {
         if (!modal) return;
         if (window.AndroidTorrentBridge && typeof window.AndroidTorrentBridge.hasAudioStoragePermission === 'function') {
           if (!window.AndroidTorrentBridge.hasAudioStoragePermission()) {
-            if (typeof window.AndroidTorrentBridge.scanDeviceMediaStore === 'function') {
-              window.AndroidTorrentBridge.scanDeviceMediaStore();
+            if (typeof window.AndroidTorrentBridge.requestAudioPermissionOnly === 'function') {
+              window.AndroidTorrentBridge.requestAudioPermissionOnly();
             }
           }
         }
         modal.classList.add('open');
         renderTvFolderPicker('__ROOT__');
+      };
+
+      window.onAudioPermissionGranted = function() {
+        const modal = document.getElementById('tvFolderPickerModal');
+        if (modal && modal.classList.contains('open')) {
+          renderTvFolderPicker('__ROOT__');
+        }
       };
 
       function updateTvModeSettingsUI() {
@@ -31419,9 +31807,11 @@ const GENRE_ARTISTS = {
       const deleteBtn = document.getElementById('plModalDeleteBtn');
 
       const toolbarCount = document.getElementById('plToolbarCount');
+      const toolbarSearchBtn = document.getElementById('plToolbarSearchBtn');
       const sortBtn = document.getElementById('plSortCycleBtn');
       const sortLabel = document.getElementById('plSortLabel');
       const tracksListEl = document.getElementById('plModalTracksList');
+      const recsSectionEl = document.getElementById('plRecsSection');
       const recsSub = document.getElementById('plRecsSub');
       const recsListEl = document.getElementById('plRecsList');
       const recsRefreshBtn = document.getElementById('plRecsRefreshBtn');
@@ -31439,17 +31829,44 @@ const GENRE_ARTISTS = {
       let currentRecs = [];
       let recsByPlaylistCache = new Map();
 
-      function getCurrentPlaylist() {
-        if (!activePlaylistDetailId) return null;
-        if (activePlaylistDetailId === 'liked_songs') {
+      function resolvePlaylistById(plId) {
+        if (!plId) return null;
+        if (plId === 'liked_songs') {
           return {
             id: 'liked_songs',
             name: 'Músicas Curtidas',
             desc: 'Playlist automática',
-            tracks: AppState.favorites || []
+            isSystemPlaylist: true,
+            systemKind: 'liked',
+            tracks: Array.isArray(AppState.favorites) ? AppState.favorites : []
           };
         }
-        return (AppState.playlists || []).find(p => p && p.id === activePlaylistDetailId) || null;
+        if (plId === 'saved_offline') {
+          return {
+            id: 'saved_offline',
+            name: 'Salvas Offline',
+            desc: 'Baixadas no aplicativo',
+            isSystemPlaylist: true,
+            systemKind: 'offline',
+            tracks: typeof getSavedOfflinePlaylistTracks === 'function' ? getSavedOfflinePlaylistTracks() : []
+          };
+        }
+        if (plId === 'device_memory') {
+          const folderLabel = typeof getSelectedFolderDisplayLabel === 'function' ? getSelectedFolderDisplayLabel() : '';
+          return {
+            id: 'device_memory',
+            name: 'Da Memória Interna',
+            desc: folderLabel ? `Pasta: ${folderLabel}` : 'Selecione uma pasta em Configurações',
+            isSystemPlaylist: true,
+            systemKind: 'device',
+            tracks: typeof getDeviceMemoryPlaylistTracks === 'function' ? getDeviceMemoryPlaylistTracks() : []
+          };
+        }
+        return (AppState.playlists || []).find(p => p && p.id === plId) || null;
+      }
+
+      function getCurrentPlaylist() {
+        return resolvePlaylistById(activePlaylistDetailId);
       }
 
       function normalizeTrackKey(t) {
@@ -31519,8 +31936,20 @@ const GENRE_ARTISTS = {
       function renderHero(pl) {
         const tracks = Array.isArray(pl.tracks) ? pl.tracks : [];
         const covers = getPlaylistUniqueCovers(tracks);
+        const isSys = Boolean(pl.isSystemPlaylist);
+
         if (heroCover) {
-          if (covers.length >= 4) {
+          heroCover.style.background = '';
+          if (pl.systemKind === 'liked') {
+            heroCover.style.background = 'linear-gradient(135deg, #4F46E5 0%, #9333EA 100%)';
+            heroCover.innerHTML = '<svg style="width:76px;height:76px;fill:#FFFFFF;" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>';
+          } else if (pl.systemKind === 'offline') {
+            heroCover.style.background = 'linear-gradient(135deg, #0D9488 0%, #0284C7 100%)';
+            heroCover.innerHTML = '<svg style="width:76px;height:76px;fill:none;stroke:#FFFFFF;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 1-15.3 6.4L3 16"/><path d="M3 20v-4h4"/><path d="M3 12a9 9 0 0 1 15.3-6.4L21 8"/><path d="M21 4v4h-4"/></svg>';
+          } else if (pl.systemKind === 'device') {
+            heroCover.style.background = 'linear-gradient(135deg, #2563EB 0%, #4F46E5 100%)';
+            heroCover.innerHTML = '<svg style="width:76px;height:76px;fill:#FFFFFF;" viewBox="0 0 24 24"><path d="M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg>';
+          } else if (covers.length >= 4) {
             heroCover.innerHTML = `<div class="pl-cover-collage">${covers.slice(0, 4).map(u => `<img src="${escapeHtml(u)}" alt="" onerror="this.style.visibility='hidden';">`).join('')}</div>`;
           } else if (covers.length > 0) {
             heroCover.innerHTML = `<img src="${escapeHtml(covers[0])}" alt="${escapeHtml(pl.name)}" onerror="this.remove();">`;
@@ -31528,7 +31957,31 @@ const GENRE_ARTISTS = {
             heroCover.innerHTML = '<svg style="width:58px;height:58px;opacity:0.55;color:var(--accent-cyan);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>';
           }
         }
-        extractPlaylistAmbientColor(covers[0] || '');
+
+        if (pl.systemKind === 'liked' && heroWrap) {
+          heroWrap.style.setProperty('--pl-ambient-r', '147');
+          heroWrap.style.setProperty('--pl-ambient-g', '51');
+          heroWrap.style.setProperty('--pl-ambient-b', '234');
+        } else if (pl.systemKind === 'offline' && heroWrap) {
+          heroWrap.style.setProperty('--pl-ambient-r', '13');
+          heroWrap.style.setProperty('--pl-ambient-g', '148');
+          heroWrap.style.setProperty('--pl-ambient-b', '136');
+        } else if (pl.systemKind === 'device' && heroWrap) {
+          heroWrap.style.setProperty('--pl-ambient-r', '37');
+          heroWrap.style.setProperty('--pl-ambient-g', '99');
+          heroWrap.style.setProperty('--pl-ambient-b', '235');
+        } else {
+          extractPlaylistAmbientColor(covers[0] || '');
+        }
+
+        if (addBtn) addBtn.style.display = isSys ? 'none' : '';
+        if (editBtn) editBtn.style.display = isSys ? 'none' : '';
+        if (deleteBtn) deleteBtn.style.display = isSys ? 'none' : '';
+        if (menuEditBtn) menuEditBtn.style.display = isSys ? 'none' : '';
+        if (menuDeleteBtn) menuDeleteBtn.style.display = isSys ? 'none' : '';
+        if (menuRefreshRecsBtn) menuRefreshRecsBtn.style.display = isSys ? 'none' : '';
+        if (recsSectionEl) recsSectionEl.style.display = isSys ? 'none' : '';
+
         if (stickyTitle) stickyTitle.textContent = pl.name || 'Playlist';
         if (heroTitle) heroTitle.textContent = pl.name || 'Playlist';
         if (heroSubtitle) {
@@ -31537,7 +31990,7 @@ const GENRE_ARTISTS = {
         }
         if (heroStats) heroStats.textContent = formatPlaylistStats(tracks);
         if (toolbarCount) {
-          toolbarCount.textContent = `${tracks.length} ${tracks.length === 1 ? 'música' : 'músicas'}`;
+          toolbarCount.textContent = `Músicas (${tracks.length})`;
         }
       }
 
@@ -31571,10 +32024,22 @@ const GENRE_ARTISTS = {
         tracksListEl.innerHTML = '';
 
         if (tracks.length === 0) {
+          let emptyTitle = 'Esta playlist ainda está vazia.';
+          let emptyHint = 'Toque em <strong>Adicionar</strong> ou no botão <strong>+</strong> nas recomendadas abaixo.';
+          if (pl.systemKind === 'liked') {
+            emptyTitle = 'Nenhuma música curtida ainda.';
+            emptyHint = 'Toque no coração em qualquer música para adicioná-la aqui.';
+          } else if (pl.systemKind === 'offline') {
+            emptyTitle = 'Nenhuma música salva offline ainda.';
+            emptyHint = 'As músicas que você baixar no app aparecerão aqui automaticamente.';
+          } else if (pl.systemKind === 'device') {
+            emptyTitle = 'Nenhuma música da memória interna encontrada.';
+            emptyHint = 'Selecione a pasta com suas músicas em Configurações.';
+          }
           tracksListEl.innerHTML = `
-            <div style="text-align:center;padding:24px 16px;color:var(--text-muted);font-size:0.86rem;">
-              Esta playlist ainda está vazia.<br>
-              <span style="font-size:0.78rem;color:var(--text-dim);">Toque em <strong>Adicionar</strong> ou no botão <strong>+</strong> nas recomendadas abaixo.</span>
+            <div style="text-align:center;padding:28px 16px;color:var(--text-muted);font-size:0.86rem;">
+              ${emptyTitle}<br>
+              <span style="font-size:0.78rem;color:var(--text-dim);">${emptyHint}</span>
             </div>
           `;
           return;
@@ -31586,6 +32051,7 @@ const GENRE_ARTISTS = {
 
         const playbackOrder = list.map(item => item.t);
         const plContext = tagCustomPlaylistContext(playbackOrder, pl);
+        const MUSIC_NOTE_SVG = '<svg style="width:20px;height:20px;fill:currentColor;opacity:0.55;" viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>';
 
         list.forEach(({ t: track, origIdx }, displayIdx) => {
           if (!track) return;
@@ -31595,22 +32061,50 @@ const GENRE_ARTISTS = {
              (track.id && track.id === AppState.currentTrack.id))
           );
           const isSaved = isTrackFavorite(track);
-          const durText = track.durationText || (Number(track.duration) > 0 ? formatTime(track.duration) : '');
+          const isLocalOrOffline = Boolean(
+            track.source === 'Local' ||
+            track.actionType === 'local' ||
+            track.actionType === 'download' ||
+            track.folder === 'Downloads (SoundWave)' ||
+            (typeof isSoulseekAppOfflineTrack === 'function' && isSoulseekAppOfflineTrack(track))
+          );
           const isPlYt = Boolean(track.isVideo || track.sourceKey === 'youtube' || track.availabilityType === 'youtube');
           const plClean = (isPlYt && typeof window.parseCleanTrackDisplay === 'function')
             ? window.parseCleanTrackDisplay(track)
             : null;
           const plTitleText = plClean ? plClean.title : (track.title || 'Sem título');
           const plArtistText = plClean ? plClean.artist : (track.artist || 'Artista desconhecido');
-          const subLine = `${plArtistText}${durText ? ' • ' + durText : ''}`;
+          const coverUrl = (track.coverUrl && !String(track.coverUrl).includes('placeholder')) ? String(track.coverUrl).trim() : '';
+
+          const showFavAction = pl.systemKind !== 'liked';
+          const showDownloadAction = !isLocalOrOffline;
+          const removeActionHtml = pl.systemKind === 'liked'
+            ? `<button type="button" class="card-dropdown-item menu-rm-fav-btn" style="color:#F87171;">
+                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="color:#F87171;"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                 <span>Remover dos favoritos</span>
+               </button>`
+            : pl.systemKind === 'offline'
+              ? `<button type="button" class="card-dropdown-item menu-rm-offline-btn" style="color:#F87171;">
+                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="color:#F87171;"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+                   <span>Excluir do offline</span>
+                 </button>`
+              : !pl.isSystemPlaylist
+                ? `<button type="button" class="card-dropdown-item menu-rm-pl-btn" style="color:#F87171;">
+                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="color:#F87171;"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                     <span>Remover da playlist</span>
+                   </button>`
+                : '';
 
           const row = document.createElement('div');
           row.className = `pl-track-row${isCurrent ? ' now-playing' : ''}`;
           row.innerHTML = `
-            <div class="pl-track-num">${displayIdx + 1}</div>
+            <div class="pl-track-thumb">
+              ${MUSIC_NOTE_SVG}
+              ${coverUrl ? `<img src="${escapeHtml(coverUrl)}" alt="" loading="lazy" onerror="this.remove();">` : ''}
+            </div>
             <div class="pl-track-meta">
               <div class="pl-track-title">${escapeHtml(plTitleText)}</div>
-              <div class="pl-track-sub">${escapeHtml(subLine)}</div>
+              <div class="pl-track-sub">${escapeHtml(plArtistText)}</div>
             </div>
             <div class="card-more-wrapper">
               <button type="button" class="card-more-btn" aria-label="Opções de ${escapeHtml(plTitleText)}" style="width:48px;height:48px;min-width:48px;min-height:48px;display:flex;align-items:center;justify-content:center;">
@@ -31625,18 +32119,17 @@ const GENRE_ARTISTS = {
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" style="color:#38BDF8;"><rect x="3" y="4.5" width="18" height="4.5" rx="2.25"/><line x1="3.5" y1="13.5" x2="20.5" y2="13.5"/><line x1="3.5" y1="18.5" x2="20.5" y2="18.5"/></svg>
                   <span>Adicionar à fila</span>
                 </button>
+                ${showFavAction ? `
                 <button type="button" class="card-dropdown-item menu-fav-btn">
                   <svg viewBox="0 0 24 24" style="color:${isSaved ? 'var(--accent-blue)' : '#9CA3AF'};"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
-                  <span>${isSaved ? 'Nos Favoritos' : 'Favoritar'}</span>
-                </button>
+                  <span>${isSaved ? 'Remover dos favoritos' : 'Favoritar'}</span>
+                </button>` : ''}
+                ${showDownloadAction ? `
                 <button type="button" class="card-dropdown-item menu-dl-btn">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--accent-cyan);"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                   <span>Baixar áudio (Soulseek)</span>
-                </button>
-                <button type="button" class="card-dropdown-item menu-rm-pl-btn" style="color:#F87171;">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="color:#F87171;"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-                  <span>Remover da playlist</span>
-                </button>
+                </button>` : ''}
+                ${removeActionHtml}
               </div>
             </div>
           `;
@@ -31673,8 +32166,26 @@ const GENRE_ARTISTS = {
           row.querySelector('.menu-fav-btn')?.addEventListener('click', (e) => {
             e.stopPropagation();
             closeAllDropdowns();
-            if (typeof toggleFavorite === 'function') toggleFavorite(track);
-            renderTracksList(pl);
+            if (typeof toggleSaveTrack === 'function') toggleSaveTrack(track);
+            const updatedPl = getCurrentPlaylist() || pl;
+            renderHero(updatedPl);
+            renderTracksList(updatedPl);
+          });
+          row.querySelector('.menu-rm-fav-btn')?.addEventListener('click', (e) => {
+            e.stopPropagation();
+            closeAllDropdowns();
+            if (typeof toggleSaveTrack === 'function') toggleSaveTrack(track);
+            const updatedPl = getCurrentPlaylist() || pl;
+            renderHero(updatedPl);
+            renderTracksList(updatedPl);
+          });
+          row.querySelector('.menu-rm-offline-btn')?.addEventListener('click', (e) => {
+            e.stopPropagation();
+            closeAllDropdowns();
+            if (typeof removeTrackFromLibrary === 'function') removeTrackFromLibrary(track);
+            const updatedPl = getCurrentPlaylist() || pl;
+            renderHero(updatedPl);
+            renderTracksList(updatedPl);
           });
           row.querySelector('.menu-dl-btn')?.addEventListener('click', (e) => {
             e.stopPropagation();
@@ -31695,7 +32206,7 @@ const GENRE_ARTISTS = {
             AppState.homeDirty = true;
             renderHero(pl);
             renderTracksList(pl);
-            renderRecsList(pl);
+            if (!pl.isSystemPlaylist) renderRecsList(pl);
             if (typeof window.renderFavPlaylistsView === 'function') window.renderFavPlaylistsView();
             showToast('Música removida da playlist.');
           });
@@ -31871,17 +32382,7 @@ const GENRE_ARTISTS = {
       }
 
       window.openPlaylistDetailModal = function(plId) {
-        let pl = null;
-        if (plId === 'liked_songs') {
-          pl = {
-            id: 'liked_songs',
-            name: 'Músicas Curtidas',
-            desc: 'Playlist automática',
-            tracks: AppState.favorites || []
-          };
-        } else {
-          pl = (AppState.playlists || []).find(p => p && p.id === plId);
-        }
+        const pl = resolvePlaylistById(plId);
         if (!pl) return;
         activePlaylistDetailId = plId;
         currentSortIdx = 0;
@@ -31894,11 +32395,10 @@ const GENRE_ARTISTS = {
         renderHero(pl);
         renderTracksList(pl);
         modal.classList.add('open');
-        if (plId !== 'liked_songs') {
+        if (!pl.isSystemPlaylist) {
           loadPlaylistRecommendations(pl, false);
         } else {
-          const recsEl = document.getElementById('playlistRecsContainer');
-          if (recsEl) recsEl.innerHTML = '';
+          if (recsListEl) recsListEl.innerHTML = '';
         }
         if (typeof window.scheduleTvFocusRefresh === 'function') window.scheduleTvFocusRefresh();
       };
@@ -31913,7 +32413,7 @@ const GENRE_ARTISTS = {
         }
         renderHero(pl);
         renderTracksList(pl);
-        renderRecsList(pl, false);
+        if (!pl.isSystemPlaylist) renderRecsList(pl, false);
       };
 
       window.closePlaylistDetailModal = function() {
@@ -31930,7 +32430,7 @@ const GENRE_ARTISTS = {
 
       backBtn?.addEventListener('click', () => window.closePlaylistDetailModal());
 
-      toggleSearchBtn?.addEventListener('click', () => {
+      const handleToggleTrackSearch = () => {
         if (!filterWrap || !filterInput) return;
         const show = filterWrap.style.display !== 'block';
         filterWrap.style.display = show ? 'block' : 'none';
@@ -31941,7 +32441,9 @@ const GENRE_ARTISTS = {
           const pl = getCurrentPlaylist();
           if (pl) renderTracksList(pl);
         }
-      });
+      };
+      toggleSearchBtn?.addEventListener('click', handleToggleTrackSearch);
+      toolbarSearchBtn?.addEventListener('click', handleToggleTrackSearch);
 
       filterInput?.addEventListener('input', () => {
         const pl = getCurrentPlaylist();
@@ -32114,7 +32616,7 @@ const GENRE_ARTISTS = {
       favBtn?.addEventListener('click', () => {
         if (!activeTrack) return;
         const tr = activeTrack;
-        if (typeof toggleFavorite === 'function') toggleFavorite(tr);
+        if (typeof toggleSaveTrack === 'function') toggleSaveTrack(tr);
         syncFavUI(tr);
         closeSheet();
       });

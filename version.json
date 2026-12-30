@@ -1,8 +1,8 @@
 {
-  "versionCode": 30,
-  "versionName": "1.6.9",
-  "releaseName": "SoundWave v1.6.9",
-  "releaseDate": "2026-12-29",
-  "changelog": "• Nova aba Biblioteca com ícone dedicado e playlist automática de Músicas Curtidas integrada junto às suas playlists personalizadas\n• Melhorias de navegação e organização da biblioteca de áudio",
+  "versionCode": 32,
+  "versionName": "1.7.1",
+  "releaseName": "SoundWave v1.7.1",
+  "releaseDate": "2026-12-30",
+  "changelog": "• Duas novas playlists permanentes na Biblioteca: Salvas Offline (downloads do app) e Da Memória Interna (pasta selecionada em Configurações)\n• Novo visual limpo da Biblioteca e da lista de músicas dentro de playlists/pastas com capa em miniatura e menu de opções\n• Correção ao favoritar/desfavoritar músicas dentro de playlists e atualização automática ao limpar a pasta",
   "apkName": "soundwave-pwa/soundwave.apk"
 }

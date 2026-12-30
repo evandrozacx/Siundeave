@@ -250,7 +250,7 @@ class MainActivity : ComponentActivity() {
         }
         val quoted = JSONObject.quote(jsonArray.toString())
         webView?.evaluateJavascript(
-            "if (window.onNativeFolderScanned) { window.onNativeFolderScanned($quoted, $isSyncMode); }",
+            "if (window.onNativeFolderScanned) { window.onNativeFolderScanned($quoted, $isSyncMode, true); }",
             null)
       }
     }
@@ -509,11 +509,21 @@ class MainActivity : ComponentActivity() {
         }
       }
 
+  private var pendingScanAfterPermission: Boolean = false
+
   private val mediaPermissionLauncher: ActivityResultLauncher<Array<String>> =
       registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { permissions ->
         val isGranted = permissions.values.any { it }
+        val shouldScan = pendingScanAfterPermission
+        pendingScanAfterPermission = false
         if (isGranted) {
-          scanDeviceMediaStore(false)
+          if (shouldScan) {
+            scanDeviceMediaStore(false)
+          } else {
+            webView?.evaluateJavascript(
+                "if (typeof window.onAudioPermissionGranted === 'function') { window.onAudioPermissionGranted(); }",
+                null)
+          }
         } else {
           Toast.makeText(
                   this,
@@ -525,6 +535,30 @@ class MainActivity : ComponentActivity() {
               null)
         }
       }
+
+  fun requestAudioPermissionOnlyInternal() {
+    val permissionsToRequest = mutableListOf<String>()
+    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+      if (checkSelfPermission(android.Manifest.permission.READ_MEDIA_AUDIO) !=
+          android.content.pm.PackageManager.PERMISSION_GRANTED) {
+        permissionsToRequest.add(android.Manifest.permission.READ_MEDIA_AUDIO)
+      }
+    } else {
+      if (checkSelfPermission(android.Manifest.permission.READ_EXTERNAL_STORAGE) !=
+          android.content.pm.PackageManager.PERMISSION_GRANTED) {
+        permissionsToRequest.add(android.Manifest.permission.READ_EXTERNAL_STORAGE)
+      }
+    }
+
+    if (permissionsToRequest.isEmpty()) {
+      webView?.evaluateJavascript(
+          "if (typeof window.onAudioPermissionGranted === 'function') { window.onAudioPermissionGranted(); }",
+          null)
+    } else {
+      pendingScanAfterPermission = false
+      mediaPermissionLauncher.launch(permissionsToRequest.toTypedArray())
+    }
+  }
 
   fun requestStoragePermissionsAndScan(isSyncMode: Boolean = false) {
     val permissionsToRequest = mutableListOf<String>()
@@ -543,6 +577,7 @@ class MainActivity : ComponentActivity() {
     if (permissionsToRequest.isEmpty()) {
       scanDeviceMediaStore(isSyncMode)
     } else {
+      pendingScanAfterPermission = true
       mediaPermissionLauncher.launch(permissionsToRequest.toTypedArray())
     }
   }
@@ -981,6 +1016,7 @@ class MainActivity : ComponentActivity() {
             getSharedPreferences("soundwave_prefs", Context.MODE_PRIVATE)
                 .edit()
                 .putString("last_folder_uri", treeUri.toString())
+                .remove("last_native_folder_path")
                 .apply()
           } catch (_: Exception) {}
 
@@ -988,14 +1024,16 @@ class MainActivity : ComponentActivity() {
             val jsonArray = scanFolderTree(treeUri)
             withContext(Dispatchers.Main) {
               if (jsonArray.length() == 0) {
-                Toast.makeText(this@MainActivity, "Varrendo todo o armazenamento do celular...", Toast.LENGTH_SHORT).show()
-                requestStoragePermissionsAndScan(false)
-              } else {
-                val quoted = JSONObject.quote(jsonArray.toString())
-                webView?.evaluateJavascript(
-                    "if (window.onNativeFolderScanned) { window.onNativeFolderScanned($quoted, false); }",
-                    null)
+                Toast.makeText(
+                        this@MainActivity,
+                        "Nenhuma música encontrada na pasta selecionada.",
+                        Toast.LENGTH_LONG)
+                    .show()
               }
+              val quoted = JSONObject.quote(jsonArray.toString())
+              webView?.evaluateJavascript(
+                  "if (window.onNativeFolderScanned) { window.onNativeFolderScanned($quoted, false, true); }",
+                  null)
             }
           }
         }
@@ -1744,10 +1782,32 @@ class MainActivity : ComponentActivity() {
           }
           folderChooserLauncher.launch(intent)
         } catch (e: Exception) {
-          Toast.makeText(this@MainActivity, "Iniciando varredura nativa do armazenamento...", Toast.LENGTH_SHORT).show()
-          requestStoragePermissionsAndScan(false)
+          Toast.makeText(
+                  this@MainActivity,
+                  "Não foi possível abrir o seletor de pastas.",
+                  Toast.LENGTH_SHORT)
+              .show()
+          webView?.evaluateJavascript(
+              "if (window.onNativeFolderScanCanceled) { window.onNativeFolderScanCanceled(); }",
+              null)
         }
       }
+    }
+
+    @JavascriptInterface
+    fun requestAudioPermissionOnly() {
+      runOnUiThread {
+        requestAudioPermissionOnlyInternal()
+      }
+    }
+
+    @JavascriptInterface
+    fun hasSelectedFolder(): Boolean {
+      val prefs = getSharedPreferences("soundwave_prefs", Context.MODE_PRIVATE)
+      val nativeDir = prefs.getString("last_native_folder_path", "") ?: ""
+      if (nativeDir.isNotEmpty() && File(nativeDir).exists()) return true
+      val saved = prefs.getString("last_folder_uri", "") ?: ""
+      return saved.isNotEmpty()
     }
 
     @JavascriptInterface
@@ -1797,24 +1857,28 @@ class MainActivity : ComponentActivity() {
       val savedUriStr = prefs.getString("last_folder_uri", null)
       if (savedUriStr.isNullOrEmpty()) {
         runOnUiThread {
-          requestStoragePermissionsAndScan(true)
+          webView?.evaluateJavascript(
+              "if (window.onNativeFolderScanCanceled) { window.onNativeFolderScanCanceled(); }",
+              null)
         }
-        return true
+        return false
       }
 
       val treeUri = Uri.parse(savedUriStr)
       lifecycleScope.launch(Dispatchers.IO) {
         val jsonArray = scanFolderTree(treeUri)
-        if (jsonArray.length() == 0) {
-          // Fallback to MediaStore scan if SAF tree returns empty
-          scanDeviceMediaStore(true)
-        } else {
-          withContext(Dispatchers.Main) {
-            val quoted = JSONObject.quote(jsonArray.toString())
-            webView?.evaluateJavascript(
-                "if (window.onNativeFolderScanned) { window.onNativeFolderScanned($quoted, true); }",
-                null)
+        withContext(Dispatchers.Main) {
+          if (jsonArray.length() == 0) {
+            Toast.makeText(
+                    this@MainActivity,
+                    "Nenhuma música encontrada na pasta selecionada.",
+                    Toast.LENGTH_SHORT)
+                .show()
           }
+          val quoted = JSONObject.quote(jsonArray.toString())
+          webView?.evaluateJavascript(
+              "if (window.onNativeFolderScanned) { window.onNativeFolderScanned($quoted, true, true); }",
+              null)
         }
       }
       return true
@@ -1828,12 +1892,12 @@ class MainActivity : ComponentActivity() {
         return File(nativeDir).name.ifEmpty { nativeDir }
       }
       val saved = prefs.getString("last_folder_uri", "") ?: ""
-      if (saved.isEmpty()) return "Memória Interna"
+      if (saved.isEmpty()) return ""
       return try {
         val decoded = Uri.decode(saved)
         if (decoded.contains(":")) decoded.substringAfterLast(":") else decoded
       } catch (_: Exception) {
-        "Memória Interna"
+        ""
       }
     }
 
