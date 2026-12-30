@@ -1837,6 +1837,15 @@ class MainActivity : ComponentActivity() {
       }
     }
 
+    @JavascriptInterface
+    fun clearLastFolder() {
+      val prefs = getSharedPreferences("soundwave_prefs", Context.MODE_PRIVATE)
+      prefs.edit().remove("last_native_folder_path").remove("last_folder_uri").apply()
+      runOnUiThread {
+        webView?.evaluateJavascript("if (typeof window.onFolderCleared === 'function') { window.onFolderCleared(); }", null)
+      }
+    }
+
     /**
      * Non-blocking asynchronous search. Fetches data on Dispatchers.IO and posts back to JavaScript
      * via evaluateJavascript to avoid freezing the Chromium renderer/IPC thread.

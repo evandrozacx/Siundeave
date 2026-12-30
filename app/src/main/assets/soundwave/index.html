@@ -9955,7 +9955,10 @@
               <p id="syncFolderLabel" style="font-size:0.74rem;color:var(--accent-cyan);margin:6px 0 0 0;font-weight:600;display:none;"></p>
             </div>
           </div>
-          <button class="settings-pill-btn" type="button" id="browseFolderBtn" data-testid="settings_browse_folder_btn">Selecionar</button>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <button class="settings-pill-btn" type="button" id="clearFolderBtn" data-testid="settings_clear_folder_btn" style="display:none;color:#F87171;border-color:rgba(239,68,68,0.32);">Limpar</button>
+            <button class="settings-pill-btn" type="button" id="browseFolderBtn" data-testid="settings_browse_folder_btn">Selecionar</button>
+          </div>
           <input type="file" id="localFolderInput" webkitdirectory directory multiple accept="audio/*,image/*" style="display:none;">
         </div>
 
@@ -23558,19 +23561,51 @@ const GENRE_ARTISTS = {
     // Local folder pickers (Configurações -> resultados exibidos em Offline)
     const syncFolderLabel = document.getElementById('syncFolderLabel');
     const browseFolderBtn = document.getElementById('browseFolderBtn');
+    const clearFolderBtn = document.getElementById('clearFolderBtn');
     const localFolderInput = document.getElementById('localFolderInput');
 
     function updateSyncLabel() {
       if (syncFolderLabel && window.AndroidTorrentBridge && typeof window.AndroidTorrentBridge.getLastFolderUri === 'function') {
         const folderName = window.AndroidTorrentBridge.getLastFolderUri();
-        if (folderName) {
+        if (folderName && folderName !== "Memória Interna") {
           syncFolderLabel.textContent = `📁 Pasta Selecionada: "${folderName}"`;
           syncFolderLabel.style.display = 'block';
+          if (clearFolderBtn) clearFolderBtn.style.display = 'inline-flex';
         } else {
           syncFolderLabel.style.display = 'none';
+          if (clearFolderBtn) clearFolderBtn.style.display = 'none';
         }
       }
     }
+
+    if (clearFolderBtn) {
+      clearFolderBtn.addEventListener('click', async () => {
+        const ok = await window.showAppConfirm({
+          title: 'Limpar pasta selecionada',
+          message: 'Deseja remover a pasta selecionada e limpar os áudios offline?',
+          confirmText: 'Limpar',
+          cancelText: 'Cancelar',
+          danger: true
+        });
+        if (!ok) return;
+        if (window.AndroidTorrentBridge && typeof window.AndroidTorrentBridge.clearLastFolder === 'function') {
+          window.AndroidTorrentBridge.clearLastFolder();
+        } else {
+          localStorage.removeItem('soundwave_last_folder');
+        }
+        if (syncFolderLabel) syncFolderLabel.style.display = 'none';
+        if (clearFolderBtn) clearFolderBtn.style.display = 'none';
+        showToast('Pasta offline limpa. Selecione outra pasta.');
+        if (typeof renderOfflineTab === 'function') renderOfflineTab(true);
+      });
+    }
+
+    window.onFolderCleared = function() {
+      if (syncFolderLabel) syncFolderLabel.style.display = 'none';
+      if (clearFolderBtn) clearFolderBtn.style.display = 'none';
+      showToast('Pasta offline limpa. Selecione outra pasta.');
+      if (typeof renderOfflineTab === 'function') renderOfflineTab(true);
+    };
 
     if (browseFolderBtn && localFolderInput) {
       browseFolderBtn.addEventListener('click', (e) => {
