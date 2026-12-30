@@ -1,8 +1,8 @@
 {
-  "versionCode": 32,
-  "versionName": "1.7.1",
-  "releaseName": "SoundWave v1.7.1",
+  "versionCode": 33,
+  "versionName": "1.7.2",
+  "releaseName": "SoundWave v1.7.2",
   "releaseDate": "2026-12-30",
-  "changelog": "• Duas novas playlists permanentes na Biblioteca: Salvas Offline (downloads do app) e Da Memória Interna (pasta selecionada em Configurações)\n• Novo visual limpo da Biblioteca e da lista de músicas dentro de playlists/pastas com capa em miniatura e menu de opções\n• Correção ao favoritar/desfavoritar músicas dentro de playlists e atualização automática ao limpar a pasta",
+  "changelog": "• Aba Offline removida da barra de navegação (agora tudo fica centralizado nas playlists Salvas Offline e Da Memória Interna dentro da Biblioteca)\n• Atalho de músicas offline na tela inicial abre diretamente a playlist Salvas Offline\n• Carregamento automático da pasta selecionada em Configurações movido para a aba Biblioteca",
   "apkName": "soundwave-pwa/soundwave.apk"
 }
