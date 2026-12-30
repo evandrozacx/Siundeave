@@ -10159,6 +10159,19 @@
           <div id="discoverTopPlaylistsRow" class="albums-horizontal-strip"></div>
         </div>
 
+        <div id="discoverGlobalTopPlaylistsSection" class="top-playlists-section">
+          <div class="top-playlists-header">
+            <div>
+              <h2 class="section-title" style="margin:0;">Top Playlists Mundiais</h2>
+              <p class="top-playlists-subhead">Hits mais ouvidos no mundo</p>
+            </div>
+            <button type="button" id="refreshGlobalTopPlaylistsBtn" data-testid="refresh_global_top_playlists_btn" class="discover-refresh-icon-btn" title="Atualizar Top Playlists Mundiais" aria-label="Atualizar Top Playlists Mundiais">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+            </button>
+          </div>
+          <div id="discoverGlobalTopPlaylistsRow" class="albums-horizontal-strip"></div>
+        </div>
+
         <div id="discoverNewReleasesSection" class="new-releases-section" style="display:none;">
           <div class="new-releases-header">
             <h2 class="new-releases-heading">Novos lançamentos para você</h2>
@@ -16120,6 +16133,15 @@ const GENRE_ARTISTS = {
       if (callbackId && window._ytTopPlaylistsCallbacks && window._ytTopPlaylistsCallbacks[callbackId]) {
         const resolve = window._ytTopPlaylistsCallbacks[callbackId];
         delete window._ytTopPlaylistsCallbacks[callbackId];
+        resolve(dataStr || '[]');
+      }
+    };
+
+    window._ytGlobalTopPlaylistsCallbacks = {};
+    window.onYouTubeGlobalTopPlaylistsLoaded = function(callbackId, dataStr) {
+      if (callbackId && window._ytGlobalTopPlaylistsCallbacks && window._ytGlobalTopPlaylistsCallbacks[callbackId]) {
+        const resolve = window._ytGlobalTopPlaylistsCallbacks[callbackId];
+        delete window._ytGlobalTopPlaylistsCallbacks[callbackId];
         resolve(dataStr || '[]');
       }
     };
@@ -34746,35 +34768,15 @@ const GENRE_ARTISTS = {
     })();
 
     /* =====================================================================
-       TOP PLAYLISTS — PLAYLISTS EM DESTAQUE DO YOUTUBE MUSIC BRASIL
+       TOP PLAYLISTS (BRASIL & MUNDIAL) — PLAYLISTS EM DESTAQUE
        ===================================================================== */
     (function initTopPlaylistsShelf() {
-      const CACHE_KEY = 'soundwave_top_playlists_v2';
       const CACHE_TTL_MS = 30 * 60 * 1000;
-      const stripYtBrand = (s) => String(s || '').replace(/\byoutube music\b/gi, '').replace(/\s*•\s*•\s*/g, ' • ').replace(/^[\s•·-]+|[\s•·-]+$/g, '').trim();
-      let playlists = [];
-      let isLoading = false;
-
-      function loadFromCache() {
-        try {
-          const raw = localStorage.getItem(CACHE_KEY);
-          if (!raw) return null;
-          const parsed = JSON.parse(raw);
-          if (parsed && Array.isArray(parsed.playlists) && parsed.playlists.length > 0) {
-            return { ts: Number(parsed.ts) || 0, playlists: parsed.playlists };
-          }
-        } catch (_) {}
-        return null;
-      }
-
-      function saveToCache(list) {
-        try {
-          localStorage.setItem(CACHE_KEY, JSON.stringify({
-            ts: Date.now(),
-            playlists: list.slice(0, 20)
-          }));
-        } catch (_) {}
-      }
+      const stripYtBrand = (s) => String(s || '')
+        .replace(/\byoutube music\b/gi, '')
+        .replace(/\s*•\s*•\s*/g, ' • ')
+        .replace(/^[\s•·-]+|[\s•·-]+$/g, '')
+        .trim();
 
       function renderSkeletons(row) {
         row.innerHTML = '';
@@ -34791,145 +34793,207 @@ const GENRE_ARTISTS = {
         }
       }
 
-      function renderTopPlaylistsShelf() {
-        const section = document.getElementById('discoverTopPlaylistsSection');
-        const row = document.getElementById('discoverTopPlaylistsRow');
-        if (!section || !row) return;
+      function createShelfController(cfg) {
+        let playlists = [];
+        let isLoading = false;
 
-        section.style.display = 'block';
-        if (playlists.length === 0 && isLoading) {
-          renderSkeletons(row);
-          return;
-        }
-        row.innerHTML = '';
-        if (playlists.length === 0) {
-          row.innerHTML = '<div style="font-size:0.82rem;color:var(--text-dim);padding:6px 0;">Não foi possível carregar as playlists agora. Toque em atualizar.</div>';
-          return;
-        }
-
-        playlists.slice(0, 20).forEach((pl, idx) => {
-          const card = document.createElement('div');
-          card.className = 'top-playlist-card';
-          card.setAttribute('role', 'button');
-          card.setAttribute('tabindex', '0');
-          card.setAttribute('data-testid', `top_playlist_card_${idx}`);
-          card.setAttribute('aria-label', `Abrir playlist ${pl.title}`);
-
-          const badgeLabel = idx < 3 ? `#${idx + 1}` : (pl.isOfficial ? 'Top' : '');
-          const cleanArtist = stripYtBrand(pl.artist) || 'Playlist em destaque';
-          const cleanSub = stripYtBrand(pl.subtitle) || `Playlist • ${cleanArtist}`;
-
-          card.innerHTML = `
-            <div class="top-playlist-cover-wrap">
-              ${pl.coverUrl
-                ? `<img src="${escapeHtml(pl.coverUrl)}" alt="${escapeHtml(pl.title)}" loading="lazy" onerror="this.style.display='none';">`
-                : ''
-              }
-              ${badgeLabel ? `<span class="top-playlist-badge">${escapeHtml(badgeLabel)}</span>` : ''}
-              <span class="top-playlist-play-badge" aria-hidden="true">
-                <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-              </span>
-            </div>
-            <div class="top-playlist-title">${escapeHtml(pl.title)}</div>
-            <div class="top-playlist-sub">${escapeHtml(cleanArtist)}</div>
-          `;
-
-          const openPlaylist = () => {
-            if (typeof window.openAlbumDetailModal === 'function') {
-              window.openAlbumDetailModal({
-                browseId: pl.browseId,
-                playlistId: pl.playlistId || '',
-                title: pl.title,
-                artist: cleanArtist,
-                subtitle: cleanSub,
-                albumType: 'Playlist',
-                isPlaylist: true,
-                coverUrl: pl.coverUrl || ''
-              });
-            }
-          };
-
-          card.addEventListener('click', openPlaylist);
-          card.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              openPlaylist();
-            }
-          });
-
-          row.appendChild(card);
-        });
-        if (typeof window.scheduleTvFocusRefresh === 'function') window.scheduleTvFocusRefresh();
-      }
-
-      async function fetchTopPlaylists(forceRefresh = false) {
-        if (isLoading) return;
-        const cached = loadFromCache();
-        if (!forceRefresh && cached && cached.playlists.length > 0 && (Date.now() - cached.ts) < CACHE_TTL_MS) {
-          playlists = cached.playlists;
-          renderTopPlaylistsShelf();
-          return;
-        }
-        if (playlists.length === 0 && cached && cached.playlists.length > 0) {
-          playlists = cached.playlists;
-          renderTopPlaylistsShelf();
-        }
-        isLoading = true;
-        if (playlists.length === 0) renderTopPlaylistsShelf();
-
-        let collected = [];
-        if (window.AndroidTorrentBridge && typeof window.AndroidTorrentBridge.fetchYouTubeTopPlaylistsAsync === 'function') {
+        function loadFromCache() {
           try {
-            const rawJson = await new Promise((resolve) => {
-              const cbId = 'yt_top_pl_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
-              const timer = setTimeout(() => {
-                if (window._ytTopPlaylistsCallbacks) delete window._ytTopPlaylistsCallbacks[cbId];
-                resolve('[]');
-              }, 12000);
-              window._ytTopPlaylistsCallbacks = window._ytTopPlaylistsCallbacks || {};
-              window._ytTopPlaylistsCallbacks[cbId] = (dataStr) => {
-                clearTimeout(timer);
-                resolve(dataStr || '[]');
-              };
-              try {
-                window.AndroidTorrentBridge.fetchYouTubeTopPlaylistsAsync(Boolean(forceRefresh), cbId);
-              } catch (_) {
-                clearTimeout(timer);
-                delete window._ytTopPlaylistsCallbacks[cbId];
-                resolve('[]');
-              }
-            });
-            let parsed = [];
-            try { parsed = JSON.parse(rawJson); } catch (_) {}
-            if (Array.isArray(parsed)) {
-              collected = parsed.filter(item => item && item.browseId && item.title);
+            const raw = localStorage.getItem(cfg.cacheKey);
+            if (!raw) return null;
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.playlists) && parsed.playlists.length > 0) {
+              return { ts: Number(parsed.ts) || 0, playlists: parsed.playlists };
             }
+          } catch (_) {}
+          return null;
+        }
+
+        function saveToCache(list) {
+          try {
+            localStorage.setItem(cfg.cacheKey, JSON.stringify({
+              ts: Date.now(),
+              playlists: list.slice(0, 20)
+            }));
           } catch (_) {}
         }
 
-        isLoading = false;
-        if (collected.length > 0) {
-          playlists = collected.slice(0, 20);
-          saveToCache(playlists);
+        function renderShelf() {
+          const section = document.getElementById(cfg.sectionId);
+          const row = document.getElementById(cfg.rowId);
+          if (!section || !row) return;
+
+          section.style.display = 'block';
+          if (playlists.length === 0 && isLoading) {
+            renderSkeletons(row);
+            return;
+          }
+          row.innerHTML = '';
+          if (playlists.length === 0) {
+            row.innerHTML = `<div style="font-size:0.82rem;color:var(--text-dim);padding:6px 0;">${escapeHtml(cfg.emptyText)}</div>`;
+            return;
+          }
+
+          playlists.slice(0, 20).forEach((pl, idx) => {
+            const card = document.createElement('div');
+            card.className = 'top-playlist-card';
+            card.setAttribute('role', 'button');
+            card.setAttribute('tabindex', '0');
+            card.setAttribute('data-testid', `${cfg.testIdPrefix}_${idx}`);
+            card.setAttribute('aria-label', `Abrir playlist ${pl.title}`);
+
+            const badgeLabel = idx < 3 ? `#${idx + 1}` : (pl.isOfficial ? cfg.officialBadge : '');
+            const cleanArtist = stripYtBrand(pl.artist) || cfg.defaultArtist;
+            const cleanSub = stripYtBrand(pl.subtitle) || `Playlist • ${cleanArtist}`;
+
+            card.innerHTML = `
+              <div class="top-playlist-cover-wrap">
+                ${pl.coverUrl
+                  ? `<img src="${escapeHtml(pl.coverUrl)}" alt="${escapeHtml(pl.title)}" loading="lazy" onerror="this.style.display='none';">`
+                  : ''
+                }
+                ${badgeLabel ? `<span class="top-playlist-badge">${escapeHtml(badgeLabel)}</span>` : ''}
+                <span class="top-playlist-play-badge" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                </span>
+              </div>
+              <div class="top-playlist-title">${escapeHtml(pl.title)}</div>
+              <div class="top-playlist-sub">${escapeHtml(cleanArtist)}</div>
+            `;
+
+            const openPlaylist = () => {
+              if (typeof window.openAlbumDetailModal === 'function') {
+                window.openAlbumDetailModal({
+                  browseId: pl.browseId,
+                  playlistId: pl.playlistId || '',
+                  title: pl.title,
+                  artist: cleanArtist,
+                  subtitle: cleanSub,
+                  albumType: 'Playlist',
+                  isPlaylist: true,
+                  coverUrl: pl.coverUrl || ''
+                });
+              }
+            };
+
+            card.addEventListener('click', openPlaylist);
+            card.addEventListener('keydown', (e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                openPlaylist();
+              }
+            });
+
+            row.appendChild(card);
+          });
+          if (typeof window.scheduleTvFocusRefresh === 'function') window.scheduleTvFocusRefresh();
         }
-        renderTopPlaylistsShelf();
+
+        async function fetchList(forceRefresh = false) {
+          if (isLoading) return;
+          const cached = loadFromCache();
+          if (!forceRefresh && cached && cached.playlists.length > 0 && (Date.now() - cached.ts) < CACHE_TTL_MS) {
+            playlists = cached.playlists;
+            renderShelf();
+            return;
+          }
+          if (playlists.length === 0 && cached && cached.playlists.length > 0) {
+            playlists = cached.playlists;
+            renderShelf();
+          }
+          isLoading = true;
+          if (playlists.length === 0) renderShelf();
+
+          let collected = [];
+          const bridge = window.AndroidTorrentBridge;
+          if (bridge && typeof bridge[cfg.bridgeMethod] === 'function') {
+            try {
+              const rawJson = await new Promise((resolve) => {
+                const cbId = `${cfg.testIdPrefix}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+                const timer = setTimeout(() => {
+                  if (window[cfg.callbacksKey]) delete window[cfg.callbacksKey][cbId];
+                  resolve('[]');
+                }, 12000);
+                window[cfg.callbacksKey] = window[cfg.callbacksKey] || {};
+                window[cfg.callbacksKey][cbId] = (dataStr) => {
+                  clearTimeout(timer);
+                  resolve(dataStr || '[]');
+                };
+                try {
+                  bridge[cfg.bridgeMethod](Boolean(forceRefresh), cbId);
+                } catch (_) {
+                  clearTimeout(timer);
+                  delete window[cfg.callbacksKey][cbId];
+                  resolve('[]');
+                }
+              });
+              let parsed = [];
+              try { parsed = JSON.parse(rawJson); } catch (_) {}
+              if (Array.isArray(parsed)) {
+                collected = parsed.filter(item => item && item.browseId && item.title);
+              }
+            } catch (_) {}
+          }
+
+          isLoading = false;
+          if (collected.length > 0) {
+            playlists = collected.slice(0, 20);
+            saveToCache(playlists);
+          }
+          renderShelf();
+        }
+
+        return {
+          boot() {
+            const refreshBtn = document.getElementById(cfg.refreshBtnId);
+            if (refreshBtn && !refreshBtn.dataset.bound) {
+              refreshBtn.dataset.bound = '1';
+              refreshBtn.addEventListener('click', () => {
+                showToast(cfg.refreshToast);
+                fetchList(true);
+              });
+            }
+            fetchList(false);
+          }
+        };
       }
 
-      const bootTopPlaylists = () => {
-        const refreshBtn = document.getElementById('refreshTopPlaylistsBtn');
-        if (refreshBtn && !refreshBtn.dataset.bound) {
-          refreshBtn.dataset.bound = '1';
-          refreshBtn.addEventListener('click', () => {
-            showToast('Atualizando Top Playlists...');
-            fetchTopPlaylists(true);
-          });
-        }
-        fetchTopPlaylists(false);
+      const brShelf = createShelfController({
+        sectionId: 'discoverTopPlaylistsSection',
+        rowId: 'discoverTopPlaylistsRow',
+        refreshBtnId: 'refreshTopPlaylistsBtn',
+        cacheKey: 'soundwave_top_playlists_v2',
+        bridgeMethod: 'fetchYouTubeTopPlaylistsAsync',
+        callbacksKey: '_ytTopPlaylistsCallbacks',
+        testIdPrefix: 'top_playlist_card',
+        officialBadge: 'Top',
+        defaultArtist: 'Playlist em destaque',
+        refreshToast: 'Atualizando Top Playlists...',
+        emptyText: 'Não foi possível carregar as playlists agora. Toque em atualizar.'
+      });
+
+      const globalShelf = createShelfController({
+        sectionId: 'discoverGlobalTopPlaylistsSection',
+        rowId: 'discoverGlobalTopPlaylistsRow',
+        refreshBtnId: 'refreshGlobalTopPlaylistsBtn',
+        cacheKey: 'soundwave_global_top_playlists_v1',
+        bridgeMethod: 'fetchYouTubeGlobalTopPlaylistsAsync',
+        callbacksKey: '_ytGlobalTopPlaylistsCallbacks',
+        testIdPrefix: 'global_top_playlist_card',
+        officialBadge: 'Global',
+        defaultArtist: 'Top Mundial',
+        refreshToast: 'Atualizando Top Playlists Mundiais...',
+        emptyText: 'Não foi possível carregar as playlists mundiais agora. Toque em atualizar.'
+      });
+
+      const bootAll = () => {
+        brShelf.boot();
+        globalShelf.boot();
       };
       if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', bootTopPlaylists);
+        document.addEventListener('DOMContentLoaded', bootAll);
       } else {
-        bootTopPlaylists();
+        bootAll();
       }
     })();
 

@@ -3545,7 +3545,12 @@ class MainActivity : ComponentActivity() {
       return bestUrl
     }
 
-    private fun postYouTubeMusicInnerTube(endpoint: String, extraParams: JSONObject): JSONObject? {
+    private fun postYouTubeMusicInnerTube(
+        endpoint: String,
+        extraParams: JSONObject,
+        hl: String = "pt",
+        gl: String = "BR"
+    ): JSONObject? {
       val payload = JSONObject().apply {
         put(
             "context",
@@ -3555,8 +3560,8 @@ class MainActivity : ComponentActivity() {
                   JSONObject().apply {
                     put("clientName", "WEB_REMIX")
                     put("clientVersion", "1.20241120.01.00")
-                    put("hl", "pt")
-                    put("gl", "BR")
+                    put("hl", hl)
+                    put("gl", gl)
                   })
             })
         val keys = extraParams.keys()
@@ -3566,6 +3571,7 @@ class MainActivity : ComponentActivity() {
         }
       }
       val body = payload.toString().toRequestBody("application/json; charset=utf-8".toMediaType())
+      val acceptLang = if (hl == "en") "en-US,en;q=0.9,pt-BR;q=0.8" else "pt-BR,pt;q=0.9,en-US;q=0.8"
       val req =
           Request.Builder()
               .url("https://music.youtube.com/youtubei/v1/$endpoint?prettyPrint=false")
@@ -3575,7 +3581,7 @@ class MainActivity : ComponentActivity() {
                   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36")
               .header("Origin", "https://music.youtube.com")
               .header("Referer", "https://music.youtube.com/")
-              .header("Accept-Language", "pt-BR,pt;q=0.9,en-US;q=0.8")
+              .header("Accept-Language", acceptLang)
               .build()
       fastSearchHttpClient.newCall(req).execute().use { resp ->
         if (!resp.isSuccessful) return null
@@ -4184,6 +4190,120 @@ class MainActivity : ComponentActivity() {
           val quotedCb = JSONObject.quote(callbackId)
           webView?.evaluateJavascript(
               "if (window.onYouTubeTopPlaylistsLoaded) { window.onYouTubeTopPlaylistsLoaded($quotedCb, $quotedBody); }",
+              null)
+        }
+      }
+    }
+
+    @JavascriptInterface
+    fun fetchYouTubeGlobalTopPlaylistsAsync(forceFresh: Boolean, callbackId: String) {
+      lifecycleScope.launch(Dispatchers.IO) {
+        val now = System.currentTimeMillis()
+        val cached = ytTopPlaylistsCache["GLOBAL"]
+        if (!forceFresh && cached != null && (now - cached.first) < 30 * 60_000L) {
+          withContext(Dispatchers.Main) {
+            val quotedBody = JSONObject.quote(cached.second)
+            val quotedCb = JSONObject.quote(callbackId)
+            webView?.evaluateJavascript(
+                "if (window.onYouTubeGlobalTopPlaylistsLoaded) { window.onYouTubeGlobalTopPlaylistsLoaded($quotedCb, $quotedBody); }",
+                null)
+          }
+          return@launch
+        }
+
+        val outArr = org.json.JSONArray()
+        val seenIds = mutableSetOf<String>()
+        val seenTitles = mutableSetOf<String>()
+        val brNoise = listOf("brasil", "brazil", "sertanejo", "pagode", "forró", "forro", "piseiro", "funk br", "funk carioca", "mpb")
+
+        fun addPlaylist(obj: JSONObject?, allowBr: Boolean = false) {
+          if (obj == null || outArr.length() >= 20) return
+          val bid = obj.optString("browseId")
+          val titleLower = obj.optString("title").lowercase()
+          val tKey = titleLower.replace(Regex("[^a-z0-9]"), "")
+          if (!allowBr && brNoise.any { titleLower.contains(it) }) return
+          if (bid.isEmpty() || seenIds.contains(bid) || (tKey.isNotEmpty() && seenTitles.contains(tKey))) return
+          seenIds.add(bid)
+          if (tKey.isNotEmpty()) seenTitles.add(tKey)
+          obj.put("rank", outArr.length() + 1)
+          outArr.put(obj)
+        }
+
+        fun collectFromRoot(root: JSONObject?, sourceTag: String, skipSections: List<String> = emptyList()) {
+          if (root == null) return
+          val carousels = mutableListOf<JSONObject>()
+          findMusicObjectsByKey(root, "musicCarouselShelfRenderer", carousels)
+          for (c in carousels) {
+            val hTitle = extractInnerTubeRunsText(
+                c.optJSONObject("header")?.optJSONObject("musicCarouselShelfBasicHeaderRenderer")?.optJSONObject("title")
+            ).lowercase()
+            if (skipSections.any { hTitle.contains(it) }) continue
+            val contents = c.optJSONArray("contents") ?: continue
+            for (i in 0 until contents.length()) {
+              if (outArr.length() >= 20) break
+              val entry = contents.optJSONObject(i) ?: continue
+              val renderer = entry.optJSONObject("musicTwoRowItemRenderer")
+                  ?: entry.optJSONObject("musicResponsiveListItemRenderer") ?: continue
+              addPlaylist(parseYouTubeMusicPlaylistItem(renderer, sourceTag, outArr.length() + 1))
+            }
+          }
+        }
+
+        try {
+          // 1. Charts Globais (ZZ = Mundial)
+          val globalChartsRoot = postYouTubeMusicInnerTube(
+              "browse",
+              JSONObject().apply { put("browseId", "FEmusic_charts") },
+              hl = "pt",
+              gl = "ZZ")
+          collectFromRoot(globalChartsRoot, "Top Mundial", listOf("álbun", "albun", "album", "artista", "artist"))
+
+          // 2. Playlists internacionais em destaque (US / Global Hits)
+          if (outArr.length() < 16) {
+            val globalHomeRoot = postYouTubeMusicInnerTube(
+                "browse",
+                JSONObject().apply { put("browseId", "FEmusic_home") },
+                hl = "en",
+                gl = "US")
+            collectFromRoot(globalHomeRoot, "Mundial", listOf("álbun", "albun", "album", "video", "vídeo", "podcast", "episode", "episódio"))
+          }
+
+          // 3. Fallback filtrado por playlists globais caso falte volume
+          if (outArr.length() < 12) {
+            val fallbackQueries = listOf("Global Top 100", "Today's Biggest Hits", "Top Pop Hits")
+            for (q in fallbackQueries) {
+              if (outArr.length() >= 18) break
+              val searchRoot = postYouTubeMusicInnerTube(
+                  "search",
+                  JSONObject().apply {
+                    put("query", q)
+                    put("params", "EgeKAQQoADgBagwQDhAKEAMQBBAJEAU%3D")
+                  },
+                  hl = "en",
+                  gl = "US")
+              if (searchRoot != null) {
+                val listItems = mutableListOf<JSONObject>()
+                findMusicObjectsByKey(searchRoot, "musicResponsiveListItemRenderer", listItems)
+                for (tr in listItems) {
+                  if (outArr.length() >= 20) break
+                  addPlaylist(parseYouTubeMusicPlaylistItem(tr, "Mundial", outArr.length() + 1))
+                }
+              }
+            }
+          }
+        } catch (e: Exception) {
+          Log.w("SoundWavePlaylists", "Error fetching global top playlists: ${e.message}")
+        }
+
+        val jsonOut = outArr.toString()
+        if (outArr.length() > 0) {
+          ytTopPlaylistsCache["GLOBAL"] = System.currentTimeMillis() to jsonOut
+        }
+        withContext(Dispatchers.Main) {
+          val quotedBody = JSONObject.quote(jsonOut)
+          val quotedCb = JSONObject.quote(callbackId)
+          webView?.evaluateJavascript(
+              "if (window.onYouTubeGlobalTopPlaylistsLoaded) { window.onYouTubeGlobalTopPlaylistsLoaded($quotedCb, $quotedBody); }",
               null)
         }
       }
