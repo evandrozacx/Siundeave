@@ -435,6 +435,7 @@ class MainActivity : ComponentActivity() {
   private val ytChartsSongsCache = ConcurrentHashMap<String, Pair<Long, String>>()
   private val ytTopPlaylistsCache = ConcurrentHashMap<String, Pair<Long, String>>()
   private val ytAlbumSearchCache = ConcurrentHashMap<String, Pair<Long, String>>()
+  private val ytArtistCollabsCache = ConcurrentHashMap<String, Pair<Long, String>>()
   private val ytAlbumDetailCache = ConcurrentHashMap<String, Pair<Long, String>>()
   @Volatile private var ytApiKeyBlockedUntil: Long = 0L
   private var customVideoView: View? = null
@@ -4364,6 +4365,342 @@ class MainActivity : ComponentActivity() {
           val quotedCb = JSONObject.quote(callbackId)
           webView?.evaluateJavascript(
               "if (window.onYouTubeAlbumsSearchLoaded) { window.onYouTubeAlbumsSearchLoaded($quotedCb, $quotedBody); }",
+              null)
+        }
+      }
+    }
+
+    private fun normalizeArtistCollabText(s: String): String {
+      val decomposed = java.text.Normalizer.normalize(s, java.text.Normalizer.Form.NFD)
+      val withoutMarks = Regex("\\p{InCombiningDiacriticalMarks}+").replace(decomposed, "")
+      return withoutMarks
+          .lowercase()
+          .replace(Regex("[^a-z0-9\\s]"), " ")
+          .replace(Regex("\\s+"), " ")
+          .trim()
+    }
+
+    private fun isMatchingArtistName(queryNorm: String, candidateName: String): Boolean {
+      val candNorm = normalizeArtistCollabText(candidateName)
+      if (queryNorm.length < 2 || candNorm.length < 2) return false
+      if (candNorm == queryNorm) return true
+      if (queryNorm.length >= 4 && (candNorm.startsWith("$queryNorm ") || candNorm.endsWith(" $queryNorm"))) {
+        return true
+      }
+      val qTokens = queryNorm.split(" ").filter { it.length >= 2 }
+      val cTokens = candNorm.split(" ").filter { it.length >= 2 }
+      if (qTokens.isNotEmpty() && cTokens.isNotEmpty() && qTokens.size == cTokens.size) {
+        return qTokens.all { qt -> cTokens.contains(qt) }
+      }
+      return false
+    }
+
+    private fun parseTwoRowCollabAlbumItem(
+        twoRow: JSONObject,
+        defaultArtist: String = "Artista",
+        typeOverride: String = ""
+    ): JSONObject? {
+      val browseId = twoRow.optJSONObject("navigationEndpoint")
+          ?.optJSONObject("browseEndpoint")
+          ?.optString("browseId")
+          ?.trim() ?: ""
+      if (!browseId.startsWith("MPREb_")) return null
+
+      val title = extractInnerTubeRunsText(twoRow.optJSONObject("title")).trim()
+      if (title.isEmpty()) return null
+
+      val subtitleObj = twoRow.optJSONObject("subtitle")
+      val subtitleFull = extractInnerTubeRunsText(subtitleObj).trim()
+      val subRuns = subtitleObj?.optJSONArray("runs")
+
+      var artist = ""
+      var year = ""
+      var albumType = typeOverride.ifEmpty { "Álbum" }
+      val extraNames = mutableListOf<String>()
+      if (subRuns != null) {
+        for (i in 0 until subRuns.length()) {
+          val r = subRuns.optJSONObject(i) ?: continue
+          val txt = r.optString("text", "").trim()
+          if (txt.isEmpty() || txt == "•" || txt == "·" || txt == "-") continue
+          val tl = txt.lowercase()
+          if (tl == "álbum" || tl == "album" || tl == "ep" || tl == "single") {
+            if (typeOverride.isEmpty()) albumType = txt
+            continue
+          }
+          if (Regex("^\\d{4}$").matches(txt)) {
+            year = txt
+            continue
+          }
+          extraNames.add(txt)
+        }
+      }
+      if (extraNames.isNotEmpty()) {
+        artist = extraNames.joinToString(", ")
+      } else if (subtitleFull.isNotEmpty()) {
+        val parts = subtitleFull.split("•").map { it.trim() }.filter { p ->
+          val pl = p.lowercase()
+          p.isNotEmpty() && pl != "álbum" && pl != "album" && pl != "ep" && pl != "single" && !Regex("^\\d{4}$").matches(p)
+        }
+        if (parts.isNotEmpty()) artist = parts.joinToString(", ")
+      }
+
+      val thumbs = (twoRow.optJSONObject("thumbnailRenderer") ?: twoRow.optJSONObject("thumbnail"))
+          ?.optJSONObject("musicThumbnailRenderer")
+          ?.optJSONObject("thumbnail")
+          ?.optJSONArray("thumbnails")
+      val coverUrl = pickBestInnerTubeThumbUrl(thumbs)
+      if (coverUrl.isEmpty()) return null
+
+      return JSONObject().apply {
+        put("browseId", browseId)
+        put("title", title)
+        put("artist", artist.ifEmpty { defaultArtist })
+        put("albumType", albumType)
+        put("year", year)
+        put("subtitle", subtitleFull.ifEmpty { "${artist.ifEmpty { defaultArtist }} • $albumType" })
+        put("coverUrl", coverUrl)
+        put("isCollab", true)
+      }
+    }
+
+    @JavascriptInterface
+    fun searchYouTubeArtistCollabsAsync(query: String, callbackId: String) {
+      lifecycleScope.launch(Dispatchers.IO) {
+        val cleanQuery = query.trim()
+        val queryNorm = normalizeArtistCollabText(cleanQuery)
+        val now = System.currentTimeMillis()
+        val cached = if (queryNorm.length >= 2) ytArtistCollabsCache[queryNorm] else null
+        if (cached != null && (now - cached.first) < 15 * 60_000L) {
+          withContext(Dispatchers.Main) {
+            val quotedBody = JSONObject.quote(cached.second)
+            val quotedCb = JSONObject.quote(callbackId)
+            webView?.evaluateJavascript(
+                "if (window.onYouTubeArtistCollabsLoaded) { window.onYouTubeArtistCollabsLoaded($quotedCb, $quotedBody); }",
+                null)
+          }
+          return@launch
+        }
+
+        val outArr = org.json.JSONArray()
+        val seenIds = mutableSetOf<String>()
+        val seenTitles = mutableSetOf<String>()
+
+        fun addCollabAlbum(obj: JSONObject?) {
+          if (obj == null || outArr.length() >= 18) return
+          val bid = obj.optString("browseId")
+          val tKey = normalizeArtistCollabText(obj.optString("title"))
+          if (bid.isEmpty() || seenIds.contains(bid) || (tKey.isNotEmpty() && seenTitles.contains(tKey))) return
+          seenIds.add(bid)
+          if (tKey.isNotEmpty()) seenTitles.add(tKey)
+          outArr.put(obj)
+        }
+
+        fun hasFeatMarker(text: String): Boolean {
+          val tl = " ${text.lowercase()} "
+          return tl.contains("feat") ||
+              tl.contains("ft.") ||
+              tl.contains("part.") ||
+              tl.contains("participa") ||
+              tl.contains(" & ") ||
+              tl.contains(" x ") ||
+              tl.contains(" com ") ||
+              tl.contains(",")
+        }
+
+        if (queryNorm.length >= 2) {
+          try {
+            var matchedArtistId = ""
+            var matchedArtistName = ""
+
+            // 1. Confirma se a busca corresponde a um artista real (Top Result no search geral)
+            val mainSearchRoot = postYouTubeMusicInnerTube("search", JSONObject().apply { put("query", cleanQuery) })
+            if (mainSearchRoot != null) {
+              val cardShelves = mutableListOf<JSONObject>()
+              findMusicObjectsByKey(mainSearchRoot, "musicCardShelfRenderer", cardShelves)
+              for (cs in cardShelves) {
+                val topBrowseId = cs.optJSONObject("title")
+                    ?.optJSONArray("runs")?.optJSONObject(0)
+                    ?.optJSONObject("navigationEndpoint")?.optJSONObject("browseEndpoint")?.optString("browseId")
+                    ?: cs.optJSONObject("onTap")?.optJSONObject("browseEndpoint")?.optString("browseId")
+                    ?: ""
+                val topTitle = extractInnerTubeRunsText(cs.optJSONObject("title")).trim()
+                if (topBrowseId.startsWith("UC") && isMatchingArtistName(queryNorm, topTitle)) {
+                  matchedArtistId = topBrowseId
+                  matchedArtistName = topTitle
+                  break
+                }
+              }
+
+              if (matchedArtistId.isEmpty()) {
+                val listItems = mutableListOf<JSONObject>()
+                findMusicObjectsByKey(mainSearchRoot, "musicResponsiveListItemRenderer", listItems)
+                for (li in listItems) {
+                  val bid = li.optJSONObject("navigationEndpoint")?.optJSONObject("browseEndpoint")?.optString("browseId") ?: ""
+                  if (!bid.startsWith("UC")) continue
+                  val name = extractInnerTubeRunsText(
+                      li.optJSONArray("flexColumns")?.optJSONObject(0)
+                          ?.optJSONObject("musicResponsiveListItemFlexColumnRenderer")?.optJSONObject("text")
+                  ).trim()
+                  if (isMatchingArtistName(queryNorm, name)) {
+                    matchedArtistId = bid
+                    matchedArtistName = name
+                    break
+                  }
+                }
+              }
+            }
+
+            // Fallback na busca filtrada por Artistas caso o Top Result não tenha trazido o UC
+            if (matchedArtistId.isEmpty()) {
+              val artistSearchRoot = postYouTubeMusicInnerTube(
+                  "search",
+                  JSONObject().apply {
+                    put("query", cleanQuery)
+                    put("params", "EgWKAQIgAWoMEAMQBBAJEAoQBRAV")
+                  })
+              if (artistSearchRoot != null) {
+                val listItems = mutableListOf<JSONObject>()
+                findMusicObjectsByKey(artistSearchRoot, "musicResponsiveListItemRenderer", listItems)
+                for (li in listItems) {
+                  val bid = li.optJSONObject("navigationEndpoint")?.optJSONObject("browseEndpoint")?.optString("browseId") ?: ""
+                  if (!bid.startsWith("UC")) continue
+                  val name = extractInnerTubeRunsText(
+                      li.optJSONArray("flexColumns")?.optJSONObject(0)
+                          ?.optJSONObject("musicResponsiveListItemFlexColumnRenderer")?.optJSONObject("text")
+                  ).trim()
+                  if (isMatchingArtistName(queryNorm, name)) {
+                    matchedArtistId = bid
+                    matchedArtistName = name
+                    break
+                  }
+                }
+              }
+            }
+
+            if (matchedArtistId.isNotEmpty()) {
+              val artistNorm = normalizeArtistCollabText(matchedArtistName.ifEmpty { cleanQuery })
+
+              // 2. Abre o perfil oficial do artista para pegar "Aparece em" / "Featured on" e feats nos lançamentos
+              val artistRoot = postYouTubeMusicInnerTube("browse", JSONObject().apply { put("browseId", matchedArtistId) })
+              val singleCollabCandidates = mutableListOf<JSONObject>()
+
+              if (artistRoot != null) {
+                val carousels = mutableListOf<JSONObject>()
+                findMusicObjectsByKey(artistRoot, "musicCarouselShelfRenderer", carousels)
+
+                for (c in carousels) {
+                  val hTitle = extractInnerTubeRunsText(
+                      c.optJSONObject("header")?.optJSONObject("musicCarouselShelfBasicHeaderRenderer")?.optJSONObject("title")
+                  ).lowercase()
+                  val contents = c.optJSONArray("contents") ?: continue
+
+                  val isFeaturedShelf = hTitle.contains("aparece") || hTitle.contains("featured") || hTitle.contains("participa")
+                  val isReleaseShelf = hTitle.contains("single") || hTitle.contains("álbun") || hTitle.contains("albun") || hTitle.contains("album") || hTitle.contains("ep")
+
+                  if (!isFeaturedShelf && !isReleaseShelf) continue
+
+                  for (i in 0 until contents.length()) {
+                    val twoRow = contents.optJSONObject(i)?.optJSONObject("musicTwoRowItemRenderer") ?: continue
+                    if (isFeaturedShelf) {
+                      addCollabAlbum(parseTwoRowCollabAlbumItem(twoRow, matchedArtistName, "Participação"))
+                    } else if (isReleaseShelf) {
+                      val itemTitle = extractInnerTubeRunsText(twoRow.optJSONObject("title"))
+                      val itemSub = extractInnerTubeRunsText(twoRow.optJSONObject("subtitle"))
+                      if (hasFeatMarker(itemTitle) || hasFeatMarker(itemSub)) {
+                        parseTwoRowCollabAlbumItem(twoRow, matchedArtistName, "Feat")?.let {
+                          singleCollabCandidates.add(it)
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+
+              // 3. Adiciona também lançamentos em feat/parceria do próprio perfil
+              for (sc in singleCollabCandidates) {
+                addCollabAlbum(sc)
+              }
+
+              // 4. Complementa com músicas em feat que apontam para álbuns/singles de outros artistas
+              if (outArr.length() < 12) {
+                val featRoot = postYouTubeMusicInnerTube(
+                    "search",
+                    JSONObject().apply {
+                      put("query", "${matchedArtistName.ifEmpty { cleanQuery }} feat")
+                      put("params", "EgWKAQIIAWoKEAMQBBAJEAoQBQ%3D%3D")
+                    })
+                if (featRoot != null) {
+                  val songItems = mutableListOf<JSONObject>()
+                  findMusicObjectsByKey(featRoot, "musicResponsiveListItemRenderer", songItems)
+                  for (tr in songItems) {
+                    if (outArr.length() >= 18) break
+                    val flexCols = tr.optJSONArray("flexColumns")
+                    val songTitle = extractInnerTubeRunsText(
+                        flexCols?.optJSONObject(0)?.optJSONObject("musicResponsiveListItemFlexColumnRenderer")?.optJSONObject("text")
+                    ).trim()
+                    if (songTitle.isEmpty()) continue
+
+                    val col1Runs = flexCols?.optJSONObject(1)
+                        ?.optJSONObject("musicResponsiveListItemFlexColumnRenderer")
+                        ?.optJSONObject("text")
+                        ?.optJSONArray("runs") ?: continue
+
+                    var albBrowseId = ""
+                    var albTitle = ""
+                    val artistNames = mutableListOf<String>()
+                    for (j in 0 until col1Runs.length()) {
+                      val r = col1Runs.optJSONObject(j) ?: continue
+                      val txt = r.optString("text", "").trim()
+                      if (txt.isEmpty() || txt == "•" || txt == "·" || txt == "-") continue
+                      val bid = r.optJSONObject("navigationEndpoint")?.optJSONObject("browseEndpoint")?.optString("browseId") ?: ""
+                      if (bid.startsWith("MPREb_") && albBrowseId.isEmpty()) {
+                        albBrowseId = bid
+                        albTitle = txt
+                      } else if (bid.startsWith("UC")) {
+                        artistNames.add(txt)
+                      }
+                    }
+
+                    if (albBrowseId.isEmpty()) continue
+                    val matchesTarget = artistNames.any { isMatchingArtistName(artistNorm, it) } ||
+                        normalizeArtistCollabText(songTitle).contains(artistNorm)
+                    val hasOtherArtist = artistNames.any { !isMatchingArtistName(artistNorm, it) } || hasFeatMarker(songTitle)
+                    if (!matchesTarget || !hasOtherArtist) continue
+
+                    val thumbs = tr.optJSONObject("thumbnail")?.optJSONObject("musicThumbnailRenderer")?.optJSONObject("thumbnail")?.optJSONArray("thumbnails")
+                    val coverUrl = pickBestInnerTubeThumbUrl(thumbs)
+                    if (coverUrl.isEmpty()) continue
+
+                    val combinedArtists = if (artistNames.isNotEmpty()) artistNames.joinToString(", ") else matchedArtistName
+                    addCollabAlbum(JSONObject().apply {
+                      put("browseId", albBrowseId)
+                      put("title", albTitle.ifEmpty { songTitle })
+                      put("artist", combinedArtists)
+                      put("albumType", "Feat")
+                      put("year", "")
+                      put("subtitle", "$combinedArtists • Participação")
+                      put("coverUrl", coverUrl)
+                      put("isCollab", true)
+                    })
+                  }
+                }
+              }
+            }
+          } catch (e: Exception) {
+            Log.w("SoundWaveCollabs", "Error searching artist collabs: ${e.message}")
+          }
+        }
+
+        val jsonOut = outArr.toString()
+        if (queryNorm.length >= 2) {
+          if (ytArtistCollabsCache.size > 80) ytArtistCollabsCache.clear()
+          ytArtistCollabsCache[queryNorm] = System.currentTimeMillis() to jsonOut
+        }
+        withContext(Dispatchers.Main) {
+          val quotedBody = JSONObject.quote(jsonOut)
+          val quotedCb = JSONObject.quote(callbackId)
+          webView?.evaluateJavascript(
+              "if (window.onYouTubeArtistCollabsLoaded) { window.onYouTubeArtistCollabsLoaded($quotedCb, $quotedBody); }",
               null)
         }
       }

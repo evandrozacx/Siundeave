@@ -10384,6 +10384,13 @@
         <div id="searchAlbumsShelfRow" class="albums-horizontal-strip"></div>
       </div>
 
+      <div id="searchCollabsShelf" style="display:none;margin-bottom:14px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+          <h2 class="section-title" style="margin:0;">Participações e feats</h2>
+        </div>
+        <div id="searchCollabsShelfRow" class="albums-horizontal-strip"></div>
+      </div>
+
       <div class="section-title-row" id="searchTitleRow" style="display:none;">
         <h2 class="section-title" id="searchResultTitle">
           <svg style="width:20px;height:20px;fill:var(--accent-cyan);" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z"/></svg>
@@ -12395,6 +12402,7 @@ const GENRE_ARTISTS = {
       batterySaverMode: true, // Default to true (Modo Economia de Bateria)
       searchResults: [],
       searchAlbumResults: [],
+      searchCollabResults: [],
       topAlbums: [],
       currentAlbumDetail: null,
       currentAlbumTracks: [],
@@ -16155,6 +16163,15 @@ const GENRE_ARTISTS = {
       }
     };
 
+    window._ytArtistCollabsCallbacks = {};
+    window.onYouTubeArtistCollabsLoaded = function(callbackId, dataStr) {
+      if (callbackId && window._ytArtistCollabsCallbacks && window._ytArtistCollabsCallbacks[callbackId]) {
+        const resolve = window._ytArtistCollabsCallbacks[callbackId];
+        delete window._ytArtistCollabsCallbacks[callbackId];
+        resolve(dataStr || '[]');
+      }
+    };
+
     window._ytAlbumDetailCallbacks = {};
     window.onYouTubeAlbumDetailLoaded = function(callbackId, dataStr) {
       if (callbackId && window._ytAlbumDetailCallbacks && window._ytAlbumDetailCallbacks[callbackId]) {
@@ -16244,6 +16261,45 @@ const GENRE_ARTISTS = {
         };
         try {
           window.AndroidTorrentBridge.searchYouTubeAlbumsAsync(query, cbId);
+        } catch (_) {
+          finish([]);
+        }
+      });
+    }
+
+    function fetchYouTubeArtistCollabsViaBridge(query, signal = null, timeoutMs = 8500) {
+      return new Promise((resolve) => {
+        if (!window.AndroidTorrentBridge || typeof window.AndroidTorrentBridge.searchYouTubeArtistCollabsAsync !== 'function') {
+          resolve([]);
+          return;
+        }
+        if (signal && signal.aborted) {
+          resolve([]);
+          return;
+        }
+        const cbId = 'yt_collabsearch_' + Date.now() + '_' + Math.random().toString(36).substr(2, 6);
+        let settled = false;
+        const finish = (val) => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          if (signal) signal.removeEventListener('abort', onAbort);
+          delete window._ytArtistCollabsCallbacks[cbId];
+          resolve(val);
+        };
+        const onAbort = () => finish([]);
+        const timer = setTimeout(() => finish([]), timeoutMs);
+        if (signal) signal.addEventListener('abort', onAbort, { once: true });
+        window._ytArtistCollabsCallbacks[cbId] = (dataStr) => {
+          try {
+            const parsed = JSON.parse(dataStr);
+            finish(Array.isArray(parsed) ? parsed : []);
+          } catch (_) {
+            finish([]);
+          }
+        };
+        try {
+          window.AndroidTorrentBridge.searchYouTubeArtistCollabsAsync(query, cbId);
         } catch (_) {
           finish([]);
         }
@@ -20261,6 +20317,7 @@ const GENRE_ARTISTS = {
           currentSearchSessionId++;
           AppState.searchResults = [];
           AppState.searchAlbumResults = [];
+          AppState.searchCollabResults = [];
           updateMultiSearchCountsAndFilterBar([]);
           renderProviderStatusPills({});
           updateSoulseekStatusBanner('hidden');
@@ -20300,6 +20357,7 @@ const GENRE_ARTISTS = {
         currentSearchSessionId++;
         AppState.searchResults = [];
         AppState.searchAlbumResults = [];
+        AppState.searchCollabResults = [];
         updateMultiSearchCountsAndFilterBar([]);
         renderProviderStatusPills({});
         updateSoulseekStatusBanner('hidden');
@@ -20318,6 +20376,7 @@ const GENRE_ARTISTS = {
       searchClearBtn.style.display = 'none';
       AppState.searchResults = [];
       AppState.searchAlbumResults = [];
+      AppState.searchCollabResults = [];
       updateMultiSearchCountsAndFilterBar([]);
       renderProviderStatusPills({});
       updateSoulseekStatusBanner('hidden');
@@ -20345,6 +20404,7 @@ const GENRE_ARTISTS = {
         searchLoading.style.display = 'none';
         AppState.searchResults = [];
         AppState.searchAlbumResults = [];
+        AppState.searchCollabResults = [];
         updateMultiSearchCountsAndFilterBar([]);
         renderProviderStatusPills({});
         updateSoulseekStatusBanner('hidden');
@@ -20376,6 +20436,7 @@ const GENRE_ARTISTS = {
       ) {
         AppState.searchResults = cachedEntry.results;
         AppState.searchAlbumResults = Array.isArray(cachedEntry.albums) ? cachedEntry.albums : [];
+        AppState.searchCollabResults = Array.isArray(cachedEntry.collabs) ? cachedEntry.collabs : [];
         updateMultiSearchCountsAndFilterBar(AppState.searchResults);
         renderProviderStatusPills(cachedEntry.statusMap || {});
         if (shouldRunSoulseek) {
@@ -20391,8 +20452,11 @@ const GENRE_ARTISTS = {
       searchLoading.style.display = 'block';
       searchResultsList.innerHTML = '';
       AppState.searchAlbumResults = [];
+      AppState.searchCollabResults = [];
       const albumsShelfReset = document.getElementById('searchAlbumsShelf');
       if (albumsShelfReset) albumsShelfReset.style.display = 'none';
+      const collabsShelfReset = document.getElementById('searchCollabsShelf');
+      if (collabsShelfReset) collabsShelfReset.style.display = 'none';
       const searchTitleRow = document.getElementById('searchTitleRow');
       if (searchTitleRow) searchTitleRow.style.display = 'none';
 
@@ -20468,9 +20532,23 @@ const GENRE_ARTISTS = {
         })
         .catch(() => []);
 
+      const collabSearchPromise = fetchYouTubeArtistCollabsViaBridge(cleanQuery, signal)
+        .then((collabs) => {
+          if (sessionId !== currentSearchSessionId || signal.aborted) return [];
+          AppState.searchCollabResults = Array.isArray(collabs) ? collabs : [];
+          if (AppState.searchCollabResults.length > 0) {
+            searchLoading.style.display = 'none';
+            searchResultTitle.textContent = `Resultados para "${cleanQuery}"`;
+            renderSearchResults(AppState.searchResults);
+          }
+          return AppState.searchCollabResults;
+        })
+        .catch(() => []);
+
       const providerPromises = [
         wrapProvider('youtube', () => searchProviderYouTube(cleanQuery, signal)),
-        albumSearchPromise
+        albumSearchPromise,
+        collabSearchPromise
       ];
       if (shouldRunSoulseek) {
         providerPromises.push(
@@ -20482,7 +20560,7 @@ const GENRE_ARTISTS = {
         );
       }
 
-      // Dispara YouTube, Álbuns e Soulseek simultaneamente de forma isolada
+      // Dispara YouTube, Álbuns, Collabs e Soulseek simultaneamente de forma isolada
       await Promise.allSettled(providerPromises);
 
       if (sessionId !== currentSearchSessionId || signal.aborted) return;
@@ -20493,11 +20571,12 @@ const GENRE_ARTISTS = {
       );
       updateMultiSearchCountsAndFilterBar(AppState.searchResults);
 
-      if (AppState.searchResults.length > 0 || AppState.searchAlbumResults.length > 0) {
+      if (AppState.searchResults.length > 0 || AppState.searchAlbumResults.length > 0 || AppState.searchCollabResults.length > 0) {
         multiSearchCache.set(cacheKey, {
           timestamp: Date.now(),
           results: AppState.searchResults,
           albums: AppState.searchAlbumResults,
+          collabs: AppState.searchCollabResults,
           statusMap: JSON.parse(JSON.stringify(statusMap)),
           includedSoulseek: shouldRunSoulseek
         });
@@ -20534,13 +20613,18 @@ const GENRE_ARTISTS = {
       const searchTitleRow = document.getElementById('searchTitleRow');
       const albumsShelf = document.getElementById('searchAlbumsShelf');
       const albumsShelfRow = document.getElementById('searchAlbumsShelfRow');
+      const collabsShelf = document.getElementById('searchCollabsShelf');
+      const collabsShelfRow = document.getElementById('searchCollabsShelfRow');
       const query = (searchInput.value || '').trim();
       const foundAlbums = Array.isArray(AppState.searchAlbumResults) ? AppState.searchAlbumResults : [];
+      const foundCollabs = Array.isArray(AppState.searchCollabResults) ? AppState.searchCollabResults : [];
 
       if (!query || query.length < 2 || query.toLowerCase() === 'null') {
         if (searchTitleRow) searchTitleRow.style.display = 'none';
         if (albumsShelf) albumsShelf.style.display = 'none';
         if (albumsShelfRow) albumsShelfRow.innerHTML = '';
+        if (collabsShelf) collabsShelf.style.display = 'none';
+        if (collabsShelfRow) collabsShelfRow.innerHTML = '';
         resultsCount.textContent = '0 faixas';
         searchResultsList.innerHTML = '';
         return;
@@ -20548,6 +20632,7 @@ const GENRE_ARTISTS = {
 
       if (AppState.activeMultiSearchFilter === 'albums') {
         if (albumsShelf) albumsShelf.style.display = 'none';
+        if (collabsShelf) collabsShelf.style.display = 'none';
         if (searchTitleRow) searchTitleRow.style.display = 'flex';
         resultsCount.textContent = `${foundAlbums.length} ${foundAlbums.length === 1 ? 'álbum' : 'álbuns'}`;
         searchResultsList.innerHTML = '';
@@ -20585,6 +20670,21 @@ const GENRE_ARTISTS = {
           });
         } else {
           albumsShelf.style.display = 'none';
+        }
+      }
+
+      if (collabsShelf && collabsShelfRow) {
+        if (AppState.activeMultiSearchFilter === 'all' && foundCollabs.length > 0) {
+          collabsShelf.style.display = 'block';
+          collabsShelfRow.innerHTML = '';
+          foundCollabs.slice(0, 15).forEach((alb) => {
+            if (typeof window.createAlbumStripCardElement === 'function') {
+              collabsShelfRow.appendChild(window.createAlbumStripCardElement(alb, false));
+            }
+          });
+        } else {
+          collabsShelf.style.display = 'none';
+          collabsShelfRow.innerHTML = '';
         }
       }
 

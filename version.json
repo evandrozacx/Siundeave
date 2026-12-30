@@ -1,8 +1,8 @@
 {
-  "versionCode": 40,
-  "versionName": "1.7.9",
-  "releaseName": "SoundWave v1.7.9",
+  "versionCode": 41,
+  "versionName": "1.7.10",
+  "releaseName": "SoundWave v1.7.10",
   "releaseDate": "2026-12-30",
-  "changelog": "• Nova fileira Top Playlists Mundiais logo abaixo de Top Playlists na aba Descobrir\n• Playlists globais em tempo real (charts mundiais e maiores hits internacionais), sem repetir as listas do Brasil\n• Mesma abertura limpa de álbum/playlist com capa própria em cada faixa, cache de 30 min e botão de atualizar",
+  "changelog": "• Nova fileira Participações e feats ao pesquisar pelo nome do artista\n• Exibe em blocos quadrados álbuns e singles em que o artista aparece ou faz feat, logo abaixo de Álbuns e acima das músicas\n• Abertura direta no modal de álbum com todas as faixas e cache de busca",
   "apkName": "soundwave-pwa/soundwave.apk"
 }
