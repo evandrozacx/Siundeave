@@ -10006,14 +10006,11 @@
           <div id="discoverForYouRow" class="fav-recs-pager"></div>
         </div>
 
-        <div id="discoverLiveRadioSection" class="live-radio-section">
-          <div class="live-radio-header">
-            <h2 class="live-radio-heading"><span class="live-pulse-dot" aria-hidden="true"></span><span>Ao vivo</span></h2>
-            <button type="button" id="refreshLiveRadioBtn" data-testid="refresh_live_radio_btn" class="discover-refresh-icon-btn" title="Atualizar rádios ao vivo" aria-label="Atualizar rádios ao vivo">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
-            </button>
+        <div id="discoverFavAlbumsSection" style="display:none;margin:28px 0 8px 0;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px;">
+            <h2 class="section-title" style="margin:0;">Álbuns dos seus artistas</h2>
           </div>
-          <div id="discoverLiveRadioRow" class="live-radio-strip"></div>
+          <div id="discoverFavAlbumsRow" class="albums-horizontal-strip"></div>
         </div>
 
         <div id="discoverGenreMixSection" class="genre-mix-section">
@@ -10029,11 +10026,24 @@
           <div id="discoverGenreMixRow" class="genre-mix-strip"></div>
         </div>
 
-        <div id="discoverFavAlbumsSection" style="display:none;margin:28px 0 8px 0;">
+        <div id="discoverTrendingNowSection" style="margin:28px 0 8px 0;">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px;">
-            <h2 class="section-title" style="margin:0;">Álbuns dos seus artistas</h2>
+            <h2 class="fav-recs-heading">Em alta</h2>
+            <button type="button" id="refreshTrendingNowBtn" data-testid="refresh_trending_now_btn" class="discover-refresh-icon-btn" title="Atualizar músicas em alta" aria-label="Atualizar músicas em alta">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+            </button>
           </div>
-          <div id="discoverFavAlbumsRow" class="albums-horizontal-strip"></div>
+          <div id="discoverTrendingNowRow" class="fav-recs-pager"></div>
+        </div>
+
+        <div id="discoverLiveRadioSection" class="live-radio-section">
+          <div class="live-radio-header">
+            <h2 class="live-radio-heading"><span class="live-pulse-dot" aria-hidden="true"></span><span>Ao vivo</span></h2>
+            <button type="button" id="refreshLiveRadioBtn" data-testid="refresh_live_radio_btn" class="discover-refresh-icon-btn" title="Atualizar rádios ao vivo" aria-label="Atualizar rádios ao vivo">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+            </button>
+          </div>
+          <div id="discoverLiveRadioRow" class="live-radio-strip"></div>
         </div>
 
         <!-- GRADE DE CARDS DE GÊNEROS -->
@@ -21592,6 +21602,9 @@ const GENRE_ARTISTS = {
 
     async function playTrack(track, playlistContext = null, isInternalStep = false, options = {}) {
       if (!track) return;
+      if (track.needsYtResolve && !track.videoId && typeof window.playPendingReleaseTrack === 'function') {
+        return window.playPendingReleaseTrack(track, playlistContext);
+      }
       window._suppressMediaServiceSync = false;
       window._suppressPreparePlay = false;
       window._lastExplicitPauseAt = 0;
@@ -29371,6 +29384,8 @@ const GENRE_ARTISTS = {
           '#discoverFavMixCard',
           '#discoverFavMixPlayBtn',
           '#refreshForYouBtn',
+          '#refreshTrendingNowBtn',
+          '#refreshGenreMixRowBtn',
           '#homeEditFavArtistsBtn',
           '#favoritesEditFavArtistsBtn',
           '#settingsManageFavArtistsBtn',
@@ -33980,6 +33995,288 @@ const GENRE_ARTISTS = {
         document.addEventListener('DOMContentLoaded', bootGenreMix);
       } else {
         bootGenreMix();
+      }
+    })();
+
+    /* =====================================================================
+       EM ALTA — TOP MÚSICAS EM ALTA AGORA (LAYOUT IDÊNTICO A RECOMENDADO)
+       ===================================================================== */
+    (function initTrendingNowShelf() {
+      const CACHE_KEY = 'soundwave_trending_now_v1';
+      const CACHE_TTL_MS = 30 * 60 * 1000;
+      let trendingTracks = [];
+      let isLoading = false;
+
+      function upscaleAppleCover(rawUrl) {
+        const u = String(rawUrl || '').trim();
+        if (!u) return '';
+        return u.replace(/\/\d+x\d+bb(\.[a-z]+)$/i, '/300x300bb$1');
+      }
+
+      function loadFromCache() {
+        try {
+          const raw = localStorage.getItem(CACHE_KEY);
+          if (!raw) return null;
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.tracks) && parsed.tracks.length > 0) {
+            return { ts: Number(parsed.ts) || 0, tracks: parsed.tracks };
+          }
+        } catch (_) {}
+        return null;
+      }
+
+      function saveToCache(tracks) {
+        try {
+          localStorage.setItem(CACHE_KEY, JSON.stringify({
+            ts: Date.now(),
+            tracks: tracks.slice(0, 24)
+          }));
+        } catch (_) {}
+      }
+
+      function dedupeTracks(list) {
+        const seen = new Set();
+        const out = [];
+        (Array.isArray(list) ? list : []).forEach(t => {
+          if (!t || !t.title) return;
+          const k = `${String(t.title).toLowerCase().replace(/[^a-z0-9]/g, '')}|${String(t.artist || '').toLowerCase().replace(/[^a-z0-9]/g, '')}`;
+          if (!k || k === '|' || seen.has(k)) return;
+          seen.add(k);
+          out.push(t);
+        });
+        return out;
+      }
+
+      function syncPlayingHighlight() {
+        const row = document.getElementById('discoverTrendingNowRow');
+        if (!row) return;
+        const cur = AppState.currentTrack;
+        const curVid = cur ? String(cur.videoId || cur.id || '').toLowerCase() : '';
+        const curKey = cur ? `${String(cur.title || '').toLowerCase().trim()}|${String(cur.artist || '').toLowerCase().trim()}` : '';
+        row.querySelectorAll('.fav-rec-row').forEach(el => {
+          const id = String(el.dataset.trackId || '').toLowerCase();
+          const key = String(el.dataset.trackKey || '').toLowerCase();
+          const active = Boolean((curVid && id && curVid === id) || (curKey && curKey !== '|' && key === curKey));
+          el.classList.toggle('is-playing', active);
+        });
+      }
+      window.syncTrendingNowPlayingState = syncPlayingHighlight;
+
+      function renderTrendingNowShelf() {
+        const section = document.getElementById('discoverTrendingNowSection');
+        const row = document.getElementById('discoverTrendingNowRow');
+        if (!section || !row) return;
+
+        section.style.display = 'block';
+        row.innerHTML = '';
+
+        if (trendingTracks.length === 0 && isLoading) {
+          row.classList.add('is-loading');
+          row.innerHTML = '<div style="font-size:0.82rem;color:var(--text-dim);padding:6px 0;">Carregando músicas em alta agora...</div>';
+          return;
+        }
+
+        row.classList.remove('is-loading');
+        if (trendingTracks.length === 0) {
+          row.innerHTML = '<div style="font-size:0.82rem;color:var(--text-dim);padding:6px 0;">Não foi possível carregar o ranking agora. Toque em atualizar.</div>';
+          return;
+        }
+
+        const items = dedupeTracks(trendingTracks).slice(0, 20);
+        const rowCount = Math.min(4, Math.max(1, items.length));
+        row.style.setProperty('--rec-rows', String(rowCount));
+        const trendContext = tagCustomPlaylistContext(items, {
+          id: 'discover_trending_now',
+          name: 'Em alta'
+        });
+        const curTrack = AppState.currentTrack;
+        const curId = curTrack ? String(curTrack.videoId || curTrack.id || '') : '';
+
+        items.forEach((track, idx) => {
+          const trId = String(track.videoId || track.id || '');
+          const isPlayingRow = Boolean(curId && trId && curId === trId);
+          const clean = typeof window.parseCleanTrackDisplay === 'function'
+            ? window.parseCleanTrackDisplay(track)
+            : { title: track.title || 'Música', artist: track.artist || 'Em alta' };
+          const rowEl = document.createElement('div');
+          rowEl.className = 'fav-rec-row' + (isPlayingRow ? ' is-playing' : '');
+          rowEl.setAttribute('role', 'button');
+          rowEl.setAttribute('tabindex', '0');
+          rowEl.setAttribute('data-testid', `trending_now_row_${idx}`);
+          rowEl.dataset.trackId = trId;
+          rowEl.dataset.trackKey = `${String(track.title || '').toLowerCase().trim()}|${String(track.artist || '').toLowerCase().trim()}`;
+          rowEl.innerHTML = `
+            <div class="fav-rec-thumb">
+              ${track.coverUrl
+                ? `<img src="${escapeHtml(track.coverUrl)}" alt="${escapeHtml(clean.title)}" loading="lazy" onerror="this.style.display='none';">`
+                : `<svg style="width:20px;height:20px;opacity:0.5;" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>`
+              }
+            </div>
+            <div class="fav-rec-info">
+              <div class="fav-rec-row-title">${escapeHtml(clean.title)}</div>
+              <div class="fav-rec-row-artist">${escapeHtml(clean.artist)}</div>
+            </div>
+            <button type="button" class="fav-rec-more-btn" aria-label="Mais opções de ${escapeHtml(clean.title)}">
+              <svg viewBox="0 0 24 24"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>
+            </button>
+          `;
+
+          const handlePlay = () => {
+            const target = trendContext[idx];
+            if (target.needsYtResolve && !target.videoId && typeof window.playPendingReleaseTrack === 'function') {
+              window.playPendingReleaseTrack(target, trendContext).finally(() => syncPlayingHighlight());
+            } else {
+              playTrack(target, trendContext);
+              syncPlayingHighlight();
+            }
+          };
+
+          rowEl.addEventListener('click', handlePlay);
+          rowEl.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              handlePlay();
+            }
+          });
+
+          const moreBtn = rowEl.querySelector('.fav-rec-more-btn');
+          if (moreBtn) {
+            moreBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              if (typeof window.openRecTrackActionSheet === 'function') {
+                window.openRecTrackActionSheet(trendContext[idx], trendContext);
+              }
+            });
+          }
+
+          row.appendChild(rowEl);
+        });
+        syncPlayingHighlight();
+        if (typeof window.scheduleTvFocusRefresh === 'function') window.scheduleTvFocusRefresh();
+      }
+
+      async function fetchTrendingTracks(forceRefresh = false) {
+        if (isLoading) return;
+        const cached = loadFromCache();
+        if (!forceRefresh && cached && cached.tracks.length > 0 && (Date.now() - cached.ts) < CACHE_TTL_MS) {
+          trendingTracks = cached.tracks;
+          renderTrendingNowShelf();
+          return;
+        }
+        if (trendingTracks.length === 0 && cached && cached.tracks.length > 0) {
+          trendingTracks = cached.tracks;
+          renderTrendingNowShelf();
+        }
+        isLoading = true;
+        if (trendingTracks.length === 0) renderTrendingNowShelf();
+
+        let collected = [];
+
+        // 1. Apple Music Brasil Top Songs RSS (ranking real do momento no Brasil)
+        if (typeof fetchJsonSafe === 'function') {
+          try {
+            const itunesData = await fetchJsonSafe('https://itunes.apple.com/br/rss/topsongs/limit=24/json', null, 6800, true);
+            const entries = itunesData && itunesData.feed && Array.isArray(itunesData.feed.entry) ? itunesData.feed.entry : [];
+            entries.forEach((entry, i) => {
+              const title = entry && entry['im:name'] ? String(entry['im:name'].label || '').trim() : '';
+              const artist = entry && entry['im:artist'] ? String(entry['im:artist'].label || '').trim() : '';
+              const imgs = entry && Array.isArray(entry['im:image']) ? entry['im:image'] : [];
+              const bestImg = imgs.length > 0 ? upscaleAppleCover(imgs[imgs.length - 1].label) : '';
+              const appleId = entry && entry.id && entry.id.attributes ? String(entry.id.attributes['im:id'] || '') : String(i);
+              if (title && artist) {
+                collected.push({
+                  id: `trend_br_${appleId}`,
+                  title,
+                  artist,
+                  coverUrl: bestImg,
+                  duration: 0,
+                  needsYtResolve: true,
+                  isVideo: true,
+                  sourceKey: 'youtube',
+                  source: 'Em alta',
+                  availabilityType: 'youtube',
+                  canPlayDirect: true,
+                  format: 'YouTube Music'
+                });
+              }
+            });
+          } catch (_) {}
+        }
+
+        // 2. Fallback / complemento: Deezer Chart Top Tracks
+        if (collected.length < 10 && typeof fetchJsonSafe === 'function') {
+          try {
+            const dzData = await fetchJsonSafe('https://api.deezer.com/chart/0/tracks?limit=24', null, 6800, true);
+            const list = dzData && Array.isArray(dzData.data) ? dzData.data : [];
+            list.forEach(item => {
+              const title = String(item && item.title || '').trim();
+              const artist = String(item && item.artist && item.artist.name || '').trim();
+              const cover = String(item && item.album && (item.album.cover_big || item.album.cover_medium) || '').trim();
+              if (title && artist) {
+                collected.push({
+                  id: `trend_dz_${item.id}`,
+                  title,
+                  artist,
+                  coverUrl: cover,
+                  duration: Number(item.duration) || 0,
+                  needsYtResolve: true,
+                  isVideo: true,
+                  sourceKey: 'youtube',
+                  source: 'Em alta',
+                  availabilityType: 'youtube',
+                  canPlayDirect: true,
+                  format: 'YouTube Music'
+                });
+              }
+            });
+          } catch (_) {}
+        }
+
+        // 3. Fallback final: YouTube Music Brasil em alta
+        if (collected.length === 0 && typeof searchProviderYouTube === 'function') {
+          try {
+            const ytList = await searchProviderYouTube('top brasil mais tocadas', null, { skipSuffix: true, timeoutMs: 6500 });
+            if (Array.isArray(ytList)) {
+              ytList.slice(0, 20).forEach(t => {
+                if (t && t.title) {
+                  collected.push({
+                    ...t,
+                    isVideo: true,
+                    sourceKey: 'youtube',
+                    availabilityType: 'youtube',
+                    canPlayDirect: true,
+                    format: 'YouTube Music'
+                  });
+                }
+              });
+            }
+          } catch (_) {}
+        }
+
+        isLoading = false;
+        const unique = dedupeTracks(collected).slice(0, 20);
+        if (unique.length > 0) {
+          trendingTracks = unique;
+          saveToCache(unique);
+        }
+        renderTrendingNowShelf();
+      }
+
+      const bootTrendingNow = () => {
+        const refreshBtn = document.getElementById('refreshTrendingNowBtn');
+        if (refreshBtn && !refreshBtn.dataset.bound) {
+          refreshBtn.dataset.bound = '1';
+          refreshBtn.addEventListener('click', () => {
+            showToast('Atualizando músicas em alta...');
+            fetchTrendingTracks(true);
+          });
+        }
+        fetchTrendingTracks(false);
+      };
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', bootTrendingNow);
+      } else {
+        bootTrendingNow();
       }
     })();
 
