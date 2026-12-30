@@ -1,8 +1,8 @@
 {
-  "versionCode": 33,
-  "versionName": "1.7.2",
-  "releaseName": "SoundWave v1.7.2",
+  "versionCode": 34,
+  "versionName": "1.7.3",
+  "releaseName": "SoundWave v1.7.3",
   "releaseDate": "2026-12-30",
-  "changelog": "• Aba Offline removida da barra de navegação (agora tudo fica centralizado nas playlists Salvas Offline e Da Memória Interna dentro da Biblioteca)\n• Atalho de músicas offline na tela inicial abre diretamente a playlist Salvas Offline\n• Carregamento automático da pasta selecionada em Configurações movido para a aba Biblioteca",
+  "changelog": "• Nova seção Mix por Gênero abaixo das rádios ao vivo com 12 capas quadradas exclusivas (100% Pagode, 100% Gospel, 100% Sertanejo, 100% Funk, 100% Forró, 100% Rap & Trap, 100% Samba, 100% Pop, 100% Rock, 100% Eletrônica, 100% MPB e 100% Reggae)\n• Curadoria estrita por gênero: cada mix toca apenas artistas daquele estilo específico, com botão de play rápido e lista completa ao tocar no card",
   "apkName": "soundwave-pwa/soundwave.apk"
 }

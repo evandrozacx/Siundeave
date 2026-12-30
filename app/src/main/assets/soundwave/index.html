@@ -8220,6 +8220,311 @@
       color: #0F172A;
     }
 
+    /* =====================================================================
+       MIX POR GÊNERO — CAPAS EDITORIAIS 100% QUADRADAS ABAIXO DAS RÁDIOS
+       ===================================================================== */
+    .genre-mix-section {
+      margin: 28px 0 12px 0;
+    }
+
+    .genre-mix-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .genre-mix-heading-wrap {
+      min-width: 0;
+    }
+
+    .genre-mix-heading {
+      font-size: clamp(1.08rem, 4.5vw, 1.22rem);
+      font-weight: 800;
+      color: var(--text-main);
+      letter-spacing: -0.025em;
+      line-height: 1.22;
+      margin: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .genre-mix-subhead {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin: 2px 0 0 0;
+      font-weight: 500;
+    }
+
+    .genre-mix-strip {
+      display: flex;
+      flex-direction: row;
+      gap: 14px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scroll-snap-type: x proximity;
+      scroll-padding-left: 16px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      margin: 0 -16px;
+      padding: 2px 16px 12px 16px;
+    }
+
+    .genre-mix-strip::-webkit-scrollbar {
+      display: none;
+    }
+
+    .genre-mix-card {
+      flex: 0 0 152px;
+      width: 152px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      cursor: pointer;
+      scroll-snap-align: start;
+      background: transparent;
+      border: none;
+      padding: 0;
+      text-align: left;
+      color: inherit;
+      transition: transform 0.14s ease, opacity 0.14s ease;
+    }
+
+    .genre-mix-card:active {
+      transform: scale(0.972);
+      opacity: 0.92;
+    }
+
+    .genre-mix-cover {
+      position: relative;
+      width: 152px;
+      height: 152px;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 12px 12px 11px 12px;
+      box-sizing: border-box;
+      flex-shrink: 0;
+      isolation: isolate;
+    }
+
+    .genre-mix-cover::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 18% 12%, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0) 52%),
+        linear-gradient(180deg, rgba(0, 0, 0, 0.02) 0%, rgba(0, 0, 0, 0.34) 100%);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .genre-mix-art {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .genre-mix-top-row {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .genre-mix-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 7px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.30);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #FFFFFF;
+      font-size: 0.56rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .genre-mix-badge-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      opacity: 0.92;
+    }
+
+    .genre-mix-emblem {
+      position: relative;
+      z-index: 2;
+      width: 20px;
+      height: 20px;
+      color: rgba(255, 255, 255, 0.88);
+      filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.28));
+      flex-shrink: 0;
+    }
+
+    .genre-mix-lockup {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      padding-right: 26px;
+    }
+
+    .genre-mix-pct {
+      font-size: 2.15rem;
+      font-weight: 900;
+      line-height: 0.88;
+      letter-spacing: -0.055em;
+      color: #FFFFFF;
+      text-shadow: 0 3px 12px rgba(0, 0, 0, 0.32);
+    }
+
+    .genre-mix-pct span {
+      font-size: 1.25rem;
+      font-weight: 800;
+      opacity: 0.92;
+      vertical-align: top;
+      margin-left: 1px;
+    }
+
+    .genre-mix-label {
+      font-size: 1.02rem;
+      font-weight: 900;
+      line-height: 1.08;
+      letter-spacing: -0.025em;
+      color: #FFFFFF;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.36);
+      margin-top: 4px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .genre-mix-bottom-bar {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 4px;
+      z-index: 2;
+      opacity: 0.88;
+    }
+
+    .genre-mix-play-btn {
+      position: absolute;
+      right: 9px;
+      bottom: 9px;
+      z-index: 3;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.30);
+      background: rgba(10, 10, 14, 0.68);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.38);
+      transition: transform 0.14s ease, background 0.14s ease;
+    }
+
+    .genre-mix-play-btn::after {
+      content: '';
+      position: absolute;
+      inset: -7px;
+    }
+
+    .genre-mix-play-btn:active {
+      transform: scale(0.9);
+      background: rgba(10, 10, 14, 0.90);
+    }
+
+    .genre-mix-play-btn svg {
+      width: 15px;
+      height: 15px;
+      fill: #FFFFFF;
+      margin-left: 1px;
+    }
+
+    @keyframes genreMixSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .genre-mix-play-btn.is-loading svg {
+      margin-left: 0;
+      animation: genreMixSpin 0.85s linear infinite;
+    }
+
+    .genre-mix-title {
+      font-size: 0.90rem;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.24;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin: 0;
+    }
+
+    .genre-mix-sub {
+      font-size: 0.75rem;
+      font-weight: 400;
+      color: var(--text-muted);
+      line-height: 1.24;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin: -4px 0 0 0;
+    }
+
+    body.tv-mode .genre-mix-strip {
+      margin: 0 -28px;
+      padding: 4px 28px 10px 28px;
+    }
+
+    body.tv-mode .genre-mix-card,
+    body.tv-mode .genre-mix-cover {
+      width: 174px;
+      flex-basis: 174px;
+    }
+
+    body.tv-mode .genre-mix-cover {
+      height: 174px;
+    }
+
+    body.light-theme .genre-mix-heading,
+    body.light-theme .genre-mix-title {
+      color: #0F172A;
+    }
+
+    body.light-theme .genre-mix-subhead,
+    body.light-theme .genre-mix-sub {
+      color: #475569;
+    }
+
     body.light-theme .fav-rec-more-btn:hover,
     body.light-theme .fav-rec-more-btn:active {
       background: rgba(15, 23, 42, 0.08);
@@ -9709,6 +10014,19 @@
             </button>
           </div>
           <div id="discoverLiveRadioRow" class="live-radio-strip"></div>
+        </div>
+
+        <div id="discoverGenreMixSection" class="genre-mix-section">
+          <div class="genre-mix-header">
+            <div class="genre-mix-heading-wrap">
+              <h2 class="genre-mix-heading">Mix por Gênero</h2>
+              <p class="genre-mix-subhead">Músicas 100% do estilo escolhido</p>
+            </div>
+            <button type="button" id="refreshGenreMixRowBtn" data-testid="refresh_genre_mix_row_btn" class="discover-refresh-icon-btn" title="Embaralhar mixes" aria-label="Embaralhar mixes por gênero">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+            </button>
+          </div>
+          <div id="discoverGenreMixRow" class="genre-mix-strip"></div>
         </div>
 
         <div id="discoverFavAlbumsSection" style="display:none;margin:28px 0 8px 0;">
@@ -27552,18 +27870,26 @@ const GENRE_ARTISTS = {
         try {
           const isColetaneaMode = AppState.youtubeFilterMode === 'coletanea';
           const suffix = isColetaneaMode ? 'playlist mix' : '';
-          const artists = getRandomArtistsForGenre(genre, 5);
-          const genreHint = GENRE_QUERY_HINTS[String(genre || '').toLowerCase()] || genre;
+          const mixCfg = (window.GENRE_MIX_MAP && window.GENRE_MIX_MAP[genre]) || null;
+          let queries = [];
+          let fallbackQuery = '';
 
-          const queries = [
-            artists[0] ? `${artists[0]} ${suffix}` : `${genreHint} ${suffix}`,
-            artists[1] ? `${artists[1]} ${suffix}` : '',
-            artists[2] ? `${artists[2]} ${suffix}` : '',
-            artists[3] ? `${artists[3]} ${suffix}` : '',
-            isColetaneaMode ? `${genreHint} coletânea mix` : `${genreHint}`
-          ].filter(Boolean);
-
-          const fallbackQuery = isColetaneaMode ? `${genreHint} coletânea` : `${genreHint} música`;
+          if (mixCfg && Array.isArray(mixCfg.artists) && mixCfg.artists.length > 0) {
+            const purePool = [...mixCfg.artists].sort(() => 0.5 - Math.random()).slice(0, 5);
+            queries = purePool.map(a => `${a} ${suffix}`.trim()).filter(Boolean);
+            fallbackQuery = mixCfg.strictQuery || `${mixCfg.name} sucessos`;
+          } else {
+            const artists = getRandomArtistsForGenre(genre, 5);
+            const genreHint = GENRE_QUERY_HINTS[String(genre || '').toLowerCase()] || genre;
+            queries = [
+              artists[0] ? `${artists[0]} ${suffix}` : `${genreHint} ${suffix}`,
+              artists[1] ? `${artists[1]} ${suffix}` : '',
+              artists[2] ? `${artists[2]} ${suffix}` : '',
+              artists[3] ? `${artists[3]} ${suffix}` : '',
+              isColetaneaMode ? `${genreHint} coletânea mix` : `${genreHint}`
+            ].filter(Boolean);
+            fallbackQuery = isColetaneaMode ? `${genreHint} coletânea` : `${genreHint} música`;
+          }
           const rawCollected = await fetchCuratedYouTubeMixFast(queries, fallbackQuery, signal, {
             skipSuffix: true,
             maxWaitMs: 4200,
@@ -27613,14 +27939,94 @@ const GENRE_ARTISTS = {
           const g = AppState.currentModalGenre || AppState.discoverGenre || 'brasil';
           delete AppState.genreSavedPlaylists[g];
           delete AppState.genreHasPlayed[g];
+          const mixCfg = (window.GENRE_MIX_MAP && window.GENRE_MIX_MAP[g]) || null;
           const activeCard = document.querySelector(`.genre-tile-card[data-genre="${g}"]`);
-          const title = activeCard && activeCard.querySelector('.genre-tile-title')
-            ? activeCard.querySelector('.genre-tile-title').textContent.trim()
-            : 'Gênero Musical';
+          const title = mixCfg
+            ? `100% ${mixCfg.name}`
+            : (activeCard && activeCard.querySelector('.genre-tile-title')
+                ? activeCard.querySelector('.genre-tile-title').textContent.trim()
+                : 'Gênero Musical');
           showToast('🔄 Renovando bloco com 50 novas opções...');
           loadGenreTracks(g, title, true);
         };
       }
+
+      window.openGenreMixModal = function(mixCfg) {
+        if (!mixCfg || !mixCfg.id) return;
+        const prevGenre = AppState.currentModalGenre;
+        const genre = mixCfg.id;
+        if (prevGenre && prevGenre !== genre && !AppState.genreHasPlayed[prevGenre]) {
+          delete AppState.genreSavedPlaylists[prevGenre];
+          delete AppState.genreHasPlayed[prevGenre];
+        }
+        AppState.discoverGenre = genre;
+        AppState.currentModalGenre = genre;
+        const titleText = `100% ${mixCfg.name}`;
+        if (genreModalHeaderBanner) genreModalHeaderBanner.style.background = mixCfg.gradient;
+        if (genreModalTitleText) genreModalTitleText.textContent = titleText;
+        if (genreModal) {
+          genreModal.querySelectorAll('.pill-switch-btn').forEach(btn => {
+            if (btn.getAttribute('data-mode') === AppState.youtubeFilterMode) btn.classList.add('active');
+            else btn.classList.remove('active');
+          });
+          genreModal.classList.add('open');
+          genreModal.scrollTop = 0;
+        }
+        loadGenreTracks(genre, titleText, false);
+      };
+
+      window.playGenreMixInstant = async function(mixCfg, btnEl) {
+        if (!mixCfg || !Array.isArray(mixCfg.artists) || mixCfg.artists.length === 0) return;
+        if (btnEl && btnEl.classList.contains('is-loading')) return;
+        const origHtml = btnEl ? btnEl.innerHTML : '';
+        if (btnEl) {
+          btnEl.classList.add('is-loading');
+          btnEl.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"><path d="M12 3a9 9 0 1 0 9 9"/></svg>';
+        }
+        try {
+          const saved = AppState.genreHasPlayed && AppState.genreHasPlayed[mixCfg.id] && AppState.genreSavedPlaylists && AppState.genreSavedPlaylists[mixCfg.id];
+          let tracks = Array.isArray(saved) && saved.length > 0 ? saved.slice() : [];
+          if (tracks.length === 0) {
+            const purePool = [...mixCfg.artists].sort(() => 0.5 - Math.random()).slice(0, 4);
+            const rawCollected = await fetchCuratedYouTubeMixFast(purePool, mixCfg.strictQuery || `${mixCfg.name} sucessos`, null, {
+              skipSuffix: true,
+              maxWaitMs: 4200,
+              graceAfterEnoughMs: 650,
+              minGoodTracks: 22
+            });
+            tracks = filterTracksForGenreDiversity(rawCollected, 50);
+          }
+          if (!tracks || tracks.length === 0) {
+            showToast(`Não foi possível carregar 100% ${mixCfg.name} agora.`);
+            return;
+          }
+          const titleText = `100% ${mixCfg.name}`;
+          tracks.forEach(t => {
+            t.discoverGenre = mixCfg.id;
+            t.genre = mixCfg.id;
+            t.isVideo = true;
+            t.sourceKey = 'youtube';
+            t.availabilityType = 'youtube';
+            t.canPlayDirect = true;
+            t.format = 'YouTube Streaming';
+          });
+          tracks._originLabel = titleText;
+          AppState.genreHasPlayed[mixCfg.id] = true;
+          AppState.genreSavedPlaylists[mixCfg.id] = tracks;
+          const startTrack = tracks[0];
+          if (typeof playTrack === 'function') {
+            playTrack(startTrack, tracks);
+          }
+          showToast(`Tocando 100% ${mixCfg.name}`);
+        } catch (_) {
+          showToast(`Erro ao iniciar 100% ${mixCfg.name}.`);
+        } finally {
+          if (btnEl) {
+            btnEl.classList.remove('is-loading');
+            btnEl.innerHTML = origHtml;
+          }
+        }
+      };
 
       document.querySelectorAll('.genre-tile-card').forEach(card => {
         card.onclick = async () => {
@@ -28996,6 +29402,8 @@ const GENRE_ARTISTS = {
           '.fav-genre-chip',
           '.fav-artist-tile',
           '#confirmFavArtistsBtn',
+          '.genre-mix-card',
+          '.genre-mix-play-btn',
           '.genre-tile-card',
           '#aiCuratorHeroCard',
           '#seeAllTopAlbumsBtn',
@@ -33226,6 +33634,353 @@ const GENRE_ARTISTS = {
         }
         setTimeout(() => syncStationsFromApi(false), 900);
       });
+    })();
+
+    /* =====================================================================
+       MIX POR GÊNERO — CAPAS EDITORIAIS 100% PURAS & CURADORIA ESTRITA
+       ===================================================================== */
+    (function initGenreMixCarousel() {
+      const ART_PATTERNS = {
+        vinyl: (accent) => `<svg class="genre-mix-art" viewBox="0 0 152 152" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <circle cx="136" cy="24" r="76" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="18"/>
+          <circle cx="136" cy="24" r="52" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="2"/>
+          <circle cx="136" cy="24" r="34" fill="none" stroke="${accent}" stroke-opacity="0.45" stroke-width="10"/>
+          <circle cx="18" cy="138" r="48" fill="rgba(0,0,0,0.16)"/>
+        </svg>`,
+        rays: (accent) => `<svg class="genre-mix-art" viewBox="0 0 152 152" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <polygon points="152,0 88,0 112,152 152,152" fill="rgba(255,255,255,0.10)"/>
+          <polygon points="152,0 44,0 80,152 104,152" fill="${accent}" fill-opacity="0.22"/>
+          <circle cx="128" cy="26" r="46" fill="rgba(255,255,255,0.14)"/>
+          <circle cx="128" cy="26" r="24" fill="rgba(255,255,255,0.18)"/>
+        </svg>`,
+        arcs: (accent) => `<svg class="genre-mix-art" viewBox="0 0 152 152" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <path d="M-20,120 Q56,40 172,96 L172,172 L-20,172 Z" fill="rgba(0,0,0,0.18)"/>
+          <path d="M-12,92 Q68,18 164,74" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="10" stroke-linecap="round"/>
+          <path d="M-12,118 Q68,46 164,102" fill="none" stroke="${accent}" stroke-opacity="0.38" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="126" cy="28" r="22" fill="rgba(255,255,255,0.14)"/>
+        </svg>`,
+        eq: (accent) => `<svg class="genre-mix-art" viewBox="0 0 152 152" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <rect x="82" y="16" width="12" height="92" rx="6" fill="rgba(255,255,255,0.15)"/>
+          <rect x="100" y="34" width="12" height="74" rx="6" fill="${accent}" fill-opacity="0.35"/>
+          <rect x="118" y="8" width="12" height="108" rx="6" fill="rgba(255,255,255,0.18)"/>
+          <rect x="136" y="48" width="12" height="60" rx="6" fill="rgba(255,255,255,0.12)"/>
+          <circle cx="24" cy="24" r="54" fill="rgba(255,255,255,0.08)"/>
+        </svg>`,
+        stripes: (accent) => `<svg class="genre-mix-art" viewBox="0 0 152 152" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <path d="M58,152 L134,0 L156,0 L80,152 Z" fill="rgba(255,255,255,0.12)"/>
+          <path d="M88,152 L164,0 L176,0 L100,152 Z" fill="${accent}" fill-opacity="0.32"/>
+          <path d="M18,152 L94,0 L108,0 L32,152 Z" fill="rgba(0,0,0,0.12)"/>
+        </svg>`,
+        prism: (accent) => `<svg class="genre-mix-art" viewBox="0 0 152 152" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <polygon points="118,6 168,56 118,106 68,56" fill="rgba(255,255,255,0.13)"/>
+          <polygon points="118,22 152,56 118,90 84,56" fill="none" stroke="${accent}" stroke-opacity="0.55" stroke-width="5"/>
+          <polygon points="20,98 62,140 20,182 -22,140" fill="rgba(0,0,0,0.18)"/>
+        </svg>`,
+        star: (accent) => `<svg class="genre-mix-art" viewBox="0 0 152 152" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <circle cx="122" cy="34" r="58" fill="${accent}" fill-opacity="0.24"/>
+          <path d="M122,4 L130,26 L152,34 L130,42 L122,64 L114,42 L92,34 L114,26 Z" fill="rgba(255,255,255,0.28)"/>
+          <circle cx="28" cy="128" r="34" fill="rgba(255,255,255,0.10)"/>
+        </svg>`,
+        wave: (accent) => `<svg class="genre-mix-art" viewBox="0 0 152 152" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <polyline points="-10,64 18,34 40,78 66,22 92,86 118,18 142,70 166,44" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+          <polyline points="-10,92 22,58 48,104 76,52 104,112 134,48 166,86" fill="none" stroke="${accent}" stroke-opacity="0.38" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+        </svg>`
+      };
+
+      const GENRE_MIX_CATALOG = [
+        {
+          id: 'mix_pagode',
+          name: 'Pagode',
+          subtitle: 'Thiaguinho, Exaltasamba, Ferrugem',
+          gradient: 'linear-gradient(140deg, #F97316 0%, #EA580C 48%, #9A1B47 100%)',
+          accent: '#FDE047',
+          pattern: 'vinyl',
+          icon: '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="2.8" fill="currentColor"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+          strictQuery: 'pagode sucesso',
+          artists: [
+            'Exaltasamba', 'Sorriso Maroto', 'Thiaguinho', 'Péricles', 'Ferrugem',
+            'Dilsinho', 'Mumuzinho', 'Menos É Mais', 'Turma do Pagode', 'Grupo Revelação',
+            'Pixote', 'Raça Negra', 'Belo', 'Alexandre Pires', 'Jeito Moleque',
+            'Bom Gosto', 'Vou pro Sereno', 'Clareou', 'Marvvila', 'Inimigos da HP',
+            'Samprazer', 'Rodriguinho', 'Chrigor', 'Netinho de Paula'
+          ]
+        },
+        {
+          id: 'mix_gospel',
+          name: 'Gospel',
+          subtitle: 'Fernandinho, Gabriela Rocha, Aline',
+          gradient: 'linear-gradient(140deg, #F59E0B 0%, #B45309 36%, #312E81 100%)',
+          accent: '#FEF08A',
+          pattern: 'rays',
+          icon: '<path d="M12 2l2.1 6.3L20.5 10l-6.4 1.7L12 18l-2.1-6.3L3.5 10l6.4-1.7L12 2z" fill="currentColor"/>',
+          strictQuery: 'gospel louvor adoração',
+          artists: [
+            'Aline Barros', 'Fernandinho', 'Gabriela Rocha', 'Anderson Freire', 'Bruna Karla',
+            'Cassiane', 'Diante do Trono', 'Morada', 'Casa Worship', 'Fhop Music',
+            'Isadora Pompeo', 'Gabriel Guedes', 'Davi Sacer', 'Thalles Roberto', 'Kemuel',
+            'Sarah Farias', 'Midian Lima', 'Eli Soares', 'Daniela Araújo', 'Juliano Son',
+            'Livres para Adorar', 'Nívea Soares', 'Trazendo a Arca', 'Hillsong Worship'
+          ]
+        },
+        {
+          id: 'mix_sertanejo',
+          name: 'Sertanejo',
+          subtitle: 'Jorge & Mateus, Marília, Henrique',
+          gradient: 'linear-gradient(140deg, #D97706 0%, #B45309 42%, #7F1D1D 100%)',
+          accent: '#FDBA74',
+          pattern: 'arcs',
+          icon: '<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z" fill="currentColor"/><path d="M19 10v2a7 7 0 0 1-14 0v-2" fill="none" stroke="currentColor" stroke-width="2"/><line x1="12" y1="19" x2="12" y2="22" stroke="currentColor" stroke-width="2"/>',
+          strictQuery: 'sertanejo sucesso',
+          artists: [
+            'Jorge & Mateus', 'Henrique & Juliano', 'Marília Mendonça', 'Gusttavo Lima', 'Zé Neto & Cristiano',
+            'Matheus & Kauan', 'Maiara & Maraisa', 'Luan Santana', 'Chitãozinho & Xororó', 'Zezé Di Camargo & Luciano',
+            'Bruno & Marrone', 'Victor & Leo', 'Ana Castela', 'Hugo & Guilherme', 'Guilherme & Benuto',
+            'Diego & Victor Hugo', 'Lauana Prado', 'Murilo Huff', 'Eduardo Costa', 'Cristiano Araújo',
+            'Marcos & Belutti', 'Israel & Rodolffo', 'Fernando & Sorocaba', 'Clayton & Romário'
+          ]
+        },
+        {
+          id: 'mix_funk',
+          name: 'Funk',
+          subtitle: 'MC Hariel, Kevinho, Dennis DJ',
+          gradient: 'linear-gradient(140deg, #EC4899 0%, #9333EA 52%, #31105E 100%)',
+          accent: '#F9A8D4',
+          pattern: 'eq',
+          icon: '<path d="M12 2c1.5 3.5 5 5.2 5 9.2A5 5 0 0 1 7 11.2c0-2 1-3.6 2-4.8.2 1.4 1.2 2.2 2 2.2-.3-2.5.4-4.8 1-6.6z" fill="currentColor"/>',
+          strictQuery: 'funk brasil',
+          artists: [
+            'MC Kevinho', 'MC Livinho', 'MC Hariel', 'MC Ryan SP', 'MC IG',
+            'MC Don Juan', 'MC Pedrinho', 'MC Daniel', 'MC Paiva', 'MC Davi',
+            'MC Lipi', 'MC Kevin', 'MC Daleste', 'MC Marks', 'Dennis DJ',
+            'Pedro Sampaio', 'Anitta', 'Ludmilla', 'DJ Marlboro', 'Bonde do Tigrão',
+            'MC Marcinho', 'Claudinho & Buchecha', 'MC Catra', 'MC Leozinho'
+          ]
+        },
+        {
+          id: 'mix_forro',
+          name: 'Forró',
+          subtitle: 'João Gomes, Tarcísio, Zé Vaqueiro',
+          gradient: 'linear-gradient(140deg, #FB7185 0%, #E11D48 48%, #7C2D12 100%)',
+          accent: '#FDE047',
+          pattern: 'stripes',
+          icon: '<circle cx="12" cy="12" r="4" fill="currentColor"/><path d="M12 2v3M12 19v3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M2 12h3M19 12h3M4.93 19.07l2.12-2.12M16.95 7.05l2.12-2.12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+          strictQuery: 'forró piseiro sucesso',
+          artists: [
+            'João Gomes', 'Tarcísio do Acordeon', 'Zé Vaqueiro', 'Mari Fernandez', 'Nattan',
+            'Xand Avião', 'Wesley Safadão', 'Calcinha Preta', 'Mastruz com Leite', 'Magníficos',
+            'Aviões do Forró', 'Limão com Mel', 'Falamansa', 'Luiz Gonzaga', 'Dominguinhos',
+            'Alceu Valença', 'Elba Ramalho', 'Solange Almeida', 'Dorgival Dantas', 'Henry Freitas',
+            'Eric Land', 'Vitor Fernandes', 'Iguinho & Lulinha', 'Léo Foguete'
+          ]
+        },
+        {
+          id: 'mix_rap',
+          name: 'Rap & Trap',
+          subtitle: 'Matuê, Racionais, Filipe Ret, Djonga',
+          gradient: 'linear-gradient(140deg, #10B981 0%, #0F766E 42%, #0F172A 100%)',
+          accent: '#5EEAD4',
+          pattern: 'prism',
+          icon: '<path d="M12 3l8 9-8 9-8-9 8-9z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/>',
+          strictQuery: 'rap trap nacional',
+          artists: [
+            "Racionais MC's", 'Matuê', 'Filipe Ret', 'Djonga', 'Baco Exu do Blues',
+            "BK'", 'Orochi', 'L7NNON', 'Veigh', 'Teto',
+            'Wiu', 'KayBlack', 'Poze do Rodo', 'TZ da Coronel', 'Emicida',
+            'Criolo', 'Sabotage', 'Mano Brown', 'Marcelo D2', 'Hungria Hip Hop',
+            'Tribo da Periferia', 'Borges', 'Chefin', 'Oruam'
+          ]
+        },
+        {
+          id: 'mix_samba',
+          name: 'Samba',
+          subtitle: 'Zeca Pagodinho, Arlindo, Alcione',
+          gradient: 'linear-gradient(140deg, #16A34A 0%, #15803D 44%, #854D0E 100%)',
+          accent: '#FACC15',
+          pattern: 'arcs',
+          icon: '<path d="M9 18V5l12-2v13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="6" cy="18" r="3" fill="currentColor"/><circle cx="18" cy="16" r="3" fill="currentColor"/>',
+          strictQuery: 'samba de raiz',
+          artists: [
+            'Zeca Pagodinho', 'Arlindo Cruz', 'Jorge Aragão', 'Martinho da Vila', 'Alcione',
+            'Beth Carvalho', 'Cartola', 'Paulinho da Viola', 'Fundo de Quintal', 'Diogo Nogueira',
+            'Clara Nunes', 'Bezerra da Silva', 'Dona Ivone Lara', 'Almir Guineto', 'Nelson Cavaquinho',
+            'Noel Rosa', 'Leci Brandão', 'Teresa Cristina', "Mart'nália", 'Roberto Ribeiro',
+            'Agepê', 'Demônios da Garoa', 'Sombrinha', 'Monarco'
+          ]
+        },
+        {
+          id: 'mix_pop',
+          name: 'Pop',
+          subtitle: 'Dua Lipa, The Weeknd, Bruno Mars',
+          gradient: 'linear-gradient(140deg, #06B6D4 0%, #6366F1 52%, #DB2777 100%)',
+          accent: '#A5F3FC',
+          pattern: 'star',
+          icon: '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="currentColor"/>',
+          strictQuery: 'pop hits',
+          artists: [
+            'Dua Lipa', 'The Weeknd', 'Bruno Mars', 'Taylor Swift', 'Ariana Grande',
+            'Billie Eilish', 'Justin Bieber', 'Rihanna', 'Lady Gaga', 'Ed Sheeran',
+            'Harry Styles', 'Olivia Rodrigo', 'Sabrina Carpenter', 'Miley Cyrus', 'Katy Perry',
+            'Sam Smith', 'Michael Jackson', 'Madonna', 'Beyoncé', 'Doja Cat',
+            'SZA', 'Tate McRae', 'Charli XCX', 'Maroon 5'
+          ]
+        },
+        {
+          id: 'mix_rock',
+          name: 'Rock',
+          subtitle: 'Queen, Legião, Linkin Park, AC/DC',
+          gradient: 'linear-gradient(140deg, #DC2626 0%, #991B1B 46%, #18181B 100%)',
+          accent: '#FCA5A5',
+          pattern: 'wave',
+          icon: '<path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z" fill="currentColor"/>',
+          strictQuery: 'rock classics',
+          artists: [
+            'Queen', 'Led Zeppelin', 'Pink Floyd', 'AC/DC', 'Metallica',
+            'Nirvana', "Guns N' Roses", 'Foo Fighters', 'Linkin Park', 'Red Hot Chili Peppers',
+            'Bon Jovi', 'Aerosmith', 'The Rolling Stones', 'The Beatles', 'U2',
+            'Green Day', 'Iron Maiden', 'System of a Down', 'Pearl Jam', 'Legião Urbana',
+            'Charlie Brown Jr', 'Barão Vermelho', 'Os Paralamas do Sucesso', 'Engenheiros do Hawaii'
+          ]
+        },
+        {
+          id: 'mix_eletronica',
+          name: 'Eletrônica',
+          subtitle: 'Alok, Vintage Culture, Avicii, Guetta',
+          gradient: 'linear-gradient(140deg, #0EA5E9 0%, #2563EB 46%, #1E1B4B 100%)',
+          accent: '#67E8F9',
+          pattern: 'eq',
+          icon: '<path d="M2 12h2l3-7 4 14 4-10 3 5 2-2h2" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>',
+          strictQuery: 'eletrônica edm',
+          artists: [
+            'Alok', 'Vintage Culture', 'David Guetta', 'Avicii', 'Calvin Harris',
+            'Tiësto', 'Martin Garrix', 'Swedish House Mafia', 'Daft Punk', 'Marshmello',
+            'Zedd', 'Kygo', 'Alan Walker', 'Fisher', 'Peggy Gou',
+            'Boris Brejcha', 'Disclosure', 'Flume', 'Rüfüs Du Sol', 'Lost Frequencies',
+            'Robin Schulz', 'Armin van Buuren', 'Deadmau5', 'Skrillex'
+          ]
+        },
+        {
+          id: 'mix_mpb',
+          name: 'MPB',
+          subtitle: 'Djavan, Marisa Monte, Caetano, Gil',
+          gradient: 'linear-gradient(140deg, #0D9488 0%, #0F766E 45%, #78350F 100%)',
+          accent: '#FDE68A',
+          pattern: 'vinyl',
+          icon: '<path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z" fill="currentColor"/>',
+          strictQuery: 'mpb clássicos',
+          artists: [
+            'Djavan', 'Marisa Monte', 'Caetano Veloso', 'Gilberto Gil', 'Chico Buarque',
+            'Elis Regina', 'Milton Nascimento', 'Gal Costa', 'Maria Bethânia', 'Tim Maia',
+            'Jorge Ben Jor', 'Seu Jorge', 'Vanessa da Mata', 'Ana Carolina', 'Nando Reis',
+            'Silva', 'Liniker', 'Gilsons', 'Melim', 'Anavitória',
+            'Tiago Iorc', 'Lenine', 'Adriana Calcanhotto', 'Ney Matogrosso'
+          ]
+        },
+        {
+          id: 'mix_reggae',
+          name: 'Reggae',
+          subtitle: 'Bob Marley, Natiruts, Maneva',
+          gradient: 'linear-gradient(140deg, #15803D 0%, #A16207 52%, #991B1B 100%)',
+          accent: '#FDE047',
+          pattern: 'rays',
+          icon: '<circle cx="12" cy="12" r="5" fill="currentColor"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+          strictQuery: 'reggae roots',
+          artists: [
+            'Bob Marley', 'Natiruts', 'Armandinho', 'Maneva', 'Planta & Raiz',
+            'Chimarruts', 'Cidade Negra', 'Edson Gomes', 'Tribo de Jah', 'Maskavo',
+            'O Rappa', 'Ponto de Equilíbrio', 'Mato Seco', 'Groundation', 'SOJA',
+            'Damian Marley', 'Peter Tosh', 'Jimmy Cliff', 'UB40', 'Alpha Blondy',
+            'Gregory Isaacs', 'Steel Pulse', 'Stick Figure', 'Rebelution'
+          ]
+        }
+      ];
+
+      window.GENRE_MIX_MAP = {};
+      GENRE_MIX_CATALOG.forEach(m => {
+        window.GENRE_MIX_MAP[m.id] = m;
+        if (typeof PLAYBACK_ORIGIN_NAMES === 'object' && PLAYBACK_ORIGIN_NAMES) {
+          PLAYBACK_ORIGIN_NAMES[m.id] = `100% ${m.name}`;
+        }
+      });
+
+      function renderGenreMixRow(shuffled = false) {
+        const row = document.getElementById('discoverGenreMixRow');
+        if (!row) return;
+        const list = shuffled ? [...GENRE_MIX_CATALOG].sort(() => 0.5 - Math.random()) : GENRE_MIX_CATALOG;
+        row.innerHTML = '';
+
+        list.forEach(mix => {
+          const artFn = ART_PATTERNS[mix.pattern] || ART_PATTERNS.vinyl;
+          const card = document.createElement('div');
+          card.className = 'genre-mix-card';
+          card.setAttribute('role', 'button');
+          card.setAttribute('tabindex', '0');
+          card.setAttribute('data-testid', `genre_mix_card_${mix.id}`);
+          card.setAttribute('aria-label', `Abrir mix 100% ${mix.name}`);
+
+          card.innerHTML = `
+            <div class="genre-mix-cover" style="background:${mix.gradient};">
+              ${artFn(mix.accent)}
+              <div class="genre-mix-top-row">
+                <span class="genre-mix-badge"><span class="genre-mix-badge-dot" style="background:${mix.accent};"></span>Mix</span>
+                <svg class="genre-mix-emblem" viewBox="0 0 24 24" aria-hidden="true">${mix.icon}</svg>
+              </div>
+              <div class="genre-mix-lockup">
+                <div class="genre-mix-pct">100<span>%</span></div>
+                <div class="genre-mix-label">${escapeHtml(mix.name)}</div>
+              </div>
+              <button type="button" class="genre-mix-play-btn" data-testid="genre_mix_play_${mix.id}" aria-label="Tocar 100% ${escapeHtml(mix.name)}">
+                <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+              </button>
+              <div class="genre-mix-bottom-bar" style="background:${mix.accent};"></div>
+            </div>
+            <p class="genre-mix-title">100% ${escapeHtml(mix.name)}</p>
+            <p class="genre-mix-sub">${escapeHtml(mix.subtitle)}</p>
+          `;
+
+          const playBtn = card.querySelector('.genre-mix-play-btn');
+          if (playBtn) {
+            playBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              if (typeof window.playGenreMixInstant === 'function') {
+                window.playGenreMixInstant(mix, playBtn);
+              }
+            });
+          }
+
+          card.addEventListener('click', () => {
+            if (typeof window.openGenreMixModal === 'function') {
+              window.openGenreMixModal(mix);
+            }
+          });
+          card.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              if (typeof window.openGenreMixModal === 'function') {
+                window.openGenreMixModal(mix);
+              }
+            }
+          });
+
+          row.appendChild(card);
+        });
+      }
+
+      const bootGenreMix = () => {
+        renderGenreMixRow(false);
+        const shuffleBtn = document.getElementById('refreshGenreMixRowBtn');
+        if (shuffleBtn && !shuffleBtn.dataset.bound) {
+          shuffleBtn.dataset.bound = '1';
+          shuffleBtn.addEventListener('click', () => {
+            renderGenreMixRow(true);
+            showToast('Mixes por gênero embaralhados!');
+          });
+        }
+      };
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', bootGenreMix);
+      } else {
+        bootGenreMix();
+      }
     })();
 
     /* =====================================================================
