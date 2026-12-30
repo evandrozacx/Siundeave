@@ -1508,6 +1508,13 @@
       touch-action: pan-y;
     }
 
+    body:has(#albumDetailModal.open) .bottom-player,
+    body:has(#playlistDetailModal.open) .bottom-player,
+    body:has(#topAlbumsModal.open) .bottom-player,
+    body:has(#genreDetailModal.open) .bottom-player {
+      bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    }
+
     .mini-progress-track {
       position: absolute;
       bottom: 0;
@@ -6367,7 +6374,8 @@
       display: flex;
       align-items: center;
       gap: 10px;
-      padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 10px 16px;
+      margin-bottom: -68px;
+      padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 10px 16px;
       background: transparent;
       transition: background 0.2s ease, border-color 0.2s ease;
     }
@@ -6403,7 +6411,7 @@
     }
     .album-hero-wrap {
       position: relative;
-      padding: 6px 20px 18px 20px;
+      padding: calc(14px + env(safe-area-inset-top, 0px)) 20px 18px 20px;
       text-align: center;
       background: radial-gradient(ellipse 100% 80% at 50% 10%, rgba(var(--album-ambient-r, 29), var(--album-ambient-g, 185), var(--album-ambient-b, 84), 0.36) 0%, rgba(11, 11, 15, 0) 75%);
     }
@@ -7355,6 +7363,7 @@
       display: flex;
       align-items: center;
       gap: 8px;
+      margin-bottom: -68px;
       padding: calc(10px + env(safe-area-inset-top, 0px)) 12px 10px 12px;
       background: transparent;
       transition: background 0.2s ease, border-color 0.2s ease;
@@ -7384,7 +7393,7 @@
     }
     .pl-hero-wrap {
       position: relative;
-      padding: 8px 20px 18px 20px;
+      padding: calc(14px + env(safe-area-inset-top, 0px)) 20px 18px 20px;
       text-align: center;
       background: radial-gradient(ellipse 100% 85% at 50% 10%, rgba(var(--pl-ambient-r, 29), var(--pl-ambient-g, 185), var(--pl-ambient-b, 84), 0.42) 0%, rgba(11, 11, 15, 0) 76%);
       transition: background 0.35s ease;
@@ -10141,7 +10150,7 @@
           <div class="top-playlists-header">
             <div>
               <h2 class="section-title" style="margin:0;">Top Playlists</h2>
-              <p class="top-playlists-subhead">Em destaque agora no YouTube Music</p>
+              <p class="top-playlists-subhead">Em destaque agora</p>
             </div>
             <button type="button" id="refreshTopPlaylistsBtn" data-testid="refresh_top_playlists_btn" class="discover-refresh-icon-btn" title="Atualizar Top Playlists" aria-label="Atualizar Top Playlists">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
@@ -10869,7 +10878,7 @@
       </button>
     </div>
 
-    <div id="albumTrackFilterWrap" style="display:none;max-width:640px;margin:0 auto;padding:0 16px 8px 16px;">
+    <div id="albumTrackFilterWrap" style="display:none;max-width:640px;margin:0 auto;padding:74px 16px 8px 16px;">
       <input type="search" id="albumTrackFilterInput" placeholder="Filtrar música neste álbum..." autocomplete="off" style="width:100%;padding:11px 14px;border-radius:12px;border:1px solid rgba(255,255,255,0.14);background:rgba(255,255,255,0.08);color:#FFFFFF;font-size:0.88rem;outline:none;box-sizing:border-box;">
     </div>
 
@@ -11187,7 +11196,7 @@
       </div>
     </div>
 
-    <div id="plTrackFilterWrap" style="display:none;max-width:640px;margin:0 auto;padding:0 16px 8px 16px;">
+    <div id="plTrackFilterWrap" style="display:none;max-width:640px;margin:0 auto;padding:74px 16px 8px 16px;">
       <input type="search" id="plTrackFilterInput" placeholder="Filtrar música nesta playlist..." autocomplete="off" style="width:100%;padding:11px 14px;border-radius:12px;border:1px solid rgba(255,255,255,0.14);background:rgba(255,255,255,0.08);color:#FFFFFF;font-size:0.88rem;outline:none;box-sizing:border-box;">
     </div>
 
@@ -16833,7 +16842,7 @@ const GENRE_ARTISTS = {
         const isVideoClip = !isYtMusicAudio && isYouTubeOfficialVideoClip(rawTitle, channelName, mvt);
         const albumName = String(item.album || '').trim();
         const versionTag = isYtMusicAudio
-          ? (albumName || '🎵 YouTube Music')
+          ? (albumName || 'Single')
           : detectYouTubeVersionCategory(rawTitle, channelName);
         const inferredGenre = inferGenreFromText(query, rawTitle, channelName);
 
@@ -16848,7 +16857,7 @@ const GENRE_ARTISTS = {
           versionCategory: versionTag,
           genre: inferredGenre,
           discoverGenre: inferredGenre,
-          source: isYtMusicAudio ? 'YouTube Music' : 'YouTube',
+          source: isYtMusicAudio ? 'Áudio Oficial' : 'Streaming',
           sourceKey: 'youtube',
           contentType: 'video',
           availabilityType: 'youtube',
@@ -16863,7 +16872,7 @@ const GENRE_ARTISTS = {
           relevanceRank: index,
           _rawOrderIdx: index,
           _fromYouTubeMusic: Boolean(item._fromYouTubeMusic),
-          format: isYtMusicAudio ? 'YouTube Music • Áudio' : 'Player Oficial YouTube',
+          format: isYtMusicAudio ? 'Áudio HD' : 'Streaming',
           size: durSecs > 0 ? formatTime(durSecs) : (isYtMusicAudio ? 'Música' : 'Vídeo'),
           seeders: 0,
           leechers: 0,
@@ -20703,7 +20712,7 @@ const GENRE_ARTISTS = {
           tags.push(`<span class="tag-pill" style="font-size:0.62rem;background:var(--accent-soft);color:var(--accent-cyan);border:1px solid var(--accent-border);font-weight:700;">${escapeHtml(fmtTag)}</span>`);
         } else if (isYouTubeVideo) {
           if (track.isYouTubeMusicAudio) {
-            tags.push(`<span class="tag-pill" style="font-size:0.62rem;background:rgba(29,185,84,0.14);color:#34D399;border:1px solid rgba(29,185,84,0.3);font-weight:700;">YouTube Music</span>`);
+            tags.push(`<span class="tag-pill" style="font-size:0.62rem;background:rgba(29,185,84,0.14);color:#34D399;border:1px solid rgba(29,185,84,0.3);font-weight:700;">Áudio HD</span>`);
           } else if (track.isYouTubeVideoClip) {
             tags.push(`<span class="tag-pill" style="font-size:0.62rem;background:rgba(255,255,255,0.06);color:var(--text-dim);border:1px solid rgba(255,255,255,0.08);font-weight:600;">Vídeo / Clipe</span>`);
           }
@@ -28146,28 +28155,235 @@ const GENRE_ARTISTS = {
         };
       }
 
+      window.generateGenreMixCoverDataUrl = function(titleText, subtitleText, gradientCss, accentColor, isPercentMix) {
+        try {
+          const cv = document.createElement('canvas');
+          cv.width = 600;
+          cv.height = 600;
+          const ctx = cv.getContext('2d');
+          if (!ctx) return '';
+
+          const hexMatches = String(gradientCss || '').match(/#[0-9a-fA-F]{3,8}/g) || [];
+          const c1 = hexMatches[0] || '#1DB954';
+          const c2 = hexMatches[1] || '#0F766E';
+          const c3 = hexMatches[2] || '#0B1320';
+          const accent = accentColor || '#FFFFFF';
+
+          const g = ctx.createLinearGradient(0, 0, 600, 600);
+          g.addColorStop(0, c1);
+          g.addColorStop(0.55, c2);
+          g.addColorStop(1, c3);
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, 600, 600);
+
+          // Soft ambient spotlight
+          const rad = ctx.createRadialGradient(460, 120, 20, 460, 120, 360);
+          rad.addColorStop(0, 'rgba(255,255,255,0.22)');
+          rad.addColorStop(1, 'rgba(255,255,255,0)');
+          ctx.fillStyle = rad;
+          ctx.fillRect(0, 0, 600, 600);
+
+          // Decorative vinyl rings
+          ctx.save();
+          ctx.strokeStyle = 'rgba(255,255,255,0.14)';
+          ctx.lineWidth = 2.5;
+          [140, 210, 285].forEach(r => {
+            ctx.beginPath();
+            ctx.arc(470, 140, r, 0, Math.PI * 2);
+            ctx.stroke();
+          });
+          ctx.restore();
+
+          // Dark lower scrim for crisp typography
+          const scrim = ctx.createLinearGradient(0, 180, 0, 600);
+          scrim.addColorStop(0, 'rgba(0,0,0,0)');
+          scrim.addColorStop(1, 'rgba(0,0,0,0.48)');
+          ctx.fillStyle = scrim;
+          ctx.fillRect(0, 180, 600, 420);
+
+          // Top pill badge
+          ctx.fillStyle = 'rgba(0,0,0,0.34)';
+          const bx = 42, by = 42, bw = 112, bh = 42, br = 21;
+          ctx.beginPath();
+          ctx.moveTo(bx + br, by);
+          ctx.arcTo(bx + bw, by, bx + bw, by + bh, br);
+          ctx.arcTo(bx + bw, by + bh, bx, by + bh, br);
+          ctx.arcTo(bx, by + bh, bx, by, br);
+          ctx.arcTo(bx, by, bx + bw, by, br);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.fillStyle = accent;
+          ctx.beginPath();
+          ctx.arc(bx + 24, by + 21, 7, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font = '800 20px system-ui, -apple-system, sans-serif';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(isPercentMix ? 'MIX' : 'GÊNERO', bx + 40, by + 22);
+
+          // Main title lockup
+          ctx.textBaseline = 'alphabetic';
+          if (isPercentMix) {
+            const cleanGenre = String(titleText || '').replace(/^100%\s*/i, '').trim() || 'Mix';
+            ctx.fillStyle = '#FFFFFF';
+            ctx.font = '900 132px system-ui, -apple-system, sans-serif';
+            ctx.fillText('100', 42, 412);
+            const w100 = ctx.measureText('100').width;
+            ctx.fillStyle = accent;
+            ctx.font = '900 76px system-ui, -apple-system, sans-serif';
+            ctx.fillText('%', 42 + w100 + 6, 386);
+
+            let nameFont = 64;
+            ctx.font = `900 ${nameFont}px system-ui, -apple-system, sans-serif`;
+            while (ctx.measureText(cleanGenre).width > 516 && nameFont > 38) {
+              nameFont -= 4;
+              ctx.font = `900 ${nameFont}px system-ui, -apple-system, sans-serif`;
+            }
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillText(cleanGenre, 42, 488);
+          } else {
+            const cleanTitle = String(titleText || 'Gênero').trim();
+            let titleFont = 76;
+            ctx.font = `900 ${titleFont}px system-ui, -apple-system, sans-serif`;
+            while (ctx.measureText(cleanTitle).width > 516 && titleFont > 42) {
+              titleFont -= 4;
+              ctx.font = `900 ${titleFont}px system-ui, -apple-system, sans-serif`;
+            }
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillText(cleanTitle, 42, 468);
+          }
+
+          if (subtitleText) {
+            ctx.fillStyle = 'rgba(255,255,255,0.82)';
+            ctx.font = '600 24px system-ui, -apple-system, sans-serif';
+            ctx.fillText(String(subtitleText).slice(0, 36), 44, 534);
+          }
+
+          // Bottom accent bar
+          ctx.fillStyle = accent;
+          ctx.fillRect(0, 584, 600, 16);
+
+          return cv.toDataURL('image/png');
+        } catch (_) {
+          return '';
+        }
+      };
+
+      window.fetchGenreMixTracksForAlbumModal = async function(genre, mixCfg, cardTitleText) {
+        const cleanTitle = cardTitleText || (mixCfg ? `100% ${mixCfg.name}` : 'Mix');
+        if (AppState.genreHasPlayed[genre] && Array.isArray(AppState.genreSavedPlaylists[genre]) && AppState.genreSavedPlaylists[genre].length > 0) {
+          const saved = AppState.genreSavedPlaylists[genre];
+          return {
+            title: cleanTitle,
+            artist: mixCfg ? mixCfg.name : cleanTitle,
+            subtitle: mixCfg ? `${mixCfg.name} • Mix exclusivo` : `${cleanTitle} • Seleção especial`,
+            secondSubtitle: `${saved.length} ${saved.length === 1 ? 'música' : 'músicas'}`,
+            tracks: saved.map((t, i) => ({
+              videoId: t.videoId || '',
+              title: t.title || `Faixa ${i + 1}`,
+              artist: t.artist || t.channelTitle || 'Artista',
+              coverUrl: t.coverUrl || t.thumbnailUrl || '',
+              duration: Number(t.duration) || 0,
+              durationText: Number(t.duration) > 0 ? formatTime(Number(t.duration)) : '',
+              trackNumber: i + 1
+            }))
+          };
+        }
+
+        const isColetaneaMode = AppState.youtubeFilterMode === 'coletanea';
+        const suffix = isColetaneaMode ? 'playlist mix' : '';
+        let queries = [];
+        let fallbackQuery = '';
+
+        if (mixCfg && Array.isArray(mixCfg.artists) && mixCfg.artists.length > 0) {
+          const purePool = [...mixCfg.artists].sort(() => 0.5 - Math.random()).slice(0, 5);
+          queries = purePool.map(a => `${a} ${suffix}`.trim()).filter(Boolean);
+          fallbackQuery = mixCfg.strictQuery || `${mixCfg.name} sucessos`;
+        } else {
+          const artists = getRandomArtistsForGenre(genre, 5);
+          const genreHint = GENRE_QUERY_HINTS[String(genre || '').toLowerCase()] || genre;
+          queries = [
+            artists[0] ? `${artists[0]} ${suffix}` : `${genreHint} ${suffix}`,
+            artists[1] ? `${artists[1]} ${suffix}` : '',
+            artists[2] ? `${artists[2]} ${suffix}` : '',
+            artists[3] ? `${artists[3]} ${suffix}` : '',
+            isColetaneaMode ? `${genreHint} coletânea mix` : `${genreHint}`
+          ].filter(Boolean);
+          fallbackQuery = isColetaneaMode ? `${genreHint} coletânea` : `${genreHint} música`;
+        }
+
+        const rawCollected = await fetchCuratedYouTubeMixFast(queries, fallbackQuery, null, {
+          skipSuffix: true,
+          maxWaitMs: 4200,
+          graceAfterEnoughMs: 750,
+          minGoodTracks: 28
+        });
+        const diverse = filterTracksForGenreDiversity(rawCollected, 50);
+        diverse.forEach(t => {
+          t.discoverGenre = genre;
+          t.genre = genre;
+          t.isVideo = true;
+          t.sourceKey = 'youtube';
+          t.availabilityType = 'youtube';
+          t.canPlayDirect = true;
+          t.format = 'Áudio HD';
+        });
+
+        AppState.currentModalGenre = genre;
+        AppState.currentModalTracks = diverse;
+        AppState.genreHasPlayed[genre] = true;
+        AppState.genreSavedPlaylists[genre] = diverse;
+
+        return {
+          title: cleanTitle,
+          artist: mixCfg ? mixCfg.name : cleanTitle,
+          subtitle: mixCfg ? `${mixCfg.name} • Mix exclusivo` : `${cleanTitle} • Seleção especial`,
+          secondSubtitle: `${diverse.length} ${diverse.length === 1 ? 'música' : 'músicas'}`,
+          tracks: diverse.map((t, i) => ({
+            videoId: t.videoId || '',
+            title: t.title || `Faixa ${i + 1}`,
+            artist: t.artist || t.channelTitle || 'Artista',
+            coverUrl: t.coverUrl || t.thumbnailUrl || '',
+            duration: Number(t.duration) || 0,
+            durationText: Number(t.duration) > 0 ? formatTime(Number(t.duration)) : '',
+            trackNumber: i + 1
+          }))
+        };
+      };
+
       window.openGenreMixModal = function(mixCfg) {
         if (!mixCfg || !mixCfg.id) return;
-        const prevGenre = AppState.currentModalGenre;
-        const genre = mixCfg.id;
-        if (prevGenre && prevGenre !== genre && !AppState.genreHasPlayed[prevGenre]) {
-          delete AppState.genreSavedPlaylists[prevGenre];
-          delete AppState.genreHasPlayed[prevGenre];
-        }
-        AppState.discoverGenre = genre;
-        AppState.currentModalGenre = genre;
+        AppState.discoverGenre = mixCfg.id;
+        AppState.currentModalGenre = mixCfg.id;
         const titleText = `100% ${mixCfg.name}`;
+        const coverUrl = typeof window.generateGenreMixCoverDataUrl === 'function'
+          ? window.generateGenreMixCoverDataUrl(titleText, mixCfg.subtitle || mixCfg.name, mixCfg.gradient, mixCfg.accent, true)
+          : '';
+        if (typeof window.openAlbumDetailModal === 'function') {
+          window.openAlbumDetailModal({
+            browseId: 'mix_' + mixCfg.id,
+            source: 'genre_mix',
+            genre: mixCfg.id,
+            mixCfg: mixCfg,
+            title: titleText,
+            artist: mixCfg.name,
+            subtitle: `${mixCfg.name} • Mix exclusivo`,
+            albumType: 'Mix',
+            isPlaylist: true,
+            isMix: true,
+            coverUrl
+          });
+          return;
+        }
         if (genreModalHeaderBanner) genreModalHeaderBanner.style.background = mixCfg.gradient;
         if (genreModalTitleText) genreModalTitleText.textContent = titleText;
         if (genreModal) {
-          genreModal.querySelectorAll('.pill-switch-btn').forEach(btn => {
-            if (btn.getAttribute('data-mode') === AppState.youtubeFilterMode) btn.classList.add('active');
-            else btn.classList.remove('active');
-          });
           genreModal.classList.add('open');
           genreModal.scrollTop = 0;
         }
-        loadGenreTracks(genre, titleText, false);
+        loadGenreTracks(mixCfg.id, titleText, false);
       };
 
       window.playGenreMixInstant = async function(mixCfg, btnEl) {
@@ -28203,7 +28419,7 @@ const GENRE_ARTISTS = {
             t.sourceKey = 'youtube';
             t.availabilityType = 'youtube';
             t.canPlayDirect = true;
-            t.format = 'YouTube Streaming';
+            t.format = 'Áudio HD';
           });
           tracks._originLabel = titleText;
           AppState.genreHasPlayed[mixCfg.id] = true;
@@ -28225,15 +28441,7 @@ const GENRE_ARTISTS = {
 
       document.querySelectorAll('.genre-tile-card').forEach(card => {
         card.onclick = async () => {
-          const prevGenre = AppState.currentModalGenre;
           const genre = card.getAttribute('data-genre') || 'brasil';
-
-          // Se saiu de um bloco anterior sem tocar nenhuma música, descarta o bloco anterior!
-          if (prevGenre && prevGenre !== genre && !AppState.genreHasPlayed[prevGenre]) {
-            delete AppState.genreSavedPlaylists[prevGenre];
-            delete AppState.genreHasPlayed[prevGenre];
-          }
-
           document.querySelectorAll('.genre-tile-card').forEach(c => c.classList.remove('active'));
           card.classList.add('active');
           AppState.discoverGenre = genre;
@@ -28241,21 +28449,34 @@ const GENRE_ARTISTS = {
 
           const cardBg = card.style.background || 'linear-gradient(135deg, #1DB954 0%, #10B981 100%)';
           const cardTitleText = card.querySelector('.genre-tile-title') ? card.querySelector('.genre-tile-title').textContent.trim() : 'Gênero Musical';
+          const mixCfg = (window.GENRE_MIX_MAP && window.GENRE_MIX_MAP[genre]) || null;
+          const coverUrl = typeof window.generateGenreMixCoverDataUrl === 'function'
+            ? window.generateGenreMixCoverDataUrl(cardTitleText, 'Seleção em alta', cardBg, '#FFFFFF', false)
+            : '';
+
+          if (typeof window.openAlbumDetailModal === 'function') {
+            window.openAlbumDetailModal({
+              browseId: 'genre_' + genre,
+              source: 'genre_mix',
+              genre: genre,
+              mixCfg: mixCfg,
+              title: cardTitleText,
+              artist: cardTitleText,
+              subtitle: `${cardTitleText} • Seleção especial`,
+              albumType: 'Playlist',
+              isPlaylist: true,
+              isMix: true,
+              coverUrl
+            });
+            return;
+          }
 
           if (genreModalHeaderBanner) genreModalHeaderBanner.style.background = cardBg;
           if (genreModalTitleText) genreModalTitleText.textContent = cardTitleText;
           if (genreModal) {
-            genreModal.querySelectorAll('.pill-switch-btn').forEach(btn => {
-              if (btn.getAttribute('data-mode') === AppState.youtubeFilterMode) {
-                btn.classList.add('active');
-              } else {
-                btn.classList.remove('active');
-              }
-            });
             genreModal.classList.add('open');
             genreModal.scrollTop = 0;
           }
-
           loadGenreTracks(genre, cardTitleText, false);
         };
       });
@@ -29039,16 +29260,31 @@ const GENRE_ARTISTS = {
         if (albumFilterWrap) albumFilterWrap.style.display = 'none';
         if (albumFilterInput) albumFilterInput.value = '';
         if (albumTopBar) albumTopBar.classList.remove('scrolled');
-        const isPlaylistView = Boolean(albumStub.isPlaylist || String(albumStub.albumType || '').toLowerCase() === 'playlist' || String(albumStub.browseId || '').startsWith('VL'));
-        const defaultTypeLabel = isPlaylistView ? 'Playlist' : 'Álbum';
+        const isMixView = Boolean(albumStub.isMix || albumStub.source === 'genre_mix');
+        const isPlaylistView = Boolean(isMixView || albumStub.isPlaylist || String(albumStub.albumType || '').toLowerCase() === 'playlist' || String(albumStub.browseId || '').startsWith('VL'));
+        const defaultTypeLabel = isMixView ? 'Mix' : (isPlaylistView ? 'Playlist' : 'Álbum');
+        const cleanYtBrand = (str) => String(str || '')
+          .replace(/\byoutube music\b/gi, '')
+          .replace(/\s*•\s*•\s*/g, ' • ')
+          .replace(/^[\s•·-]+|[\s•·-]+$/g, '')
+          .trim();
+
         if (albumStickyTitle) {
           albumStickyTitle.textContent = albumStub.title || defaultTypeLabel;
           albumStickyTitle.style.opacity = '0';
         }
         if (albumHeroTitle) albumHeroTitle.textContent = albumStub.title || defaultTypeLabel;
-        const stubSub = albumStub.subtitle || [albumStub.artist, albumStub.albumType || defaultTypeLabel, albumStub.year].filter(Boolean).join(' • ');
-        if (albumHeroSubtitle) albumHeroSubtitle.textContent = stubSub || albumStub.artist || '';
+        const stubSubRaw = albumStub.subtitle || [albumStub.artist, albumStub.albumType || defaultTypeLabel, albumStub.year].filter(Boolean).join(' • ');
+        const stubSub = cleanYtBrand(stubSubRaw);
+        if (albumHeroSubtitle) albumHeroSubtitle.textContent = stubSub || cleanYtBrand(albumStub.artist) || '';
         if (albumHeroStats) albumHeroStats.textContent = '';
+
+        const loadingTextEl = albumDetailLoading ? albumDetailLoading.querySelector('p') : null;
+        if (loadingTextEl) {
+          loadingTextEl.textContent = isMixView
+            ? 'Montando faixas do mix...'
+            : (isPlaylistView ? 'Carregando faixas da playlist...' : 'Carregando faixas do álbum...');
+        }
 
         if (albumHeroCoverImg && albumHeroCoverPlaceholder) {
           if (albumStub.coverUrl) {
@@ -29063,6 +29299,9 @@ const GENRE_ARTISTS = {
           }
         }
 
+        const followBtnPre = document.getElementById('albumFollowArtistBtn');
+        if (followBtnPre && isPlaylistView) followBtnPre.style.display = 'none';
+
         AppState.currentAlbumDetail = { ...albumStub };
         AppState.currentAlbumTracks = [];
         updateAlbumFavButtonState();
@@ -29071,10 +29310,15 @@ const GENRE_ARTISTS = {
 
         albumModal.classList.add('open');
         albumModal.scrollTop = 0;
+        requestAnimationFrame(() => { if (albumModal) albumModal.scrollTop = 0; });
         if (typeof window.scheduleTvFocusRefresh === 'function') window.scheduleTvFocusRefresh();
 
         let detail = null;
-        if (albumStub.source === 'itunes' && albumStub.collectionId) {
+        if (albumStub.source === 'genre_mix' && typeof window.fetchGenreMixTracksForAlbumModal === 'function') {
+          try {
+            detail = await window.fetchGenreMixTracksForAlbumModal(albumStub.genre, albumStub.mixCfg, albumStub.title);
+          } catch (_) {}
+        } else if (albumStub.source === 'itunes' && albumStub.collectionId) {
           try {
             const itData = await fetchJsonSafe(
               `https://itunes.apple.com/lookup?id=${encodeURIComponent(albumStub.collectionId)}&entity=song&country=BR`,
@@ -29115,19 +29359,21 @@ const GENRE_ARTISTS = {
 
         if (!detail || !Array.isArray(detail.tracks) || detail.tracks.length === 0) {
           if (albumTracksList) {
-            albumTracksList.innerHTML = `<p style="font-size:0.86rem;color:var(--text-muted);text-align:center;padding:28px 16px;">Não foi possível carregar as faixas ${isPlaylistView ? 'desta playlist' : 'deste álbum'} no momento.</p>`;
+            albumTracksList.innerHTML = `<p style="font-size:0.86rem;color:var(--text-muted);text-align:center;padding:28px 16px;">Não foi possível carregar as faixas ${isMixView ? 'deste mix' : (isPlaylistView ? 'desta playlist' : 'deste álbum')} no momento.</p>`;
           }
           return;
         }
 
         const finalTitle = detail.title || albumStub.title || defaultTypeLabel;
-        const finalArtist = detail.artist || albumStub.artist || (isPlaylistView ? 'YouTube Music' : 'Artista');
+        const rawArtist = detail.artist || albumStub.artist || (isPlaylistView ? 'SoundWave' : 'Artista');
+        const finalArtist = cleanYtBrand(rawArtist) || (isPlaylistView ? 'SoundWave' : 'Artista');
         const finalCover = detail.coverUrl || albumStub.coverUrl || '';
-        const fullSubtitle = isPlaylistView
-          ? (detail.subtitle || albumStub.subtitle || `Playlist • ${finalArtist}`)
+        const rawDetailSub = isPlaylistView
+          ? (detail.subtitle || albumStub.subtitle || `${defaultTypeLabel} • ${finalArtist}`)
           : (detail.subtitle
               ? `${finalArtist} • ${detail.subtitle}`
               : [finalArtist, albumStub.albumType || 'Álbum', detail.year || albumStub.year].filter(Boolean).join(' • '));
+        const fullSubtitle = cleanYtBrand(rawDetailSub) || `${defaultTypeLabel} • ${finalArtist}`;
 
         const mappedTracks = detail.tracks.map((t, idx) => ({
           id: t.videoId ? `yt_${t.videoId}` : `rel_${albumStub.collectionId || albumStub.browseId}_${idx}`,
@@ -29138,7 +29384,7 @@ const GENRE_ARTISTS = {
           channelTitle: t.artist || finalArtist,
           album: finalTitle,
           coverUrl: t.coverUrl || finalCover || (t.videoId ? `https://i.ytimg.com/vi/${t.videoId}/hqdefault.jpg` : ''),
-          source: t.needsYtResolve ? 'Lançamento' : 'YouTube Music',
+          source: t.needsYtResolve ? 'Lançamento' : 'SoundWave',
           sourceKey: 'youtube',
           contentType: 'video',
           availabilityType: 'youtube',
@@ -29147,7 +29393,7 @@ const GENRE_ARTISTS = {
           isVideo: true,
           isPreview: false,
           isTorrent: false,
-          format: t.needsYtResolve ? 'YouTube (Automático)' : 'YouTube Music',
+          format: t.needsYtResolve ? 'Automático' : 'Áudio HD',
           size: t.durationText || (t.duration > 0 ? formatTime(t.duration) : 'Música'),
           seeders: 0,
           leechers: 0,
@@ -29286,20 +29532,21 @@ const GENRE_ARTISTS = {
           if (!Array.isArray(AppState.playlists)) AppState.playlists = [];
           const plId = 'album_pl_' + det.browseId;
           const existing = AppState.playlists.find(p => p && p.id === plId);
+          const typeLbl = det.isMix ? 'Mix' : (det.isPlaylist ? 'Playlist' : 'Álbum');
           if (existing) {
             existing.tracks = tracks.map(t => ({ ...t }));
             existing.name = det.title || existing.name;
-            existing.desc = `${det.artist || 'Artista'} • Álbum`;
+            existing.desc = `${det.artist || 'SoundWave'} • ${typeLbl}`;
             showToast(`💾 Playlist "${existing.name}" atualizada!`);
           } else {
             AppState.playlists.unshift({
               id: plId,
-              name: det.title || 'Álbum',
-              desc: `${det.artist || 'Artista'} • Álbum`,
+              name: det.title || typeLbl,
+              desc: `${det.artist || 'SoundWave'} • ${typeLbl}`,
               createdAt: Date.now(),
               tracks: tracks.map(t => ({ ...t }))
             });
-            showToast(`💾 Álbum salvo em Playlists!`);
+            showToast(`💾 ${typeLbl} salvo em Playlists!`);
           }
           saveHistoryToStorage();
           if (typeof updatePlaylistCountBadges === 'function') updatePlaylistCountBadges();
@@ -32919,6 +33166,8 @@ const GENRE_ARTISTS = {
         renderHero(pl);
         renderTracksList(pl);
         modal.classList.add('open');
+        modal.scrollTop = 0;
+        requestAnimationFrame(() => { if (modal) modal.scrollTop = 0; });
         if (!pl.isSystemPlaylist) {
           loadPlaylistRecommendations(pl, false);
         } else {
@@ -34193,7 +34442,7 @@ const GENRE_ARTISTS = {
        EM ALTA — TOP MÚSICAS EM ALTA AGORA (LAYOUT IDÊNTICO A RECOMENDADO)
        ===================================================================== */
     (function initTrendingNowShelf() {
-      const CACHE_KEY = 'soundwave_trending_now_ytm_v2';
+      const CACHE_KEY = 'soundwave_trending_now_v3';
       const CACHE_TTL_MS = 30 * 60 * 1000;
       let trendingTracks = [];
       let isLoading = false;
@@ -34396,7 +34645,7 @@ const GENRE_ARTISTS = {
                     id: `yt_${vid}`,
                     videoId: vid,
                     title,
-                    artist: String(item.artist || item.channelTitle || 'YouTube Music').trim(),
+                    artist: String(item.artist || item.channelTitle || 'Artista').trim(),
                     coverUrl: String(item.coverUrl || item.thumbnailUrl || '').trim(),
                     thumbnailUrl: String(item.thumbnailUrl || item.coverUrl || '').trim(),
                     audioUrl: `https://soundwave.app/yt_embed?v=${encodeURIComponent(vid)}`,
@@ -34404,10 +34653,10 @@ const GENRE_ARTISTS = {
                     needsYtResolve: false,
                     isVideo: true,
                     sourceKey: 'youtube',
-                    source: 'YouTube Music Charts BR',
+                    source: 'Em alta',
                     availabilityType: 'youtube',
                     canPlayDirect: true,
-                    format: 'YouTube Music',
+                    format: 'Áudio HD',
                     musicVideoType: String(item.musicVideoType || ''),
                     isAudioTrack: Boolean(item.isAudioTrack)
                   });
@@ -34417,7 +34666,7 @@ const GENRE_ARTISTS = {
           } catch (_) {}
         }
 
-        // 2. Fallback no YouTube Music (caso bridge não esteja disponível ou rede oscile)
+        // 2. Fallback de busca em alta (caso bridge não esteja disponível ou rede oscile)
         if (collected.length === 0 && typeof searchProviderYouTube === 'function') {
           try {
             const ytList = await searchProviderYouTube('top brasil mais tocadas', null, { skipSuffix: true, timeoutMs: 6500 });
@@ -34430,7 +34679,7 @@ const GENRE_ARTISTS = {
                     sourceKey: 'youtube',
                     availabilityType: 'youtube',
                     canPlayDirect: true,
-                    format: 'YouTube Music'
+                    format: 'Áudio HD'
                   });
                 }
               });
@@ -34438,7 +34687,7 @@ const GENRE_ARTISTS = {
           } catch (_) {}
         }
 
-        // 3. Último fallback (ex.: preview no navegador sem bridge Android): Apple Music BR RSS
+        // 3. Último fallback (ex.: preview no navegador sem bridge Android)
         if (collected.length === 0 && typeof fetchJsonSafe === 'function') {
           try {
             const itunesData = await fetchJsonSafe('https://itunes.apple.com/br/rss/topsongs/limit=24/json', null, 6800, true);
@@ -34462,7 +34711,7 @@ const GENRE_ARTISTS = {
                   source: 'Em alta',
                   availabilityType: 'youtube',
                   canPlayDirect: true,
-                  format: 'YouTube Music'
+                  format: 'Áudio HD'
                 });
               }
             });
@@ -34500,8 +34749,9 @@ const GENRE_ARTISTS = {
        TOP PLAYLISTS — PLAYLISTS EM DESTAQUE DO YOUTUBE MUSIC BRASIL
        ===================================================================== */
     (function initTopPlaylistsShelf() {
-      const CACHE_KEY = 'soundwave_top_playlists_ytm_v1';
+      const CACHE_KEY = 'soundwave_top_playlists_v2';
       const CACHE_TTL_MS = 30 * 60 * 1000;
+      const stripYtBrand = (s) => String(s || '').replace(/\byoutube music\b/gi, '').replace(/\s*•\s*•\s*/g, ' • ').replace(/^[\s•·-]+|[\s•·-]+$/g, '').trim();
       let playlists = [];
       let isLoading = false;
 
@@ -34566,7 +34816,8 @@ const GENRE_ARTISTS = {
           card.setAttribute('aria-label', `Abrir playlist ${pl.title}`);
 
           const badgeLabel = idx < 3 ? `#${idx + 1}` : (pl.isOfficial ? 'Top' : '');
-          const subText = pl.artist || 'YouTube Music';
+          const cleanArtist = stripYtBrand(pl.artist) || 'Playlist em destaque';
+          const cleanSub = stripYtBrand(pl.subtitle) || `Playlist • ${cleanArtist}`;
 
           card.innerHTML = `
             <div class="top-playlist-cover-wrap">
@@ -34580,7 +34831,7 @@ const GENRE_ARTISTS = {
               </span>
             </div>
             <div class="top-playlist-title">${escapeHtml(pl.title)}</div>
-            <div class="top-playlist-sub">${escapeHtml(subText)}</div>
+            <div class="top-playlist-sub">${escapeHtml(cleanArtist)}</div>
           `;
 
           const openPlaylist = () => {
@@ -34589,8 +34840,8 @@ const GENRE_ARTISTS = {
                 browseId: pl.browseId,
                 playlistId: pl.playlistId || '',
                 title: pl.title,
-                artist: pl.artist || 'YouTube Music',
-                subtitle: pl.subtitle || `Playlist • ${pl.artist || 'YouTube Music'}`,
+                artist: cleanArtist,
+                subtitle: cleanSub,
                 albumType: 'Playlist',
                 isPlaylist: true,
                 coverUrl: pl.coverUrl || ''

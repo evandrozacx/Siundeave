@@ -3841,15 +3841,15 @@ class MainActivity : ComponentActivity() {
       return JSONObject().apply {
         put("videoId", videoId)
         put("title", title)
-        put("channelTitle", artist.ifEmpty { "YouTube Music" })
-        put("artist", artist.ifEmpty { "YouTube Music" })
+        put("channelTitle", artist.ifEmpty { "Artista" })
+        put("artist", artist.ifEmpty { "Artista" })
         put("thumbnailUrl", thumbUrl)
         put("coverUrl", thumbUrl)
         put("duration", durSecs)
         put("rank", rankNum)
         put("musicVideoType", videoType)
         put("isAudioTrack", isAtv || videoType.isEmpty())
-        put("source", "YouTube Music Charts BR")
+        put("source", "Em alta")
       }
     }
 
@@ -4054,25 +4054,31 @@ class MainActivity : ComponentActivity() {
       val coverUrl = pickBestInnerTubeThumbUrl(thumbs)
       if (coverUrl.isEmpty()) return null
 
-      var artistLabel = "YouTube Music"
+      val subtitleLower = subtitle.lowercase()
+      val isOfficial = rawPid.startsWith("RDCLAK") || subtitleLower.contains("youtube music")
+      var artistLabel = "Playlist em destaque"
       if (subtitle.isNotEmpty()) {
         val parts = subtitle.split("•").map { it.trim() }.filter { p ->
           val pl = p.lowercase()
-          p.isNotEmpty() && pl != "playlist" && !pl.contains("visualiza") && !pl.contains("views") &&
+          p.isNotEmpty() && pl != "playlist" && !pl.contains("youtube music") &&
+              !pl.contains("visualiza") && !pl.contains("views") &&
               !pl.contains("faixa") && !pl.contains("música") && !pl.contains("song")
         }
         if (parts.isNotEmpty()) {
           artistLabel = parts.first().take(42)
         }
       }
+      val cleanSubtitle = subtitle
+          .replace(Regex("(?i)\\byoutube music\\b"), "")
+          .replace(Regex("\\s*•\\s*•\\s*"), " • ")
+          .trim(' ', '•', '·', '-')
 
-      val isOfficial = rawPid.startsWith("RDCLAK") || artistLabel.lowercase().contains("youtube music")
       return JSONObject().apply {
         put("browseId", browseId)
         put("playlistId", rawPid)
         put("title", title)
         put("artist", artistLabel)
-        put("subtitle", subtitle.ifEmpty { "Playlist • YouTube Music" })
+        put("subtitle", cleanSubtitle.ifEmpty { if (isOfficial) "Playlist oficial" else "Playlist em destaque" })
         put("albumType", "Playlist")
         put("isPlaylist", true)
         put("isOfficial", isOfficial)
@@ -4136,12 +4142,12 @@ class MainActivity : ComponentActivity() {
         try {
           // 1. Playlists oficiais em alta dos Charts Brasil (Top 100 Brasil, Em alta, etc.)
           val chartsRoot = postYouTubeMusicInnerTube("browse", JSONObject().apply { put("browseId", "FEmusic_charts") })
-          collectFromRoot(chartsRoot, "YouTube Music Charts BR", listOf("álbun", "albun", "album", "artista", "artist"))
+          collectFromRoot(chartsRoot, "Charts BR", listOf("álbun", "albun", "album", "artista", "artist"))
 
-          // 2. Playlists editoriais em destaque da página inicial do YouTube Music Brasil
+          // 2. Playlists editoriais em destaque da página inicial do Brasil
           if (outArr.length() < 16) {
             val homeRoot = postYouTubeMusicInnerTube("browse", JSONObject().apply { put("browseId", "FEmusic_home") })
-            collectFromRoot(homeRoot, "YouTube Music Brasil", listOf("álbun", "albun", "album", "vídeo", "video", "podcast", "episódio"))
+            collectFromRoot(homeRoot, "Em destaque", listOf("álbun", "albun", "album", "vídeo", "video", "podcast", "episódio"))
           }
 
           // 3. Busca filtrada por playlists em destaque no Brasil caso ainda falte volume
@@ -4160,7 +4166,7 @@ class MainActivity : ComponentActivity() {
                 findMusicObjectsByKey(searchRoot, "musicResponsiveListItemRenderer", listItems)
                 for (tr in listItems) {
                   if (outArr.length() >= 20) break
-                  addPlaylist(parseYouTubeMusicPlaylistItem(tr, "YouTube Music Brasil", outArr.length() + 1))
+                  addPlaylist(parseYouTubeMusicPlaylistItem(tr, "Em destaque", outArr.length() + 1))
                 }
               }
             }
@@ -4352,14 +4358,14 @@ class MainActivity : ComponentActivity() {
             outArr.put(JSONObject().apply {
               put("videoId", videoId)
               put("title", title)
-              put("channelTitle", artist.ifEmpty { "YouTube Music" })
-              put("artist", artist.ifEmpty { "YouTube Music" })
+              put("channelTitle", artist.ifEmpty { "Artista" })
+              put("artist", artist.ifEmpty { "Artista" })
               put("album", album)
               put("thumbnailUrl", thumbUrl)
               put("duration", durSecs)
               put("musicVideoType", videoType)
               put("isAudioTrack", isAtv || videoType.isEmpty())
-              put("source", "YouTube Music")
+              put("source", "SoundWave")
             })
           }
         }

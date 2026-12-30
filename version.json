@@ -1,8 +1,8 @@
 {
-  "versionCode": 38,
-  "versionName": "1.7.7",
-  "releaseName": "SoundWave v1.7.7",
+  "versionCode": 39,
+  "versionName": "1.7.8",
+  "releaseName": "SoundWave v1.7.8",
   "releaseDate": "2026-12-30",
-  "changelog": "• Nova seção Top Playlists logo após Mix dos seus artistas na aba Descobrir\n• Playlists oficiais e em destaque puxadas direto do YouTube Music Brasil (Charts + Home)\n• Ao abrir qualquer playlist, cada faixa exibe sua própria capa e toca imediatamente\n• Cache de 30 minutos com botão para atualizar quando quiser",
+  "changelog": "• Mix por Gênero e Explorar por Gênero agora abrem exatamente no mesmo layout dos álbuns (capa quadrada com brilho ambiente, Reproduzir, Aleatório, Favoritar, Salvar Playlist, Compartilhar e lista numerada)\n• Removida a exibição do nome \"YouTube Music\" em playlists, mix, em alta e detalhes\n• Corrigido o espaçamento superior nas telas de Álbum e Playlist (agora abrem bem no topo com gradiente até a borda superior)\n• Mini-player posicionado rente à borda inferior quando uma tela de Álbum ou Playlist está aberta",
   "apkName": "soundwave-pwa/soundwave.apk"
 }
