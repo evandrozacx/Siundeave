@@ -1,8 +1,8 @@
 {
-  "versionCode": 45,
-  "versionName": "1.7.14",
-  "releaseName": "SoundWave v1.7.14",
+  "versionCode": 46,
+  "versionName": "1.7.15",
+  "releaseName": "SoundWave v1.7.15",
   "releaseDate": "2026-12-31",
-  "changelog": "• Invertida a posição das fileiras Novidades da semana e Top Playlists Mundiais na aba Descobrir",
+  "changelog": "• Nova seção Não sai do seu fone logo abaixo de Top Playlists na aba Descobrir\n• Mostra suas músicas mais ouvidas no mesmo layout paginado de Recomendado, com histórico salvo e contador de reproduções",
   "apkName": "soundwave-pwa/soundwave.apk"
 }
