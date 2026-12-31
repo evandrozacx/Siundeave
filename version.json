@@ -1,8 +1,8 @@
 {
-  "versionCode": 47,
-  "versionName": "1.7.16",
-  "releaseName": "SoundWave v1.7.16",
+  "versionCode": 48,
+  "versionName": "1.7.17",
+  "releaseName": "SoundWave v1.7.17",
   "releaseDate": "2026-12-31",
-  "changelog": "• Correção do erro ForegroundServiceDidNotStartInTimeException (Xiaomi/MIUI e Android 12+)\n• Menor uso de memória/GPU na renderização da tela Descobrir e rolagem mais fluida\n• Capas otimizadas (decodificação assíncrona, tamanhos mais leves e menos disputa de rede ao abrir o app)",
+  "changelog": "• Remoção dos botões de filtro nas seções de lançamentos conforme solicitado",
   "apkName": "soundwave-pwa/soundwave.apk"
 }

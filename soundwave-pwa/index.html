@@ -10258,11 +10258,6 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
             </button>
           </div>
-          <div class="new-release-filter-row" id="weeklyReleasesFilterRow">
-            <button type="button" class="new-release-filter-chip active" data-wrfilter="all" data-testid="wr_filter_all">Todos</button>
-            <button type="button" class="new-release-filter-chip" data-wrfilter="Brasil" data-testid="wr_filter_br">Brasil</button>
-            <button type="button" class="new-release-filter-chip" data-wrfilter="Mundial" data-testid="wr_filter_global">Mundial</button>
-          </div>
           <div id="discoverWeeklyReleasesRow" class="new-releases-strip"></div>
         </div>
 
@@ -10275,11 +10270,6 @@
             <button type="button" id="refreshNewReleasesBtn" data-testid="refresh_new_releases_btn" class="discover-refresh-icon-btn" title="Atualizar lançamentos" aria-label="Atualizar lançamentos">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
             </button>
-          </div>
-          <div class="new-release-filter-row" id="newReleasesFilterRow">
-            <button type="button" class="new-release-filter-chip active" data-nrfilter="all" data-testid="nr_filter_all">Todos</button>
-            <button type="button" class="new-release-filter-chip" data-nrfilter="single" data-testid="nr_filter_singles">Singles</button>
-            <button type="button" class="new-release-filter-chip" data-nrfilter="album" data-testid="nr_filter_albums">Álbuns</button>
           </div>
           <div id="discoverNewReleasesRow" class="new-releases-strip"></div>
         </div>
@@ -32874,17 +32864,7 @@ const GENRE_ARTISTS = {
           loadNewReleasesForFavorites(true, false);
         });
       }
-      const nrFilterRow = document.getElementById('newReleasesFilterRow');
-      if (nrFilterRow && !nrFilterRow.dataset.bound) {
-        nrFilterRow.dataset.bound = '1';
-        nrFilterRow.querySelectorAll('.new-release-filter-chip').forEach(chip => {
-          chip.addEventListener('click', () => {
-            activeNewReleaseFilter = chip.getAttribute('data-nrfilter') || 'all';
-            nrFilterRow.querySelectorAll('.new-release-filter-chip').forEach(c => c.classList.toggle('active', c === chip));
-            renderNewReleasesShelf();
-          });
-        });
-      }
+
       if (albumFollowBtn) {
         albumFollowBtn.addEventListener('click', () => {
           const det = AppState.currentAlbumDetail;
@@ -35551,17 +35531,7 @@ const GENRE_ARTISTS = {
                 fetchList(true);
               });
             }
-            const filterRow = document.getElementById('weeklyReleasesFilterRow');
-            if (filterRow && !filterRow.dataset.bound) {
-              filterRow.dataset.bound = '1';
-              filterRow.querySelectorAll('.new-release-filter-chip').forEach(chip => {
-                chip.addEventListener('click', () => {
-                  activeRegionFilter = chip.getAttribute('data-wrfilter') || 'all';
-                  filterRow.querySelectorAll('.new-release-filter-chip').forEach(c => c.classList.toggle('active', c === chip));
-                  render();
-                });
-              });
-            }
+
             fetchList(false);
           }
         };
