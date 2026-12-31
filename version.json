@@ -1,8 +1,8 @@
 {
-  "versionCode": 43,
-  "versionName": "1.7.12",
-  "releaseName": "SoundWave v1.7.12",
-  "releaseDate": "2026-12-30",
-  "changelog": "• Restaurada a fileira Seus Artistas Favoritos exatamente como estava no topo da aba Descobrir\n• Removido o card verde Mix dos seus artistas para liberar mais espaço\n• Mantida a busca na barra inferior (lupa), barra mais compacta, mini player mais embaixo e barra de progresso no topo",
+  "versionCode": 44,
+  "versionName": "1.7.13",
+  "releaseName": "SoundWave v1.7.13",
+  "releaseDate": "2026-12-31",
+  "changelog": "• Novos lançamentos para você agora busca TODOS os seus artistas favoritos (sem limite de 16), em lotes paralelos rápidos\n• Filtro rigoroso contra coletâneas falsas (ex.: As Melhores, Verão, Churrasco, Vários Artistas), incluindo feats oficiais, selo de novidade/data e filtros Todos/Singles/Álbuns\n• Nova fileira Novidades da semana aberta (Brasil e Mundial) para descobrir lançamentos e artistas novos mesmo fora dos seus favoritos",
   "apkName": "soundwave-pwa/soundwave.apk"
 }

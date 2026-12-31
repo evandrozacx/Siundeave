@@ -434,6 +434,7 @@ class MainActivity : ComponentActivity() {
   private val ytTopAlbumsCache = ConcurrentHashMap<String, Pair<Long, String>>()
   private val ytChartsSongsCache = ConcurrentHashMap<String, Pair<Long, String>>()
   private val ytTopPlaylistsCache = ConcurrentHashMap<String, Pair<Long, String>>()
+  private val ytWeeklyReleasesCache = ConcurrentHashMap<String, Pair<Long, String>>()
   private val ytAlbumSearchCache = ConcurrentHashMap<String, Pair<Long, String>>()
   private val ytArtistCollabsCache = ConcurrentHashMap<String, Pair<Long, String>>()
   private val ytAlbumDetailCache = ConcurrentHashMap<String, Pair<Long, String>>()
@@ -4365,6 +4366,256 @@ class MainActivity : ComponentActivity() {
           val quotedCb = JSONObject.quote(callbackId)
           webView?.evaluateJavascript(
               "if (window.onYouTubeAlbumsSearchLoaded) { window.onYouTubeAlbumsSearchLoaded($quotedCb, $quotedBody); }",
+              null)
+        }
+      }
+    }
+
+    private fun isGenericCompilationRelease(title: String, artist: String): Boolean {
+      val combined = normalizeArtistCollabText("$title $artist")
+      val blockedTerms = listOf(
+          "as melhores", "melhores do", "melhores de", "melhores 20",
+          "various artists", "varios artistas", "coletanea", "compilacao",
+          "greatest hits", "best of", "super hits", "mega hits", "ultra hits",
+          "top 100", "top 50", "hits 202", "sucessos 202", "playlist",
+          "karaoke", "tribute", "tributo", "lullaby", "piano cover",
+          "8 bit", "ringtone", "instrumental version", "sped up", "slowed",
+          "acapella", "commentary", "soundtrack", "trilha sonora",
+          "churrasco", "verao 20", "carnaval 20", "reveillon", "festa junina"
+      )
+      if (blockedTerms.any { combined.contains(it) }) return true
+      val artNorm = normalizeArtistCollabText(artist)
+      if (artNorm == "various artists" || artNorm == "varios artistas") return true
+      return false
+    }
+
+    private fun parseWeeklyNewReleaseItem(
+        twoRow: JSONObject,
+        regionTag: String,
+        defaultType: String = ""
+    ): JSONObject? {
+      val browseId = twoRow.optJSONObject("navigationEndpoint")
+          ?.optJSONObject("browseEndpoint")
+          ?.optString("browseId")
+          ?.trim() ?: ""
+      if (!browseId.startsWith("MPREb_")) return null
+
+      val title = extractInnerTubeRunsText(twoRow.optJSONObject("title")).trim()
+      if (title.isEmpty()) return null
+
+      val subtitleObj = twoRow.optJSONObject("subtitle")
+      val subtitleFull = extractInnerTubeRunsText(subtitleObj).trim()
+      val subRuns = subtitleObj?.optJSONArray("runs")
+
+      var artist = ""
+      var year = ""
+      var albumType = defaultType.ifEmpty { "Lançamento" }
+      val extraNames = mutableListOf<String>()
+      if (subRuns != null) {
+        for (i in 0 until subRuns.length()) {
+          val r = subRuns.optJSONObject(i) ?: continue
+          val txt = r.optString("text", "").trim()
+          if (txt.isEmpty() || txt == "•" || txt == "·" || txt == "-") continue
+          val tl = txt.lowercase()
+          if (tl == "álbum" || tl == "album") {
+            albumType = "Álbum"
+            continue
+          }
+          if (tl == "ep") {
+            albumType = "EP"
+            continue
+          }
+          if (tl == "single") {
+            albumType = "Single"
+            continue
+          }
+          if (Regex("^\\d{4}$").matches(txt)) {
+            year = txt
+            continue
+          }
+          extraNames.add(txt)
+        }
+      }
+      if (extraNames.isNotEmpty()) {
+        artist = extraNames.joinToString(", ")
+      } else if (subtitleFull.isNotEmpty()) {
+        val parts = subtitleFull.split("•").map { it.trim() }.filter { p ->
+          val pl = p.lowercase()
+          p.isNotEmpty() && pl != "álbum" && pl != "album" && pl != "ep" && pl != "single" && !Regex("^\\d{4}$").matches(p)
+        }
+        if (parts.isNotEmpty()) artist = parts.joinToString(", ")
+      }
+      if (artist.isEmpty()) artist = "Artista"
+      if (isGenericCompilationRelease(title, artist)) return null
+
+      val thumbs = (twoRow.optJSONObject("thumbnailRenderer") ?: twoRow.optJSONObject("thumbnail"))
+          ?.optJSONObject("musicThumbnailRenderer")
+          ?.optJSONObject("thumbnail")
+          ?.optJSONArray("thumbnails")
+      val coverUrl = pickBestInnerTubeThumbUrl(thumbs)
+      if (coverUrl.isEmpty()) return null
+
+      return JSONObject().apply {
+        put("browseId", browseId)
+        put("title", title)
+        put("artist", artist)
+        put("albumType", albumType)
+        put("year", year)
+        put("region", regionTag)
+        put("subtitle", listOf(albumType, artist).filter { it.isNotEmpty() }.joinToString(" • "))
+        put("coverUrl", coverUrl)
+        put("source", "ytmusic")
+        put("isWeeklyRelease", true)
+      }
+    }
+
+    @JavascriptInterface
+    fun fetchYouTubeWeeklyNewReleasesAsync(forceFresh: Boolean, callbackId: String) {
+      lifecycleScope.launch(Dispatchers.IO) {
+        val now = System.currentTimeMillis()
+        val cached = ytWeeklyReleasesCache["WEEKLY"]
+        if (!forceFresh && cached != null && (now - cached.first) < 30 * 60_000L) {
+          withContext(Dispatchers.Main) {
+            val quotedBody = JSONObject.quote(cached.second)
+            val quotedCb = JSONObject.quote(callbackId)
+            webView?.evaluateJavascript(
+                "if (window.onYouTubeWeeklyNewReleasesLoaded) { window.onYouTubeWeeklyNewReleasesLoaded($quotedCb, $quotedBody); }",
+                null)
+          }
+          return@launch
+        }
+
+        val brList = mutableListOf<JSONObject>()
+        val globalList = mutableListOf<JSONObject>()
+        val seenIds = mutableSetOf<String>()
+        val seenKeys = mutableSetOf<String>()
+
+        fun tryAdd(target: MutableList<JSONObject>, limit: Int, item: JSONObject?) {
+          if (item == null || target.size >= limit) return
+          val bid = item.optString("browseId")
+          val tKey = normalizeArtistCollabText("${item.optString("artist")} ${item.optString("title")}")
+          if (bid.isEmpty() || seenIds.contains(bid) || (tKey.isNotEmpty() && seenKeys.contains(tKey))) return
+          seenIds.add(bid)
+          if (tKey.isNotEmpty()) seenKeys.add(tKey)
+          target.add(item)
+        }
+
+        fun collectReleases(root: JSONObject?, target: MutableList<JSONObject>, limit: Int, regionTag: String, onlyReleaseShelves: Boolean) {
+          if (root == null) return
+          if (onlyReleaseShelves) {
+            val carousels = mutableListOf<JSONObject>()
+            findMusicObjectsByKey(root, "musicCarouselShelfRenderer", carousels)
+            for (c in carousels) {
+              val hTitle = extractInnerTubeRunsText(
+                  c.optJSONObject("header")?.optJSONObject("musicCarouselShelfBasicHeaderRenderer")?.optJSONObject("title")
+              ).lowercase()
+              val isReleaseShelf = hTitle.contains("lançamento") || hTitle.contains("lancamento") ||
+                  hTitle.contains("new release") || hTitle.contains("novo") ||
+                  hTitle.contains("single") || hTitle.contains("álbun") || hTitle.contains("album")
+              if (!isReleaseShelf) continue
+              if (hTitle.contains("vídeo") || hTitle.contains("video") || hTitle.contains("podcast")) continue
+              val contents = c.optJSONArray("contents") ?: continue
+              for (i in 0 until contents.length()) {
+                if (target.size >= limit) break
+                val entry = contents.optJSONObject(i) ?: continue
+                val twoRow = entry.optJSONObject("musicTwoRowItemRenderer") ?: continue
+                tryAdd(target, limit, parseWeeklyNewReleaseItem(twoRow, regionTag))
+              }
+            }
+          } else {
+            val twoRows = mutableListOf<JSONObject>()
+            findMusicObjectsByKey(root, "musicTwoRowItemRenderer", twoRows)
+            for (tr in twoRows) {
+              if (target.size >= limit) break
+              tryAdd(target, limit, parseWeeklyNewReleaseItem(tr, regionTag))
+            }
+          }
+        }
+
+        try {
+          val currentYear = java.util.Calendar.getInstance().get(java.util.Calendar.YEAR)
+
+          // 1. Novos álbuns e singles oficiais no Brasil
+          val brAlbumsRoot = postYouTubeMusicInnerTube(
+              "browse",
+              JSONObject().apply { put("browseId", "FEmusic_new_releases_albums") },
+              hl = "pt",
+              gl = "BR")
+          collectReleases(brAlbumsRoot, brList, 18, "Brasil", onlyReleaseShelves = false)
+
+          // 2. Hub de Novos Lançamentos no Brasil (complemento de singles/EPs)
+          if (brList.size < 14) {
+            val brHubRoot = postYouTubeMusicInnerTube(
+                "browse",
+                JSONObject().apply { put("browseId", "FEmusic_new_releases") },
+                hl = "pt",
+                gl = "BR")
+            collectReleases(brHubRoot, brList, 18, "Brasil", onlyReleaseShelves = true)
+          }
+
+          // 3. Novos álbuns e singles internacionais / globais
+          val globalAlbumsRoot = postYouTubeMusicInnerTube(
+              "browse",
+              JSONObject().apply { put("browseId", "FEmusic_new_releases_albums") },
+              hl = "en",
+              gl = "US")
+          collectReleases(globalAlbumsRoot, globalList, 14, "Mundial", onlyReleaseShelves = false)
+
+          if (globalList.size < 10) {
+            val globalHubRoot = postYouTubeMusicInnerTube(
+                "browse",
+                JSONObject().apply { put("browseId", "FEmusic_new_releases") },
+                hl = "en",
+                gl = "US")
+            collectReleases(globalHubRoot, globalList, 14, "Mundial", onlyReleaseShelves = true)
+          }
+
+          // 4. Fallback via busca se algum lado vier vazio
+          if (brList.size < 8) {
+            val searchRoot = postYouTubeMusicInnerTube(
+                "search",
+                JSONObject().apply {
+                  put("query", "lançamentos brasil $currentYear")
+                  put("params", "EgWKAQIYAWoKEAMQBBAJEAoQBQ%3D%3D")
+                },
+                hl = "pt",
+                gl = "BR")
+            collectReleases(searchRoot, brList, 16, "Brasil", onlyReleaseShelves = false)
+          }
+          if (globalList.size < 6) {
+            val searchRoot = postYouTubeMusicInnerTube(
+                "search",
+                JSONObject().apply {
+                  put("query", "new music friday $currentYear")
+                  put("params", "EgWKAQIYAWoKEAMQBBAJEAoQBQ%3D%3D")
+                },
+                hl = "en",
+                gl = "US")
+            collectReleases(searchRoot, globalList, 12, "Mundial", onlyReleaseShelves = false)
+          }
+        } catch (e: Exception) {
+          Log.w("SoundWaveWeekly", "Error fetching weekly new releases: ${e.message}")
+        }
+
+        // Intercala Brasil e Mundial para descoberta equilibrada
+        val outArr = org.json.JSONArray()
+        var iBr = 0
+        var iGl = 0
+        while ((iBr < brList.size || iGl < globalList.size) && outArr.length() < 30) {
+          if (iBr < brList.size) outArr.put(brList[iBr++])
+          if (iBr < brList.size && outArr.length() < 30) outArr.put(brList[iBr++])
+          if (iGl < globalList.size && outArr.length() < 30) outArr.put(globalList[iGl++])
+        }
+
+        val jsonOut = outArr.toString()
+        if (outArr.length() > 0) {
+          ytWeeklyReleasesCache["WEEKLY"] = System.currentTimeMillis() to jsonOut
+        }
+        withContext(Dispatchers.Main) {
+          val quotedBody = JSONObject.quote(jsonOut)
+          val quotedCb = JSONObject.quote(callbackId)
+          webView?.evaluateJavascript(
+              "if (window.onYouTubeWeeklyNewReleasesLoaded) { window.onYouTubeWeeklyNewReleasesLoaded($quotedCb, $quotedBody); }",
               null)
         }
       }
