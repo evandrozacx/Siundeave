@@ -10233,17 +10233,22 @@
           <div id="discoverTopPlaylistsRow" class="albums-horizontal-strip"></div>
         </div>
 
-        <div id="discoverGlobalTopPlaylistsSection" class="top-playlists-section">
-          <div class="top-playlists-header">
-            <div>
-              <h2 class="section-title" style="margin:0;">Top Playlists Mundiais</h2>
-              <p class="top-playlists-subhead">Hits mais ouvidos no mundo</p>
+        <div id="discoverWeeklyReleasesSection" class="new-releases-section">
+          <div class="new-releases-header">
+            <div style="min-width:0;">
+              <h2 class="new-releases-heading">Novidades da semana</h2>
+              <p class="new-releases-subhead">Lançamentos recentes no Brasil e no mundo</p>
             </div>
-            <button type="button" id="refreshGlobalTopPlaylistsBtn" data-testid="refresh_global_top_playlists_btn" class="discover-refresh-icon-btn" title="Atualizar Top Playlists Mundiais" aria-label="Atualizar Top Playlists Mundiais">
+            <button type="button" id="refreshWeeklyReleasesBtn" data-testid="refresh_weekly_releases_btn" class="discover-refresh-icon-btn" title="Atualizar novidades da semana" aria-label="Atualizar novidades da semana">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
             </button>
           </div>
-          <div id="discoverGlobalTopPlaylistsRow" class="albums-horizontal-strip"></div>
+          <div class="new-release-filter-row" id="weeklyReleasesFilterRow">
+            <button type="button" class="new-release-filter-chip active" data-wrfilter="all" data-testid="wr_filter_all">Todos</button>
+            <button type="button" class="new-release-filter-chip" data-wrfilter="Brasil" data-testid="wr_filter_br">Brasil</button>
+            <button type="button" class="new-release-filter-chip" data-wrfilter="Mundial" data-testid="wr_filter_global">Mundial</button>
+          </div>
+          <div id="discoverWeeklyReleasesRow" class="new-releases-strip"></div>
         </div>
 
         <div id="discoverNewReleasesSection" class="new-releases-section" style="display:none;">
@@ -10264,22 +10269,17 @@
           <div id="discoverNewReleasesRow" class="new-releases-strip"></div>
         </div>
 
-        <div id="discoverWeeklyReleasesSection" class="new-releases-section">
-          <div class="new-releases-header">
-            <div style="min-width:0;">
-              <h2 class="new-releases-heading">Novidades da semana</h2>
-              <p class="new-releases-subhead">Lançamentos recentes no Brasil e no mundo</p>
+        <div id="discoverGlobalTopPlaylistsSection" class="top-playlists-section">
+          <div class="top-playlists-header">
+            <div>
+              <h2 class="section-title" style="margin:0;">Top Playlists Mundiais</h2>
+              <p class="top-playlists-subhead">Hits mais ouvidos no mundo</p>
             </div>
-            <button type="button" id="refreshWeeklyReleasesBtn" data-testid="refresh_weekly_releases_btn" class="discover-refresh-icon-btn" title="Atualizar novidades da semana" aria-label="Atualizar novidades da semana">
+            <button type="button" id="refreshGlobalTopPlaylistsBtn" data-testid="refresh_global_top_playlists_btn" class="discover-refresh-icon-btn" title="Atualizar Top Playlists Mundiais" aria-label="Atualizar Top Playlists Mundiais">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
             </button>
           </div>
-          <div class="new-release-filter-row" id="weeklyReleasesFilterRow">
-            <button type="button" class="new-release-filter-chip active" data-wrfilter="all" data-testid="wr_filter_all">Todos</button>
-            <button type="button" class="new-release-filter-chip" data-wrfilter="Brasil" data-testid="wr_filter_br">Brasil</button>
-            <button type="button" class="new-release-filter-chip" data-wrfilter="Mundial" data-testid="wr_filter_global">Mundial</button>
-          </div>
-          <div id="discoverWeeklyReleasesRow" class="new-releases-strip"></div>
+          <div id="discoverGlobalTopPlaylistsRow" class="albums-horizontal-strip"></div>
         </div>
 
         <div id="discoverForYouSection" style="display:none;margin:28px 0 8px 0;">
