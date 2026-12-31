@@ -42,9 +42,11 @@ class MusicPlaybackService : Service() {
     const val EXTRA_COVER_URL = "extra_cover_url"
     const val EXTRA_DURATION_MS = "extra_duration_ms"
     const val EXTRA_POSITION_MS = "extra_position_ms"
+    const val EXTRA_STARTED_AS_FGS = "extra_started_as_fgs"
 
     val failedEmbeddedArtSet = java.util.Collections.synchronizedSet(mutableSetOf<String>())
 
+    @Volatile
     var isServiceRunning = false
       private set
 
@@ -57,6 +59,11 @@ class MusicPlaybackService : Service() {
         durationMs: Long = 0L,
         positionMs: Long = 0L
     ) {
+      // Never spin up a fresh foreground service solely to report a paused state
+      if (!isPlaying && !isServiceRunning) {
+        return
+      }
+      val shouldStartAsFgs = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !isServiceRunning && isPlaying
       val intent = Intent(context, MusicPlaybackService::class.java).apply {
         action = ACTION_START_OR_UPDATE
         putExtra(EXTRA_TITLE, title)
@@ -65,15 +72,23 @@ class MusicPlaybackService : Service() {
         putExtra(EXTRA_COVER_URL, coverUrl)
         putExtra(EXTRA_DURATION_MS, durationMs)
         putExtra(EXTRA_POSITION_MS, positionMs)
+        putExtra(EXTRA_STARTED_AS_FGS, shouldStartAsFgs)
       }
       try {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        if (shouldStartAsFgs) {
           context.startForegroundService(intent)
         } else {
           context.startService(intent)
         }
       } catch (e: Exception) {
-        Log.w("MusicPlaybackService", "Error starting playback service: ${e.message}")
+        // Android 12+ background FGS restriction or MIUI race: try regular startService if safe
+        Log.w("MusicPlaybackService", "Error starting playback service (fgs=$shouldStartAsFgs): ${e.message}")
+        if (shouldStartAsFgs) {
+          try {
+            intent.putExtra(EXTRA_STARTED_AS_FGS, false)
+            context.startService(intent)
+          } catch (_: Exception) {}
+        }
       }
     }
 
@@ -115,9 +130,12 @@ class MusicPlaybackService : Service() {
   private var isPlaying = true
   private var currentDurationMs = 0L
   private var currentPositionMs = 0L
+  private var cachedDefaultIcon: Bitmap? = null
+  private var lastNotifiedKey: String = ""
   @Volatile private var isServiceStopped = false
   @Volatile private var isForegroundActive = false
   @Volatile private var hasEnteredForegroundOnce = false
+  @Volatile private var pendingForegroundAck = false
 
   override fun onCreate() {
     super.onCreate()
@@ -125,6 +143,28 @@ class MusicPlaybackService : Service() {
     createNotificationChannel()
     setupMediaSession()
     initLocks()
+  }
+
+  private fun getDefaultIconBitmap(): Bitmap? {
+    cachedDefaultIcon?.let { if (!it.isRecycled) return it }
+    return try {
+      val opts = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+      BitmapFactory.decodeResource(resources, R.drawable.soundwave_icon_1793581483680, opts)
+      var sample = 1
+      val maxDim = 128
+      while ((opts.outWidth / sample) > maxDim * 2 || (opts.outHeight / sample) > maxDim * 2) {
+        sample *= 2
+      }
+      val decodeOpts = BitmapFactory.Options().apply {
+        inSampleSize = sample
+        inPreferredConfig = Bitmap.Config.RGB_565
+      }
+      BitmapFactory.decodeResource(resources, R.drawable.soundwave_icon_1793581483680, decodeOpts)?.also {
+        cachedDefaultIcon = it
+      }
+    } catch (_: Exception) {
+      null
+    }
   }
 
   private fun initLocks() {
@@ -171,7 +211,16 @@ class MusicPlaybackService : Service() {
   override fun onBind(intent: Intent?): IBinder? = null
 
   override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+    val startedAsFgs = intent?.getBooleanExtra(EXTRA_STARTED_AS_FGS, false) == true
+    if (startedAsFgs) {
+      pendingForegroundAck = true
+    }
+
     if (intent == null) {
+      // Honor any pending startForegroundService() obligation before stopping self (prevents MIUI crash)
+      if (pendingForegroundAck || !hasEnteredForegroundOnce) {
+        promoteMinimalForeground()
+      }
       stopPlaybackNotification()
       return START_NOT_STICKY
     }
@@ -181,6 +230,9 @@ class MusicPlaybackService : Service() {
         isPlaying = false
         coverLoadJob?.cancel()
         updateLocks(false)
+        if (pendingForegroundAck) {
+          promoteMinimalForeground()
+        }
         stopPlaybackNotification()
         return START_NOT_STICKY
       }
@@ -192,6 +244,12 @@ class MusicPlaybackService : Service() {
         val coverUrl = intent.getStringExtra(EXTRA_COVER_URL)
         currentDurationMs = intent.getLongExtra(EXTRA_DURATION_MS, 0L)
         currentPositionMs = intent.getLongExtra(EXTRA_POSITION_MS, 0L)
+
+        // Promote to foreground IMMEDIATELY before any lock/session/bitmap work
+        if (pendingForegroundAck || (isPlaying && !isForegroundActive)) {
+          showNotification(forceForeground = true)
+        }
+
         updateLocks(isPlaying)
 
         if (coverUrl.isNullOrEmpty()) {
@@ -219,6 +277,7 @@ class MusicPlaybackService : Service() {
               withContext(Dispatchers.Main) {
                 if (!isServiceStopped && isServiceRunning && lastCoverUrl == targetUrl && bmp != null) {
                   currentCoverBitmap = bmp
+                  lastNotifiedKey = ""
                   updateMediaSessionState()
                   showNotification()
                 }
@@ -231,12 +290,46 @@ class MusicPlaybackService : Service() {
         }
       }
       else -> {
+        if (pendingForegroundAck) {
+          promoteMinimalForeground()
+        }
         if (!isServiceStopped) {
           showNotification()
         }
       }
     }
     return START_NOT_STICKY
+  }
+
+  private fun promoteMinimalForeground() {
+    try {
+      val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        Notification.Builder(this, CHANNEL_ID)
+      } else {
+        @Suppress("DEPRECATION")
+        Notification.Builder(this)
+      }
+      val notif = builder
+          .setSmallIcon(R.drawable.ic_notif_music)
+          .setContentTitle(currentTitle)
+          .setContentText(currentArtist)
+          .setOngoing(false)
+          .build()
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        startForeground(
+            NOTIFICATION_ID,
+            notif,
+            ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK
+        )
+      } else {
+        startForeground(NOTIFICATION_ID, notif)
+      }
+      hasEnteredForegroundOnce = true
+      isForegroundActive = true
+      pendingForegroundAck = false
+    } catch (e: Exception) {
+      Log.w("MusicPlaybackService", "promoteMinimalForeground error: ${e.message}")
+    }
   }
 
   override fun onTaskRemoved(rootIntent: Intent?) {
@@ -341,8 +434,13 @@ class MusicPlaybackService : Service() {
     mediaSession?.setMetadata(metadataBuilder.build())
   }
 
-  private fun showNotification() {
+  private fun showNotification(forceForeground: Boolean = false) {
     if (isServiceStopped) return
+    val coverKey = if (currentCoverBitmap != null) lastCoverUrl ?: "bmp" else "default"
+    val notifyKey = "$currentTitle|$currentArtist|$isPlaying|$coverKey"
+    if (!forceForeground && !pendingForegroundAck && notifyKey == lastNotifiedKey && hasEnteredForegroundOnce) {
+      return
+    }
     val openAppIntent = Intent(this, MainActivity::class.java).apply {
       flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
     }
@@ -463,17 +561,15 @@ class MusicPlaybackService : Service() {
     if (currentCoverBitmap != null) {
       builder.setLargeIcon(currentCoverBitmap)
     } else {
-      val defaultIcon = BitmapFactory.decodeResource(resources, R.drawable.soundwave_icon_1793581483680)
-      if (defaultIcon != null) {
-        builder.setLargeIcon(defaultIcon)
-      }
+      getDefaultIconBitmap()?.let { builder.setLargeIcon(it) }
     }
 
     val notification = builder.build()
     val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
     try {
-      if (isPlaying || !hasEnteredForegroundOnce) {
+      val mustCallStartForeground = forceForeground || pendingForegroundAck || isPlaying || !hasEnteredForegroundOnce
+      if (mustCallStartForeground) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
           startForeground(
               NOTIFICATION_ID,
@@ -485,6 +581,7 @@ class MusicPlaybackService : Service() {
         }
         hasEnteredForegroundOnce = true
         isForegroundActive = true
+        pendingForegroundAck = false
       }
 
       if (!isPlaying) {
@@ -500,8 +597,18 @@ class MusicPlaybackService : Service() {
         }
       }
       manager.notify(NOTIFICATION_ID, notification)
+      lastNotifiedKey = notifyKey
     } catch (e: Exception) {
       Log.w("MusicPlaybackService", "Error updating playback notification: ${e.message}")
+      // Fallback: try non-typed startForeground if Android 14+/MIUI rejected type
+      if (forceForeground || pendingForegroundAck) {
+        try {
+          startForeground(NOTIFICATION_ID, notification)
+          hasEnteredForegroundOnce = true
+          isForegroundActive = true
+          pendingForegroundAck = false
+        } catch (_: Exception) {}
+      }
     }
   }
 
@@ -510,6 +617,8 @@ class MusicPlaybackService : Service() {
     isServiceRunning = false
     isForegroundActive = false
     hasEnteredForegroundOnce = false
+    pendingForegroundAck = false
+    lastNotifiedKey = ""
     coverLoadJob?.cancel()
     updateLocks(false)
     try {
@@ -543,6 +652,8 @@ class MusicPlaybackService : Service() {
     isServiceRunning = false
     isForegroundActive = false
     hasEnteredForegroundOnce = false
+    pendingForegroundAck = false
+    lastNotifiedKey = ""
     coverLoadJob?.cancel()
     serviceScope.cancel()
     updateLocks(false)

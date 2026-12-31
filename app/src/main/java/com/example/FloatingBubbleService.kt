@@ -45,6 +45,9 @@ class FloatingBubbleService : Service() {
     const val EXTRA_IS_PLAYING = "extra_is_playing"
     const val EXTRA_COVER_URL = "extra_cover_url"
 
+    const val EXTRA_STARTED_AS_FGS = "extra_started_as_fgs"
+
+    @Volatile
     var isBubbleShowing = false
       private set
 
@@ -55,20 +58,28 @@ class FloatingBubbleService : Service() {
         coverUrl: String? = null
     ) {
       if (!Settings.canDrawOverlays(context)) return
+      val shouldStartAsFgs = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !isBubbleShowing
       val intent = Intent(context, FloatingBubbleService::class.java).apply {
         action = ACTION_SHOW_BUBBLE
         putExtra(EXTRA_TRACK_TITLE, trackTitle)
         putExtra(EXTRA_IS_PLAYING, isPlaying)
         putExtra(EXTRA_COVER_URL, coverUrl)
+        putExtra(EXTRA_STARTED_AS_FGS, shouldStartAsFgs)
       }
       try {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        if (shouldStartAsFgs) {
           context.startForegroundService(intent)
         } else {
           context.startService(intent)
         }
       } catch (e: Exception) {
         Log.w("FloatingBubble", "Failed to start floating bubble service: ${e.message}")
+        if (shouldStartAsFgs) {
+          try {
+            intent.putExtra(EXTRA_STARTED_AS_FGS, false)
+            context.startService(intent)
+          } catch (_: Exception) {}
+        }
       }
     }
 
@@ -98,13 +109,10 @@ class FloatingBubbleService : Service() {
         putExtra(EXTRA_TRACK_TITLE, trackTitle)
         putExtra(EXTRA_IS_PLAYING, isPlaying)
         putExtra(EXTRA_COVER_URL, coverUrl)
+        putExtra(EXTRA_STARTED_AS_FGS, false)
       }
       try {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-          context.startForegroundService(intent)
-        } else {
-          context.startService(intent)
-        }
+        context.startService(intent)
       } catch (_: Exception) {}
     }
   }
@@ -172,12 +180,15 @@ class FloatingBubbleService : Service() {
   }
 
   override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+    val startedAsFgs = intent?.getBooleanExtra(EXTRA_STARTED_AS_FGS, false) == true
+    if (startedAsFgs || (intent != null && intent.action == ACTION_SHOW_BUBBLE)) {
+      startForegroundIfNeeded()
+    }
     if (intent == null || intent.action == ACTION_HIDE_BUBBLE) {
       removeBubbleView()
       stopSelf()
       return START_NOT_STICKY
     }
-    startForegroundIfNeeded()
     when (intent.action) {
       ACTION_SHOW_BUBBLE -> {
         val title = intent.getStringExtra(EXTRA_TRACK_TITLE) ?: "SoundWave"

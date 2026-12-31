@@ -1,8 +1,8 @@
 {
-  "versionCode": 46,
-  "versionName": "1.7.15",
-  "releaseName": "SoundWave v1.7.15",
+  "versionCode": 47,
+  "versionName": "1.7.16",
+  "releaseName": "SoundWave v1.7.16",
   "releaseDate": "2026-12-31",
-  "changelog": "• Nova seção Não sai do seu fone logo abaixo de Top Playlists na aba Descobrir\n• Mostra suas músicas mais ouvidas no mesmo layout paginado de Recomendado, com histórico salvo e contador de reproduções",
+  "changelog": "• Correção do erro ForegroundServiceDidNotStartInTimeException (Xiaomi/MIUI e Android 12+)\n• Menor uso de memória/GPU na renderização da tela Descobrir e rolagem mais fluida\n• Capas otimizadas (decodificação assíncrona, tamanhos mais leves e menos disputa de rede ao abrir o app)",
   "apkName": "soundwave-pwa/soundwave.apk"
 }

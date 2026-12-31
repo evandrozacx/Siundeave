@@ -85,6 +85,26 @@ object CoverLoader {
     }
   }
 
+  private fun decodeSampledByteArray(bytes: ByteArray, maxDim: Int): Bitmap? {
+    return try {
+      val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+      BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
+      var sample = 1
+      val halfW = bounds.outWidth / 2
+      val halfH = bounds.outHeight / 2
+      while (bounds.outWidth > 0 && bounds.outHeight > 0 &&
+          (halfW / sample) >= maxDim && (halfH / sample) >= maxDim) {
+        sample *= 2
+      }
+      val opts = BitmapFactory.Options().apply {
+        inSampleSize = sample
+      }
+      BitmapFactory.decodeByteArray(bytes, 0, bytes.size, opts)
+    } catch (_: Exception) {
+      null
+    }
+  }
+
   private fun loadLocalUri(context: Context, uri: Uri): Bitmap? {
     return try {
       context.contentResolver.openInputStream(uri)?.use { stream ->
@@ -147,7 +167,7 @@ object CoverLoader {
       if (connection.responseCode in 200..299) {
         val bytes = connection.inputStream.use { it.readBytes() }
         if (bytes.isNotEmpty()) {
-          BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+          decodeSampledByteArray(bytes, MAX_DIMENSION)
         } else {
           null
         }
@@ -225,7 +245,7 @@ object CoverLoader {
         }
         val embedded = retriever.embeddedPicture
         if (embedded != null && embedded.isNotEmpty()) {
-          val bmp = BitmapFactory.decodeByteArray(embedded, 0, embedded.size)
+          val bmp = decodeSampledByteArray(embedded, MAX_DIMENSION)
           if (bmp != null) return bmp
         }
       } catch (_: Exception) {

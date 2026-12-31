@@ -120,6 +120,20 @@
       -webkit-backdrop-filter: none !important;
     }
 
+    /* Fast initial paint & scroll on MIUI / low-RAM Android WebViews */
+    #discoverWeeklyReleasesSection,
+    #discoverNewReleasesSection,
+    #discoverGlobalTopPlaylistsSection,
+    #discoverForYouSection,
+    #discoverFavAlbumsSection,
+    #discoverGenreMixSection,
+    #discoverTrendingNowSection,
+    #discoverLiveRadioSection,
+    #discoverTopAlbumsSection {
+      content-visibility: auto;
+      contain-intrinsic-size: auto 270px;
+    }
+
     /* Scrollbar */
     ::-webkit-scrollbar {
       width: 5px;
@@ -6198,7 +6212,7 @@
       top: 7px;
       left: 7px;
       z-index: 2;
-      background: rgba(9, 9, 11, 0.84);
+      background: rgba(9, 9, 11, 0.90);
       color: #FFFFFF;
       font-size: 0.65rem;
       font-weight: 800;
@@ -6206,7 +6220,6 @@
       padding: 2px 7px;
       border-radius: 999px;
       border: 1px solid rgba(255, 255, 255, 0.16);
-      backdrop-filter: blur(6px);
     }
     .top-playlist-play-badge {
       position: absolute;
@@ -6216,13 +6229,12 @@
       width: 30px;
       height: 30px;
       border-radius: 999px;
-      background: rgba(9, 9, 11, 0.80);
+      background: rgba(9, 9, 11, 0.88);
       border: 1px solid rgba(255, 255, 255, 0.22);
       color: #FFFFFF;
       display: flex;
       align-items: center;
       justify-content: center;
-      backdrop-filter: blur(6px);
       pointer-events: none;
     }
     .top-playlist-play-badge svg {
@@ -8601,9 +8613,7 @@
       gap: 4px;
       padding: 3px 7px;
       border-radius: 999px;
-      background: rgba(0, 0, 0, 0.30);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
+      background: rgba(0, 0, 0, 0.48);
       border: 1px solid rgba(255, 255, 255, 0.22);
       color: #FFFFFF;
       font-size: 0.56rem;
@@ -8689,9 +8699,7 @@
       height: 34px;
       border-radius: 50%;
       border: 1px solid rgba(255, 255, 255, 0.30);
-      background: rgba(10, 10, 14, 0.68);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
+      background: rgba(10, 10, 14, 0.86);
       color: #FFFFFF;
       display: flex;
       align-items: center;
@@ -29164,7 +29172,7 @@ const GENRE_ARTISTS = {
         card.innerHTML = `
           <div class="album-strip-cover-wrap">
             ${album.coverUrl
-              ? `<img src="${escapeHtml(album.coverUrl)}" alt="${escapeHtml(album.title || 'Álbum')}" loading="lazy" onerror="this.style.display='none';">`
+              ? `<img src="${escapeHtml(album.coverUrl)}" alt="${escapeHtml(album.title || 'Álbum')}" loading="lazy" decoding="async" onerror="this.style.display='none';">`
               : ''}
             ${rankHtml}
           </div>
@@ -29189,7 +29197,7 @@ const GENRE_ARTISTS = {
           ${rankHtml}
           <div class="album-list-cover">
             ${album.coverUrl
-              ? `<img src="${escapeHtml(album.coverUrl)}" alt="${escapeHtml(album.title || 'Álbum')}" loading="lazy" onerror="this.style.display='none';">`
+              ? `<img src="${escapeHtml(album.coverUrl)}" alt="${escapeHtml(album.title || 'Álbum')}" loading="lazy" decoding="async" onerror="this.style.display='none';">`
               : '<svg class="ui-ico" style="opacity:0.45;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/></svg>'}
           </div>
           <div class="album-list-meta">
@@ -31689,7 +31697,7 @@ const GENRE_ARTISTS = {
             <div class="fav-artist-circle-wrap">
               <div class="fav-artist-circle">
                 ${imgUrl
-                  ? `<img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(art.name)}" loading="lazy" onerror="this.style.display='none';this.parentNode.textContent='${escapeHtml(initials)}';">`
+                  ? `<img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(art.name)}" loading="lazy" decoding="async" onerror="this.style.display='none';this.parentNode.textContent='${escapeHtml(initials)}';">`
                   : escapeHtml(initials)}
               </div>
               <div class="fav-artist-check" aria-hidden="true">
@@ -31890,7 +31898,7 @@ const GENRE_ARTISTS = {
           btn.innerHTML = `
             <div class="fav-strip-avatar">
               ${art.imageUrl
-                ? `<img src="${escapeHtml(art.imageUrl)}" alt="${escapeHtml(art.name)}" loading="lazy" onerror="this.style.display='none';this.parentNode.textContent='${escapeHtml(initials)}';">`
+                ? `<img src="${escapeHtml(art.imageUrl)}" alt="${escapeHtml(art.name)}" loading="lazy" decoding="async" onerror="this.style.display='none';this.parentNode.textContent='${escapeHtml(initials)}';">`
                 : escapeHtml(initials)}
             </div>
             <span class="fav-strip-name">${escapeHtml(art.name)}</span>
@@ -31999,7 +32007,7 @@ const GENRE_ARTISTS = {
                 row.innerHTML = `
                   <div class="fav-rec-thumb">
                     ${track.coverUrl
-                      ? `<img src="${escapeHtml(track.coverUrl)}" alt="${escapeHtml(clean.title)}" loading="lazy" onerror="this.style.display='none';">`
+                      ? `<img src="${escapeHtml(track.coverUrl)}" alt="${escapeHtml(clean.title)}" loading="lazy" decoding="async" onerror="this.style.display='none';">`
                       : `<svg style="width:20px;height:20px;opacity:0.5;" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>`
                     }
                   </div>
@@ -32224,7 +32232,7 @@ const GENRE_ARTISTS = {
           card.innerHTML = `
             <div class="new-release-cover">
               ${rel.coverUrl
-                ? `<img src="${escapeHtml(rel.coverUrl)}" alt="${escapeHtml(rel.title)}" loading="lazy" onerror="this.style.display='none';">`
+                ? `<img src="${escapeHtml(rel.coverUrl)}" alt="${escapeHtml(rel.title)}" loading="lazy" decoding="async" onerror="this.style.display='none';">`
                 : `<svg style="width:32px;height:32px;opacity:0.45;" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>`
               }
               ${badgeHtml}
@@ -32390,7 +32398,7 @@ const GENRE_ARTISTS = {
             if (!cleanTitle) return;
             const albumType = classifyReleaseType(item.collectionName, item.trackCount);
             const coverUrl = item.artworkUrl100
-              ? String(item.artworkUrl100).replace('100x100bb', '600x600bb')
+              ? String(item.artworkUrl100).replace('100x100bb', '400x400bb')
               : '';
             const year = String(item.releaseDate || '').slice(0, 4);
             collected.push({
@@ -32410,9 +32418,9 @@ const GENRE_ARTISTS = {
           });
         };
 
-        // Processa TODOS os artistas em lotes paralelos de 6 com atualização progressiva
+        // Processa TODOS os artistas em lotes paralelos de 4 com pausa curta para manter fluidez
         let processedCount = 0;
-        const BATCH_SIZE = 6;
+        const BATCH_SIZE = 4;
         for (let i = 0; i < totalArtists; i += BATCH_SIZE) {
           if (myToken !== newReleasesLoadToken) return;
           const batch = targetArtists.slice(i, i + BATCH_SIZE);
@@ -32425,6 +32433,9 @@ const GENRE_ARTISTS = {
           if (collected.length > 0 && cachedNewReleases.length === 0) {
             cachedNewReleases = buildRankedList(collected);
             renderNewReleasesShelf();
+          }
+          if (i + BATCH_SIZE < totalArtists) {
+            await new Promise(r => setTimeout(r, 35));
           }
         }
 
@@ -32897,10 +32908,13 @@ const GENRE_ARTISTS = {
       refreshAllArtistSurfaces();
 
       if (savedArtists.length > 0) {
+        // Escalonamento para não disputar rede/CPU com as capas do topo no boot
+        setTimeout(() => {
+          loadPersonalizedRecommendations(false);
+        }, 900);
         setTimeout(() => {
           loadNewReleasesForFavorites(false, true);
-          loadPersonalizedRecommendations(false);
-        }, 450);
+        }, 1900);
       } else {
         let alreadyOnboarded = false;
         try { alreadyOnboarded = localStorage.getItem(FAV_ARTISTS_ONBOARDED_KEY) === '1'; } catch (_) {}
@@ -34327,7 +34341,7 @@ const GENRE_ARTISTS = {
           card.innerHTML = `
             <div class="live-radio-cover">
               ${st.logoUrl
-                ? `<img src="${escapeHtml(st.logoUrl)}" alt="${escapeHtml(st.name)}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='block';"><span class="live-radio-fallback-logo" style="display:none;">${escapeHtml(fallback)}</span>`
+                ? `<img src="${escapeHtml(st.logoUrl)}" alt="${escapeHtml(st.name)}" loading="lazy" decoding="async" onerror="this.style.display='none';this.nextElementSibling.style.display='block';"><span class="live-radio-fallback-logo" style="display:none;">${escapeHtml(fallback)}</span>`
                 : `<span class="live-radio-fallback-logo">${escapeHtml(fallback)}</span>`
               }
               <span class="live-radio-badge">Ao vivo</span>
@@ -34915,7 +34929,7 @@ const GENRE_ARTISTS = {
           rowEl.innerHTML = `
             <div class="fav-rec-thumb">
               ${track.coverUrl
-                ? `<img src="${escapeHtml(track.coverUrl)}" alt="${escapeHtml(clean.title)}" loading="lazy" onerror="this.style.display='none';">`
+                ? `<img src="${escapeHtml(track.coverUrl)}" alt="${escapeHtml(clean.title)}" loading="lazy" decoding="async" onerror="this.style.display='none';">`
                 : `<svg style="width:20px;height:20px;opacity:0.5;" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>`
               }
             </div>
@@ -35194,7 +35208,7 @@ const GENRE_ARTISTS = {
             card.innerHTML = `
               <div class="top-playlist-cover-wrap">
                 ${pl.coverUrl
-                  ? `<img src="${escapeHtml(pl.coverUrl)}" alt="${escapeHtml(pl.title)}" loading="lazy" onerror="this.style.display='none';">`
+                  ? `<img src="${escapeHtml(pl.coverUrl)}" alt="${escapeHtml(pl.title)}" loading="lazy" decoding="async" onerror="this.style.display='none';">`
                   : ''
                 }
                 ${badgeLabel ? `<span class="top-playlist-badge">${escapeHtml(badgeLabel)}</span>` : ''}
@@ -35428,7 +35442,7 @@ const GENRE_ARTISTS = {
             card.innerHTML = `
               <div class="new-release-cover">
                 ${rel.coverUrl
-                  ? `<img src="${escapeHtml(rel.coverUrl)}" alt="${escapeHtml(rel.title)}" loading="lazy" onerror="this.style.display='none';">`
+                  ? `<img src="${escapeHtml(rel.coverUrl)}" alt="${escapeHtml(rel.title)}" loading="lazy" decoding="async" onerror="this.style.display='none';">`
                   : `<svg style="width:32px;height:32px;opacity:0.45;" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>`
                 }
                 ${badgeHtml}
@@ -35708,7 +35722,7 @@ const GENRE_ARTISTS = {
           rowEl.innerHTML = `
             <div class="fav-rec-thumb">
               ${track.coverUrl
-                ? `<img src="${escapeHtml(track.coverUrl)}" alt="${escapeHtml(clean.title)}" loading="lazy" onerror="this.style.display='none';">`
+                ? `<img src="${escapeHtml(track.coverUrl)}" alt="${escapeHtml(clean.title)}" loading="lazy" decoding="async" onerror="this.style.display='none';">`
                 : `<svg style="width:20px;height:20px;opacity:0.5;" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>`
               }
             </div>

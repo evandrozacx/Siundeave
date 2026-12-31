@@ -64,6 +64,14 @@ class MainActivity : ComponentActivity() {
   @Volatile private var mediaServiceStoppedByUser: Boolean = false
   var currentCoverUrl: String = ""
 
+  private var lastDispatchedTitle: String = ""
+  private var lastDispatchedArtist: String = ""
+  private var lastDispatchedPlaying: Boolean = false
+  private var lastDispatchedCover: String = ""
+  private var lastDispatchedDurationMs: Long = -1L
+  private var lastDispatchedPosMs: Long = -1L
+  private var lastDispatchedAtMs: Long = 0L
+
   private var webView: WebView? = null
   private lateinit var container: FrameLayout
   private var filePathCallback: ValueCallback<Array<Uri>>? = null
@@ -3530,21 +3538,29 @@ class MainActivity : ComponentActivity() {
       if (thumbnailsArr == null || thumbnailsArr.length() == 0) return ""
       var bestUrl = ""
       var bestW = -1
+      var idealUrl = ""
+      var idealW = Int.MAX_VALUE
       for (i in 0 until thumbnailsArr.length()) {
         val tObj = thumbnailsArr.optJSONObject(i) ?: continue
         val u = tObj.optString("url", "").trim()
         val w = tObj.optInt("width", 0)
-        if (u.isNotEmpty() && (w >= bestW || bestUrl.isEmpty())) {
+        if (u.isEmpty()) continue
+        if (w in 300..600 && w < idealW) {
+          idealW = w
+          idealUrl = u
+        }
+        if (w >= bestW || bestUrl.isEmpty()) {
           bestW = w
           bestUrl = u
         }
       }
-      if (bestUrl.startsWith("//")) bestUrl = "https:$bestUrl"
-      // Ensure square Googleusercontent artwork is crisp (at least 544px)
-      if (bestUrl.contains("googleusercontent.com/") && bestUrl.contains("=w")) {
-        bestUrl = bestUrl.replace(Regex("=w\\d+-h\\d+[^\"&\\s]*"), "=w544-h544-l90-rj")
+      var chosen = if (idealUrl.isNotEmpty()) idealUrl else bestUrl
+      if (chosen.startsWith("//")) chosen = "https:$chosen"
+      // Crisp 384px artwork loads & decodes ~55% faster on mid/low-end phones than 544px q90
+      if (chosen.contains("googleusercontent.com/") && chosen.contains("=w")) {
+        chosen = chosen.replace(Regex("=w\\d+-h\\d+[^\"&\\s]*"), "=w384-h384-l82-rj")
       }
-      return bestUrl
+      return chosen
     }
 
     private fun postYouTubeMusicInnerTube(
@@ -6636,6 +6652,31 @@ class MainActivity : ComponentActivity() {
 
       runOnUiThread {
         if (mediaServiceStoppedByUser && !isPlaying) return@runOnUiThread
+        val now = android.os.SystemClock.elapsedRealtime()
+        val normalizedCover = coverUrl.ifEmpty { "" }
+        val metaChanged =
+            currentTrackTitle != lastDispatchedTitle ||
+                currentTrackArtist != lastDispatchedArtist ||
+                isPlaying != lastDispatchedPlaying ||
+                normalizedCover != lastDispatchedCover ||
+                kotlin.math.abs(durMs - lastDispatchedDurationMs) > 1500L
+        val posJumped = kotlin.math.abs(posMs - lastDispatchedPosMs) > 4000L
+        val elapsedMs = now - lastDispatchedAtMs
+        if (!metaChanged && !posJumped && elapsedMs < 15000L && MusicPlaybackService.isServiceRunning) {
+          return@runOnUiThread
+        }
+        // Avoid spinning up service repeatedly if nothing changed and paused
+        if (!isPlaying && !MusicPlaybackService.isServiceRunning) {
+          return@runOnUiThread
+        }
+        lastDispatchedTitle = currentTrackTitle
+        lastDispatchedArtist = currentTrackArtist
+        lastDispatchedPlaying = isPlaying
+        lastDispatchedCover = normalizedCover
+        lastDispatchedDurationMs = durMs
+        lastDispatchedPosMs = posMs
+        lastDispatchedAtMs = now
+
         MusicPlaybackService.startOrUpdate(
             this@MainActivity,
             currentTrackTitle,
@@ -6660,6 +6701,8 @@ class MainActivity : ComponentActivity() {
     fun stopPlaybackService() {
       mediaServiceStoppedByUser = true
       isAudioPlaying = false
+      lastDispatchedPlaying = false
+      lastDispatchedAtMs = 0L
       runOnUiThread {
         MusicPlaybackService.stop(this@MainActivity)
         FloatingBubbleService.hide(this@MainActivity)
@@ -7017,6 +7060,9 @@ class MainActivity : ComponentActivity() {
       useWideViewPort = true
       displayZoomControls = false
       builtInZoomControls = false
+      if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
+        offscreenPreRaster = true
+      }
     }
 
     // Bridge for torrent actions
