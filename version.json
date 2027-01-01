@@ -1,8 +1,8 @@
 {
-  "versionCode": 51,
-  "versionName": "1.7.20",
-  "releaseName": "SoundWave v1.7.20",
+  "versionCode": 52,
+  "versionName": "1.7.21",
+  "releaseName": "SoundWave v1.7.21",
   "releaseDate": "2026-12-31",
-  "changelog": "• Correção da sobreposição dos menus de Configurações (Tema, Cor de destaque, Duração mínima e Cache) que agora abrem acima do mini-player e da barra inferior\n• Botão Selecionar pasta offline restaurado e funcionando novamente",
+  "changelog": "• Correção completa da função Tocar músicas parecidas automaticamente: agora funciona ao fim de playlists, favoritos, gêneros, pastas e no modo aleatório\n• Busca de faixas relacionadas aprimorada usando a ponte nativa do YouTube Music com remoção de duplicatas e continuidade automática da fila",
   "apkName": "soundwave-pwa/soundwave.apk"
 }

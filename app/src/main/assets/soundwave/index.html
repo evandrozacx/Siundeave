@@ -11124,11 +11124,11 @@
           <div class="settings-row-left">
             <div style="min-width:0;flex:1;">
               <h3 class="settings-row-title">Versão do Aplicativo</h3>
-              <p id="settingsAppVersionDesc" class="settings-row-desc">SoundWave v1.7.20 (Build 51)</p>
+              <p id="settingsAppVersionDesc" class="settings-row-desc">SoundWave v1.7.21 (Build 52)</p>
             </div>
           </div>
           <button type="button" id="settingsVersionCheckBtn" class="settings-pill-btn">
-            <span id="settingsAppVersionText">v1.7.20</span>
+            <span id="settingsAppVersionText">v1.7.21</span>
           </button>
         </div>
       </div>
@@ -12903,6 +12903,7 @@ const GENRE_ARTISTS = {
       currentModalMomentTracks: [],
       upNextQueue: [],
       shuffledUpcomingOrder: [],
+      _shuffleQueuePrimed: false,
       playHistoryStack: [],
       favoritesDirty: true,
       homeDirty: true,
@@ -12943,6 +12944,9 @@ const GENRE_ARTISTS = {
       }
       if (AppState.playbackContextType === 'custom_playlist') {
         return formatOriginTitle(AppState.playbackSourceLabel || 'Playlist');
+      }
+      if (AppState.playbackContextType === 'autoplay_similar') {
+        return 'Tocando músicas parecidas';
       }
       if (AppState.playbackSourceLabel) {
         return formatOriginTitle(AppState.playbackSourceLabel);
@@ -17407,7 +17411,7 @@ const GENRE_ARTISTS = {
       let queryToSend = String(query || '').trim();
       if (!queryToSend) return [];
 
-      const filterMode = AppState.youtubeFilterMode || 'musicas';
+      const filterMode = (options && options.forceMusicMode) ? 'musicas' : (AppState.youtubeFilterMode || 'musicas');
       if (filterMode === 'coletanea') {
         if (!/\b(colet[aã]nea|mix|set|playlist|melhores)\b/i.test(queryToSend)) {
           queryToSend += ' coletânea as melhores mix';
@@ -17531,7 +17535,7 @@ const GENRE_ARTISTS = {
         });
       }
 
-      const filtered = filterYouTubeResultsByMode(results, AppState.youtubeFilterMode);
+      const filtered = filterYouTubeResultsByMode(results, filterMode);
       if (filtered.length > 0) {
         if (ytProviderSessionCache.size > 150) ytProviderSessionCache.clear();
         ytProviderSessionCache.set(modeKey, { ts: Date.now(), data: filtered.map(item => ({ ...item })) });
@@ -22490,7 +22494,8 @@ const GENRE_ARTISTS = {
       } else {
 
       // REGRA DE CONTEXTO 0: FAVORITOS (Aba de Favoritos / Músicas salvas)
-      const isFavoritesContext = (
+      const fromAutoplaySimilar = Boolean(options && options.fromAutoplaySimilar);
+      const isFavoritesContext = !fromAutoplaySimilar && (
         playlistContext === AppState.favorites ||
         playlistContext === 'favorites' ||
         (Array.isArray(playlistContext) && (
@@ -22504,9 +22509,15 @@ const GENRE_ARTISTS = {
         ? formatOriginTitle(playlistContext._originLabel)
         : null;
 
-      const isCustomPlaylistContext = (
+      const isCustomPlaylistContext = !fromAutoplaySimilar && (
         (Array.isArray(playlistContext) && Boolean(playlistContext._isCustomPlaylist)) ||
         (isInternalStep && AppState.playbackContextType === 'custom_playlist' && !isFavoritesContext)
+      );
+
+      const isAutoplaySimilarContext = (
+        fromAutoplaySimilar ||
+        (Array.isArray(playlistContext) && Boolean(playlistContext._isAutoplaySimilar)) ||
+        (isInternalStep && AppState.playbackContextType === 'autoplay_similar' && !isFavoritesContext)
       );
 
       if (isFavoritesContext) {
@@ -22581,6 +22592,24 @@ const GENRE_ARTISTS = {
           return playTrack(nextOfflineTrack, AppState.playlist, true);
         }
 
+        AppState.currentIndex = foundIdx >= 0 ? foundIdx : 0;
+      }
+      // REGRA 0C: Fila automática de músicas parecidas (preserva a sequência sem voltar ao contexto anterior)
+      else if (isAutoplaySimilarContext) {
+        AppState.playbackContextType = 'autoplay_similar';
+        AppState.playbackPlaylistId = null;
+        AppState.playbackSourceLabel = 'Tocando músicas parecidas';
+        if (Array.isArray(playlistContext) && playlistContext.length > 0) {
+          const tagged = [...playlistContext];
+          tagged._isAutoplaySimilar = true;
+          AppState.scopedPlaylist = tagged;
+        } else if (!Array.isArray(AppState.scopedPlaylist) || AppState.scopedPlaylist.length === 0) {
+          const tagged = Array.isArray(AppState.playlist) && AppState.playlist.length > 0 ? [...AppState.playlist] : [track];
+          tagged._isAutoplaySimilar = true;
+          AppState.scopedPlaylist = tagged;
+        }
+        AppState.playlist = AppState.scopedPlaylist;
+        const foundIdx = findTrackIndexInList(AppState.playlist, track, AppState.currentIndex);
         AppState.currentIndex = foundIdx >= 0 ? foundIdx : 0;
       }
       // REGRA 1: Streaming do YouTube toca SOMENTE a sequência daquele gênero (fora de favoritos)
@@ -22689,6 +22718,7 @@ const GENRE_ARTISTS = {
 
       if (!isInternalStep && !fromManualQueue) {
         AppState.shuffledUpcomingOrder = [];
+        AppState._shuffleQueuePrimed = false;
       }
       AppState.currentTrack = track;
       AppState.engineInitialized = true;
@@ -23193,17 +23223,24 @@ const GENRE_ARTISTS = {
         }
         return Array.isArray(AppState.scopedPlaylist) ? AppState.scopedPlaylist : (Array.isArray(AppState.playlist) ? AppState.playlist : []);
       }
+      if (AppState.playbackContextType === 'autoplay_similar') {
+        return Array.isArray(AppState.scopedPlaylist) && AppState.scopedPlaylist.length > 0
+          ? AppState.scopedPlaylist
+          : (Array.isArray(AppState.playlist) ? AppState.playlist : []);
+      }
       return Array.isArray(AppState.playlist) ? AppState.playlist : [];
     }
 
     function rebuildShuffledUpcomingOrder(force = false) {
       if (!AppState.isShuffle || AppState.playbackContextType === 'youtube_genre') {
         AppState.shuffledUpcomingOrder = [];
+        AppState._shuffleQueuePrimed = false;
         return;
       }
       const baseList = getActiveQueueBaseList();
       if (!Array.isArray(baseList) || baseList.length <= 1) {
         AppState.shuffledUpcomingOrder = [];
+        AppState._shuffleQueuePrimed = false;
         return;
       }
       const curTrack = AppState.currentTrack;
@@ -23212,7 +23249,10 @@ const GENRE_ARTISTS = {
         AppState.shuffledUpcomingOrder = AppState.shuffledUpcomingOrder.filter(t =>
           t && baseKeySet.has(getTrackQueueKey(t)) && !doesTrackMatchKey(t, curTrack)
         );
-        if (AppState.shuffledUpcomingOrder.length > 0) return;
+        if (AppState.shuffledUpcomingOrder.length > 0) {
+          AppState._shuffleQueuePrimed = true;
+          return;
+        }
       }
       const candidates = baseList.filter(t => t && !doesTrackMatchKey(t, curTrack));
       const arr = candidates.length > 0 ? [...candidates] : [...baseList];
@@ -23221,6 +23261,7 @@ const GENRE_ARTISTS = {
         [arr[i], arr[j]] = [arr[j], arr[i]];
       }
       AppState.shuffledUpcomingOrder = arr;
+      AppState._shuffleQueuePrimed = true;
     }
 
     function getUpcomingContextTracks(limit = 50) {
@@ -23257,6 +23298,7 @@ const GENRE_ARTISTS = {
       }
       if (AppState.playbackContextType === 'favorites') return 'Favoritos';
       if (AppState.playbackContextType === 'custom_playlist') return 'Playlist';
+      if (AppState.playbackContextType === 'autoplay_similar') return 'Músicas parecidas';
       if (AppState.playbackContextType === 'local_folder') return AppState.playbackFolder || 'Offline';
       if (AppState.playbackContextType === 'youtube_genre') {
         const g = AppState.playbackGenre || AppState.discoverGenre || 'Descobrir';
@@ -23347,6 +23389,26 @@ const GENRE_ARTISTS = {
     window.moveManualQueueItemUp = moveManualQueueItemUp;
     window.clearManualQueue = clearManualQueue;
 
+    function shouldTriggerAutoplaySimilar(list, curIdx, isShuffleCycleEnded = false) {
+      if (AppState.isRepeat || isDeviceOffline()) return false;
+      if (typeof window.isAutoplaySimilarEnabled !== 'function' || !window.isAutoplaySimilarEnabled()) return false;
+      if (typeof window.tryAutoplaySimilarTracks !== 'function') return false;
+      if (!AppState.currentTrack || AppState.currentTrack.isLiveRadio) return false;
+      if (!Array.isArray(list) || list.length === 0) return false;
+      if (list.length === 1) return true;
+      if (AppState.isShuffle) return Boolean(isShuffleCycleEnded);
+      const resolvedIdx = (typeof curIdx === 'number' && curIdx >= 0) ? curIdx : AppState.currentIndex;
+      return resolvedIdx >= list.length - 1;
+    }
+
+    function isShuffleOrderExhausted() {
+      return Boolean(
+        AppState.isShuffle &&
+        AppState._shuffleQueuePrimed &&
+        (!Array.isArray(AppState.shuffledUpcomingOrder) || AppState.shuffledUpcomingOrder.length === 0)
+      );
+    }
+
     function playNext() {
       // 0A. Fila manual prioritária ("Tocar a seguir" / "Adicionar à fila")
       if (Array.isArray(AppState.upNextQueue) && AppState.upNextQueue.length > 0) {
@@ -23388,6 +23450,9 @@ const GENRE_ARTISTS = {
         }
 
         if (AppState.isShuffle) {
+          if (shouldTriggerAutoplaySimilar(AppState.favorites, curIdx, isShuffleOrderExhausted())) {
+            if (window.tryAutoplaySimilarTracks(AppState.currentTrack)) return;
+          }
           rebuildShuffledUpcomingOrder(false);
           const nextShuffled = Array.isArray(AppState.shuffledUpcomingOrder) && AppState.shuffledUpcomingOrder.length > 0
             ? AppState.shuffledUpcomingOrder.shift()
@@ -23398,6 +23463,8 @@ const GENRE_ARTISTS = {
             playTrack(nextShuffled, AppState.favorites, true);
             return;
           }
+        } else if (shouldTriggerAutoplaySimilar(AppState.favorites, curIdx, false)) {
+          if (window.tryAutoplaySimilarTracks(AppState.currentTrack)) return;
         }
 
         AppState.currentIndex = ((curIdx >= 0 ? curIdx : AppState.currentIndex) + 1) % AppState.favorites.length;
@@ -23426,6 +23493,9 @@ const GENRE_ARTISTS = {
         }
 
         if (AppState.isShuffle) {
+          if (shouldTriggerAutoplaySimilar(list, curIdx, isShuffleOrderExhausted())) {
+            if (window.tryAutoplaySimilarTracks(AppState.currentTrack)) return;
+          }
           rebuildShuffledUpcomingOrder(false);
           const nextShuffled = Array.isArray(AppState.shuffledUpcomingOrder) && AppState.shuffledUpcomingOrder.length > 0
             ? AppState.shuffledUpcomingOrder.shift()
@@ -23436,10 +23506,45 @@ const GENRE_ARTISTS = {
             playTrack(nextShuffled, list, true);
             return;
           }
+        } else if (shouldTriggerAutoplaySimilar(list, curIdx, false)) {
+          if (window.tryAutoplaySimilarTracks(AppState.currentTrack)) return;
         }
 
         AppState.currentIndex = ((curIdx >= 0 ? curIdx : AppState.currentIndex) + 1) % list.length;
         playTrack(list[AppState.currentIndex], list, true);
+        return;
+      }
+
+      // 0D. Contexto de Músicas parecidas (autoplay contínuo ao final da fila)
+      if (AppState.playbackContextType === 'autoplay_similar') {
+        const list = getActiveQueueBaseList();
+        if (!Array.isArray(list) || list.length === 0) {
+          if (typeof window.tryAutoplaySimilarTracks === 'function' && window.tryAutoplaySimilarTracks(AppState.currentTrack)) return;
+          return;
+        }
+        AppState.playlist = list;
+        const curIdx = findTrackIndexInList(list, AppState.currentTrack, AppState.currentIndex);
+
+        if (AppState.isShuffle) {
+          if (shouldTriggerAutoplaySimilar(list, curIdx, isShuffleOrderExhausted())) {
+            if (window.tryAutoplaySimilarTracks(AppState.currentTrack)) return;
+          }
+          rebuildShuffledUpcomingOrder(false);
+          const nextShuffled = Array.isArray(AppState.shuffledUpcomingOrder) && AppState.shuffledUpcomingOrder.length > 0
+            ? AppState.shuffledUpcomingOrder.shift()
+            : null;
+          if (nextShuffled) {
+            const matchedIdx = findTrackIndexInList(list, nextShuffled);
+            AppState.currentIndex = matchedIdx >= 0 ? matchedIdx : 0;
+            playTrack(nextShuffled, list, true, { fromAutoplaySimilar: true });
+            return;
+          }
+        } else if (shouldTriggerAutoplaySimilar(list, curIdx, false)) {
+          if (window.tryAutoplaySimilarTracks(AppState.currentTrack)) return;
+        }
+
+        AppState.currentIndex = ((curIdx >= 0 ? curIdx : AppState.currentIndex) + 1) % list.length;
+        playTrack(list[AppState.currentIndex], list, true, { fromAutoplaySimilar: true });
         return;
       }
 
@@ -23455,6 +23560,13 @@ const GENRE_ARTISTS = {
           (t.videoId && AppState.currentTrack && t.videoId === AppState.currentTrack.videoId) ||
           (AppState.currentTrack && t.id === AppState.currentTrack.id)
         );
+        const isLastYt = (curIdx >= 0 ? curIdx : AppState.currentIndex) >= AppState.playlist.length - 1;
+        if (!AppState.isRepeat && !isDeviceOffline() && (isLastYt || AppState.playlist.length === 1)) {
+          if (typeof window.isAutoplaySimilarEnabled === 'function' && window.isAutoplaySimilarEnabled() &&
+              typeof window.tryAutoplaySimilarTracks === 'function') {
+            if (window.tryAutoplaySimilarTracks(AppState.currentTrack)) return;
+          }
+        }
         AppState.currentIndex = ((curIdx >= 0 ? curIdx : AppState.currentIndex) + 1) % AppState.playlist.length;
         playTrack(AppState.playlist[AppState.currentIndex], null, true);
         return;
@@ -23470,6 +23582,9 @@ const GENRE_ARTISTS = {
             AppState.playlist = allFoldersPool;
           }
           if (AppState.playlist.length === 0) return;
+          if (shouldTriggerAutoplaySimilar(AppState.playlist, AppState.currentIndex, isShuffleOrderExhausted())) {
+            if (window.tryAutoplaySimilarTracks(AppState.currentTrack)) return;
+          }
           rebuildShuffledUpcomingOrder(false);
           const nextShuffled = Array.isArray(AppState.shuffledUpcomingOrder) && AppState.shuffledUpcomingOrder.length > 0
             ? AppState.shuffledUpcomingOrder.shift()
@@ -23490,6 +23605,9 @@ const GENRE_ARTISTS = {
           AppState.playlist = AppState.scopedPlaylist;
           if (AppState.playlist.length === 0) return;
           const curIdx = AppState.playlist.findIndex(t => AppState.currentTrack && t.id === AppState.currentTrack.id);
+          if (shouldTriggerAutoplaySimilar(AppState.playlist, curIdx, false)) {
+            if (window.tryAutoplaySimilarTracks(AppState.currentTrack)) return;
+          }
           AppState.currentIndex = ((curIdx >= 0 ? curIdx : AppState.currentIndex) + 1) % AppState.playlist.length;
           playTrack(AppState.playlist[AppState.currentIndex], null, true);
           return;
@@ -23497,7 +23615,11 @@ const GENRE_ARTISTS = {
       }
 
       if (AppState.playlist.length === 0) return;
+      const curFallbackIdx = findTrackIndexInList(AppState.playlist, AppState.currentTrack, AppState.currentIndex);
       if (AppState.isShuffle) {
+        if (shouldTriggerAutoplaySimilar(AppState.playlist, curFallbackIdx, isShuffleOrderExhausted())) {
+          if (window.tryAutoplaySimilarTracks(AppState.currentTrack)) return;
+        }
         rebuildShuffledUpcomingOrder(false);
         const nextShuffled = Array.isArray(AppState.shuffledUpcomingOrder) && AppState.shuffledUpcomingOrder.length > 0
           ? AppState.shuffledUpcomingOrder.shift()
@@ -23508,13 +23630,10 @@ const GENRE_ARTISTS = {
           playTrack(nextShuffled, null, true);
           return;
         }
+      } else if (shouldTriggerAutoplaySimilar(AppState.playlist, curFallbackIdx, false)) {
+        if (window.tryAutoplaySimilarTracks(AppState.currentTrack)) return;
       }
-      const isLastItem = AppState.currentIndex >= AppState.playlist.length - 1;
-      if (isLastItem && !AppState.isRepeat && typeof window.tryAutoplaySimilarTracks === 'function') {
-        const startedSimilar = window.tryAutoplaySimilarTracks(AppState.currentTrack);
-        if (startedSimilar) return;
-      }
-      AppState.currentIndex = (AppState.currentIndex + 1) % AppState.playlist.length;
+      AppState.currentIndex = ((curFallbackIdx >= 0 ? curFallbackIdx : AppState.currentIndex) + 1) % AppState.playlist.length;
       playTrack(AppState.playlist[AppState.currentIndex], null, true);
     }
 
@@ -23601,6 +23720,16 @@ const GENRE_ARTISTS = {
 
         AppState.currentIndex = ((curIdx >= 0 ? curIdx : AppState.currentIndex) - 1 + list.length) % list.length;
         playTrack(list[AppState.currentIndex], list, true, { isPrevStep: true });
+        return;
+      }
+
+      if (AppState.playbackContextType === 'autoplay_similar') {
+        const list = getActiveQueueBaseList();
+        if (!Array.isArray(list) || list.length === 0) return;
+        AppState.playlist = list;
+        const curIdx = findTrackIndexInList(list, AppState.currentTrack, AppState.currentIndex);
+        AppState.currentIndex = ((curIdx >= 0 ? curIdx : AppState.currentIndex) - 1 + list.length) % list.length;
+        playTrack(list[AppState.currentIndex], list, true, { isPrevStep: true, fromAutoplaySimilar: true });
         return;
       }
 
@@ -38268,59 +38397,160 @@ const GENRE_ARTISTS = {
 
       window.tryAutoplaySimilarTracks = function(seedTrack) {
         if (!readBool(KEYS.autoplaySimilar, false)) return false;
-        if (!seedTrack || autoplayBusy || isDeviceOffline()) return false;
-        const queryArtist = String(seedTrack.artist || '').replace(/•.*/g, '').trim();
-        const queryTitle = String(seedTrack.title || '').trim();
-        if (!queryArtist && !queryTitle) return false;
+        if (!seedTrack || seedTrack.isLiveRadio || autoplayBusy || isDeviceOffline()) return false;
+
+        const cleanArtistRaw = String(seedTrack.artist || seedTrack.channelTitle || '')
+          .replace(/•.*/g, '')
+          .replace(/\s*-\s*Topic$/i, '')
+          .replace(/\s*\(official.*?\)/gi, '')
+          .replace(/\s*(feat\.?|ft\.?|participa[cç][aã]o).*$/i, '')
+          .split(/[,&|/]/)[0]
+          .trim();
+        const isGenericArtist = !cleanArtistRaw || /^(youtube|artista|artista desconhecido|desconhecido|v[aá]rios artistas|unknown|soundwave|local|downloads?)$/i.test(cleanArtistRaw);
+        const queryArtist = isGenericArtist ? '' : cleanArtistRaw;
+
+        const queryTitle = String(seedTrack.title || '')
+          .replace(/\s*\(.*?(official|oficial|clipe|video|v[ií]deo|audio|[aá]udio|lyric|letra|ao vivo|live|hd|4k).*?\)/gi, '')
+          .replace(/\s*\[.*?(official|oficial|clipe|video|v[ií]deo|audio|[aá]udio|lyric|letra|ao vivo|live|hd|4k).*?\]/gi, '')
+          .replace(/\.(mp3|m4a|wav|flac|ogg|aac|opus)$/i, '')
+          .trim();
+
+        const seedGenre = String(seedTrack.discoverGenre || seedTrack.genre || AppState.playbackGenre || '').replace(/^moment_/, '').replace(/_/g, ' ').trim();
+        if (!queryArtist && !queryTitle && !seedGenre) return false;
+
         autoplayBusy = true;
-
-        const query = queryArtist ? `${queryArtist} músicas parecidas mix` : `${queryTitle} parecidas`;
-        showToast('Buscando músicas parecidas...');
-
-        const done = () => { autoplayBusy = false; };
-        const handleResults = (tracks) => {
-          const existingIds = new Set(
-            (AppState.playlist || []).map(t => String((t && (t.videoId || t.id)) || '')).filter(Boolean)
-          );
-          if (seedTrack.videoId) existingIds.add(String(seedTrack.videoId));
-          if (seedTrack.id) existingIds.add(String(seedTrack.id));
-
-          const fresh = (Array.isArray(tracks) ? tracks : []).filter((t) => {
-            const id = String((t && (t.videoId || t.id)) || '');
-            return t && t.title && id && !existingIds.has(id);
-          }).slice(0, 10);
-
-          if (fresh.length > 0 && typeof playTrack === 'function') {
-            AppState.playlist = [...(AppState.playlist || []), ...fresh];
-            AppState.currentIndex = AppState.playlist.length - fresh.length;
-            playTrack(fresh[0], AppState.playlist, true);
-          } else {
-            showToast('Fim da fila.');
-          }
-          done();
+        const safetyTimer = setTimeout(() => { autoplayBusy = false; }, 12000);
+        const done = () => {
+          clearTimeout(safetyTimer);
+          autoplayBusy = false;
         };
 
-        if (typeof searchProviderYouTube === 'function') {
-          Promise.resolve(searchProviderYouTube(query, null, {}))
-            .then(handleResults)
-            .catch(() => {
-              done();
-            });
-          return true;
+        const normText = (s) => String(s || '')
+          .toLowerCase()
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .replace(/[^a-z0-9]+/g, ' ')
+          .trim();
+
+        const existingIds = new Set();
+        const existingTitles = new Set();
+        const registerSeen = (t) => {
+          if (!t) return;
+          if (t.videoId) existingIds.add(String(t.videoId));
+          if (t.id) existingIds.add(String(t.id));
+          const nt = normText(t.title);
+          const na = normText(t.artist || t.channelTitle);
+          if (nt) existingTitles.add(`${nt}::${na}`);
+          if (nt) existingTitles.add(nt);
+        };
+        (AppState.playlist || []).forEach(registerSeen);
+        (AppState.playHistoryStack || []).forEach(registerSeen);
+        registerSeen(seedTrack);
+
+        const filterFresh = (tracks) => {
+          const picked = [];
+          const pickedIds = new Set();
+          for (const t of (Array.isArray(tracks) ? tracks : [])) {
+            if (!t || !t.title) continue;
+            const id = String(t.videoId || t.id || '');
+            if (!id || existingIds.has(id) || pickedIds.has(id)) continue;
+            if (typeof t.duration === 'number' && t.duration > 900) continue; // ignora mixes/álbuns longos > 15 min
+            const nt = normText(t.title);
+            const na = normText(t.artist || t.channelTitle);
+            if (!nt || existingTitles.has(`${nt}::${na}`) || existingTitles.has(nt)) continue;
+            pickedIds.add(id);
+            existingTitles.add(nt);
+            picked.push(t);
+            if (picked.length >= 12) break;
+          }
+          return picked;
+        };
+
+        const candidateQueries = [];
+        if (queryArtist) candidateQueries.push(`${queryArtist}`);
+        if (queryArtist && queryTitle) candidateQueries.push(`${queryArtist} ${queryTitle}`);
+        else if (queryTitle) candidateQueries.push(`${queryTitle}`);
+        if (seedGenre && !/^(busca|geral|todos|offline|local|online)$/i.test(seedGenre)) {
+          candidateQueries.push(`${seedGenre} mais tocadas`);
         }
-        if (window.AndroidTorrentBridge && typeof window.AndroidTorrentBridge.searchYouTubeMusicAsync === 'function') {
-          const cbId = 'autoplay_sim_' + Date.now();
-          window._ytAutoplayCallbacks = window._ytAutoplayCallbacks || {};
-          window._ytAutoplayCallbacks[cbId] = (jsonStr) => {
-            try { handleResults(JSON.parse(jsonStr || '[]')); } catch (_) { done(); }
-          };
+        if (candidateQueries.length === 0) candidateQueries.push('top brasil mais tocadas');
+
+        const fetchTracks = async (q) => {
+          if (typeof searchProviderYouTube === 'function') {
+            return await searchProviderYouTube(q, null, { forceMusicMode: true, timeoutMs: 6000 });
+          }
+          const bridge = window.AndroidTorrentBridge;
+          if (!bridge) return [];
+          const mapRaw = (items, fromMusic) => (Array.isArray(items) ? items : [])
+            .filter(it => it && it.videoId && it.title)
+            .map(it => ({
+              id: `yt_${it.videoId}`,
+              videoId: String(it.videoId),
+              title: String(it.title).trim(),
+              artist: String(it.artist || it.channelTitle || 'YouTube').trim(),
+              channelTitle: String(it.artist || it.channelTitle || 'YouTube').trim(),
+              album: String(it.album || (fromMusic ? 'Single' : 'Streaming')).trim(),
+              source: fromMusic ? 'Áudio Oficial' : 'Streaming',
+              sourceKey: 'youtube',
+              availabilityType: 'youtube',
+              isYouTubeMusicAudio: Boolean(fromMusic),
+              canPlayDirect: true,
+              isVideo: true,
+              duration: typeof parseDurationToSeconds === 'function' ? parseDurationToSeconds(it.duration) : 0,
+              audioUrl: `https://soundwave.app/yt_embed?v=${encodeURIComponent(it.videoId)}`,
+              coverUrl: it.thumbnailUrl || `https://i.ytimg.com/vi/${it.videoId}/hqdefault.jpg`,
+              actionType: 'youtube'
+            }));
+
+          if (typeof fetchYouTubeMusicSongsViaBridge === 'function') {
+            const musicRes = await fetchYouTubeMusicSongsViaBridge(q, null, 6000);
+            if (Array.isArray(musicRes) && musicRes.length > 0) return mapRaw(musicRes, true);
+          }
+          if (typeof fetchYouTubeViaBridge === 'function') {
+            const vidRes = await fetchYouTubeViaBridge(q, null, 6000);
+            if (Array.isArray(vidRes) && vidRes.length > 0) return mapRaw(vidRes, false);
+          }
+          return [];
+        };
+
+        showToast('Buscando músicas parecidas...');
+
+        (async () => {
           try {
-            window.AndroidTorrentBridge.searchYouTubeMusicAsync(query, cbId);
-            return true;
-          } catch (_) { done(); }
-        }
-        done();
-        return false;
+            let fresh = [];
+            for (const q of candidateQueries) {
+              const found = await fetchTracks(q);
+              const batch = filterFresh(found);
+              if (batch.length > 0) {
+                fresh = fresh.concat(batch).slice(0, 12);
+                if (fresh.length >= 6) break;
+              }
+            }
+
+            if (fresh.length > 0 && typeof playTrack === 'function') {
+              const taggedQueue = [...fresh];
+              taggedQueue._isAutoplaySimilar = true;
+              taggedQueue._originLabel = 'Músicas parecidas';
+              AppState.playbackContextType = 'autoplay_similar';
+              AppState.playbackPlaylistId = null;
+              AppState.playbackSourceLabel = 'Tocando músicas parecidas';
+              AppState.scopedPlaylist = taggedQueue;
+              AppState.playlist = taggedQueue;
+              AppState.currentIndex = 0;
+              AppState.shuffledUpcomingOrder = [];
+              AppState._shuffleQueuePrimed = false;
+              playTrack(taggedQueue[0], taggedQueue, true, { fromAutoplaySimilar: true });
+            } else {
+              showToast('Nenhuma música parecida encontrada agora.');
+            }
+          } catch (_) {
+            showToast('Não foi possível buscar músicas parecidas.');
+          } finally {
+            done();
+          }
+        })();
+
+        return true;
       };
 
       const renderAdvancedSettingsState = () => {
