@@ -1,8 +1,8 @@
 {
-  "versionCode": 50,
-  "versionName": "1.7.19",
-  "releaseName": "SoundWave v1.7.19",
+  "versionCode": 51,
+  "versionName": "1.7.20",
+  "releaseName": "SoundWave v1.7.20",
   "releaseDate": "2026-12-31",
-  "changelog": "• Área de Configurações totalmente reorganizada por seções (Aparência, Biblioteca, Notificações, Reprodução, Cache e dados, Servidor e Legal)\n• Novos controles funcionais: Filtrar áudios do WhatsApp, Filtro de duração mínima, Permitir notificações, Reprodução Persistente e Autoplay de músicas parecidas\n• Gerenciamento real de cache: ativar/desativar, pré-cache das próximas da fila (Wi-Fi/Dados móveis), limite máximo e limpeza com leitura real de espaço usado",
+  "changelog": "• Correção da sobreposição dos menus de Configurações (Tema, Cor de destaque, Duração mínima e Cache) que agora abrem acima do mini-player e da barra inferior\n• Botão Selecionar pasta offline restaurado e funcionando novamente",
   "apkName": "soundwave-pwa/soundwave.apk"
 }

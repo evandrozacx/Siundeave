@@ -555,12 +555,12 @@
     .sw-settings-sheet-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.62);
-      z-index: 1200;
+      background: rgba(0, 0, 0, 0.72);
+      z-index: 99997;
       display: none;
       align-items: flex-end;
       justify-content: center;
-      padding: 12px 12px calc(16px + env(safe-area-inset-bottom, 0px));
+      padding: 16px 12px calc(18px + env(safe-area-inset-bottom, 0px));
     }
     .sw-settings-sheet-backdrop.open {
       display: flex;
@@ -568,15 +568,20 @@
     .sw-settings-sheet {
       width: 100%;
       max-width: 480px;
+      max-height: calc(100vh - 48px);
+      max-height: calc(100dvh - 48px - env(safe-area-inset-bottom, 0px));
+      display: flex;
+      flex-direction: column;
       background: #1A1A20;
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.14);
       border-radius: 22px;
       overflow: hidden;
-      box-shadow: 0 20px 56px rgba(0, 0, 0, 0.65);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.78);
     }
     .sw-settings-sheet-header {
       padding: 16px 18px 12px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      flex-shrink: 0;
     }
     .sw-settings-sheet-title {
       font-size: 1rem;
@@ -594,8 +599,10 @@
       display: flex;
       flex-direction: column;
       padding: 6px 8px;
-      max-height: 55vh;
+      flex: 1 1 auto;
+      min-height: 0;
       overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
     }
     .sw-settings-sheet-option {
       width: 100%;
@@ -649,6 +656,7 @@
       gap: 8px;
       padding: 10px 14px 14px;
       border-top: 1px solid rgba(255, 255, 255, 0.07);
+      flex-shrink: 0;
     }
 
     /* Full Player More Menu Popover */
@@ -10922,7 +10930,6 @@
             <label class="accent-swatch-btn" id="accentCustomPickerBtn" data-testid="accent_custom_btn" title="Escolher qualquer cor">
               <span class="accent-swatch-dot accent-custom-dot"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
               <span>Outra cor</span>
-              <input type="color" id="accentColorPickerInput" value="#1DB954" aria-label="Escolher cor personalizada">
             </label>
           </div>
         </div>
@@ -10967,9 +10974,14 @@
             <div style="min-width:0;flex:1;">
               <h3 class="settings-row-title">Pastas de Músicas Offline</h3>
               <p class="settings-row-desc">Selecione pasta local para listar na Biblioteca</p>
+              <p id="syncFolderLabel" class="settings-row-accent-val" style="display:none;margin-top:4px;"></p>
             </div>
           </div>
-          <button class="settings-pill-btn" type="button" id="browseFolderBtn" data-testid="settings_browse_folder_btn">Selecionar</button>
+          <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+            <button class="settings-pill-btn" type="button" id="clearFolderBtn" style="display:none;color:#F87171;border-color:rgba(239,68,68,0.32);">Limpar</button>
+            <button class="settings-pill-btn" type="button" id="browseFolderBtn" data-testid="settings_browse_folder_btn">Selecionar</button>
+          </div>
+          <input type="file" id="localFolderInput" webkitdirectory directory multiple accept="audio/*" style="display:none;">
         </div>
       </div>
 
@@ -11112,30 +11124,15 @@
           <div class="settings-row-left">
             <div style="min-width:0;flex:1;">
               <h3 class="settings-row-title">Versão do Aplicativo</h3>
-              <p id="settingsAppVersionDesc" class="settings-row-desc">SoundWave v1.7.19 (Build 50)</p>
+              <p id="settingsAppVersionDesc" class="settings-row-desc">SoundWave v1.7.20 (Build 51)</p>
             </div>
           </div>
           <button type="button" id="settingsVersionCheckBtn" class="settings-pill-btn">
-            <span id="settingsAppVersionText">v1.7.19</span>
+            <span id="settingsAppVersionText">v1.7.20</span>
           </button>
         </div>
       </div>
     </section>
-
-    <!-- Settings Choice / Confirm Bottom Sheet -->
-    <div id="swSettingsSheetBackdrop" class="sw-settings-sheet-backdrop" role="dialog" aria-modal="true" aria-hidden="true">
-      <div class="sw-settings-sheet" id="swSettingsSheet">
-        <div class="sw-settings-sheet-header">
-          <h3 class="sw-settings-sheet-title" id="swSettingsSheetTitle">Opção</h3>
-          <p class="sw-settings-sheet-subtitle" id="swSettingsSheetSubtitle" style="display:none;"></p>
-        </div>
-        <div class="sw-settings-sheet-list" id="swSettingsSheetList"></div>
-        <div class="sw-settings-sheet-actions" id="swSettingsSheetActions">
-          <button type="button" class="settings-pill-btn" id="swSettingsSheetCancelBtn" style="flex:1;justify-content:center;">Cancelar</button>
-          <button type="button" class="settings-pill-btn primary" id="swSettingsSheetConfirmBtn" style="flex:1;justify-content:center;display:none;">Confirmar</button>
-        </div>
-      </div>
-    </div>
 
     <!-- TAB: PODCASTS (FEED DE VÍDEOS ESTILO SPOTIFY & FAVORITOS) -->
     <section id="podcastsTab" class="tab-pane">
@@ -12390,6 +12387,22 @@
       </div>
     </div>
   </div>
+
+  <!-- Settings Choice / Confirm Bottom Sheet (top-level so it always sits above mini-player & bottom nav) -->
+  <div id="swSettingsSheetBackdrop" class="sw-settings-sheet-backdrop" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="sw-settings-sheet" id="swSettingsSheet">
+      <div class="sw-settings-sheet-header">
+        <h3 class="sw-settings-sheet-title" id="swSettingsSheetTitle">Opção</h3>
+        <p class="sw-settings-sheet-subtitle" id="swSettingsSheetSubtitle" style="display:none;"></p>
+      </div>
+      <div class="sw-settings-sheet-list" id="swSettingsSheetList"></div>
+      <div class="sw-settings-sheet-actions" id="swSettingsSheetActions">
+        <button type="button" class="settings-pill-btn" id="swSettingsSheetCancelBtn" style="flex:1;justify-content:center;min-height:46px;">Fechar</button>
+        <button type="button" class="settings-pill-btn primary" id="swSettingsSheetConfirmBtn" style="flex:1;justify-content:center;min-height:46px;display:none;">Confirmar</button>
+      </div>
+    </div>
+  </div>
+  <input type="color" id="accentColorPickerInput" value="#1DB954" aria-label="Escolher cor personalizada" style="position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0;pointer-events:none;">
 
   <!-- Custom In-App Dialog Overlay (eliminates native file:// alert/confirm) -->
   <div class="app-dialog-overlay" id="appDialogOverlay" role="alertdialog" aria-modal="true" aria-labelledby="appDialogTitle" aria-describedby="appDialogMessage">
@@ -25065,14 +25078,16 @@ const GENRE_ARTISTS = {
       showToast('Pasta offline limpa. Selecione outra pasta.');
     };
 
-    if (browseFolderBtn && localFolderInput) {
+    if (browseFolderBtn) {
       browseFolderBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         openOfflineFolderPicker();
       });
+    }
 
+    if (localFolderInput) {
       localFolderInput.addEventListener('change', (e) => {
-        const files = Array.from(e.target.files);
+        const files = Array.from(e.target.files || []);
         processImportedFiles(files, true);
       });
     }
