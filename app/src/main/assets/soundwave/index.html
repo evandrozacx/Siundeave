@@ -470,6 +470,186 @@
       text-transform: uppercase;
       letter-spacing: 0.05em;
     }
+    /* Competitor-inspired clean Settings rows, toggles & dropdown values */
+    .settings-row-clickable {
+      cursor: pointer;
+      transition: background 0.14s ease;
+    }
+    .settings-row-clickable:active {
+      background: rgba(255, 255, 255, 0.05);
+    }
+    .settings-row-accent-val {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--accent-cyan);
+      margin: 2px 0 3px 0;
+      line-height: 1.25;
+    }
+    .settings-row-value-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+    .settings-row-value-wrap.accent {
+      color: var(--accent-cyan);
+    }
+    .settings-row-value-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+    .settings-row-chevron {
+      width: 16px;
+      height: 16px;
+      opacity: 0.65;
+      flex-shrink: 0;
+    }
+    .sw-switch {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 48px;
+      min-height: 48px;
+      padding: 0;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      flex-shrink: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .sw-switch-track {
+      position: relative;
+      width: 46px;
+      height: 26px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      transition: background 0.18s ease, border-color 0.18s ease;
+    }
+    .sw-switch-thumb {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #E4E4E7;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), background 0.18s ease;
+    }
+    .sw-switch[aria-checked="true"] .sw-switch-track {
+      background: var(--accent-soft);
+      border-color: var(--accent-blue);
+    }
+    .sw-switch[aria-checked="true"] .sw-switch-thumb {
+      transform: translateX(20px);
+      background: var(--accent-blue);
+    }
+    .sw-settings-sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.62);
+      z-index: 1200;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px 12px calc(16px + env(safe-area-inset-bottom, 0px));
+    }
+    .sw-settings-sheet-backdrop.open {
+      display: flex;
+    }
+    .sw-settings-sheet {
+      width: 100%;
+      max-width: 480px;
+      background: #1A1A20;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow: 0 20px 56px rgba(0, 0, 0, 0.65);
+    }
+    .sw-settings-sheet-header {
+      padding: 16px 18px 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    .sw-settings-sheet-title {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin: 0;
+    }
+    .sw-settings-sheet-subtitle {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin: 4px 0 0 0;
+      line-height: 1.35;
+    }
+    .sw-settings-sheet-list {
+      display: flex;
+      flex-direction: column;
+      padding: 6px 8px;
+      max-height: 55vh;
+      overflow-y: auto;
+    }
+    .sw-settings-sheet-option {
+      width: 100%;
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      border: none;
+      border-radius: 12px;
+      background: transparent;
+      color: var(--text-main);
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+    }
+    .sw-settings-sheet-option:active {
+      background: rgba(255, 255, 255, 0.07);
+    }
+    .sw-settings-sheet-opt-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      flex: 1;
+    }
+    .sw-settings-sheet-radio {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .sw-settings-sheet-option.selected .sw-settings-sheet-radio {
+      border-color: var(--accent-blue);
+    }
+    .sw-settings-sheet-option.selected .sw-settings-sheet-radio::after {
+      content: "";
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent-blue);
+    }
+    .sw-settings-sheet-actions {
+      display: flex;
+      gap: 8px;
+      padding: 10px 14px 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+    }
 
     /* Full Player More Menu Popover */
     .modal-more-wrapper {
@@ -5728,6 +5908,37 @@
     body.light-theme .accent-swatch-dot {
       border-color: rgba(15, 23, 42, 0.12);
     }
+    body.light-theme .settings-row-clickable:active {
+      background: rgba(15, 23, 42, 0.05);
+    }
+    body.light-theme .sw-switch-track {
+      background: rgba(15, 23, 42, 0.16);
+      border-color: rgba(15, 23, 42, 0.10);
+    }
+    body.light-theme .sw-switch-thumb {
+      background: #FFFFFF;
+    }
+    body.light-theme .sw-switch[aria-checked="true"] .sw-switch-track {
+      background: var(--accent-soft);
+      border-color: var(--accent-blue);
+    }
+    body.light-theme .sw-switch[aria-checked="true"] .sw-switch-thumb {
+      background: var(--accent-blue);
+    }
+    body.light-theme .sw-settings-sheet {
+      background: #FFFFFF;
+      border-color: rgba(15, 23, 42, 0.10);
+    }
+    body.light-theme .sw-settings-sheet-header,
+    body.light-theme .sw-settings-sheet-actions {
+      border-color: rgba(15, 23, 42, 0.08);
+    }
+    body.light-theme .sw-settings-sheet-option:active {
+      background: rgba(15, 23, 42, 0.06);
+    }
+    body.light-theme .sw-settings-sheet-radio {
+      border-color: rgba(15, 23, 42, 0.32);
+    }
     body.light-theme .sleep-timer-btn {
       background: rgba(15, 23, 42, 0.06) !important;
       color: #0F172A !important;
@@ -10640,37 +10851,45 @@
 
     <!-- TAB 5: CONFIGURAÇÕES -->
     <section id="settingsTab" class="tab-pane">
-      <div style="margin-bottom:18px;">
+      <div style="margin-bottom:14px;">
         <h1 style="font-size:1.45rem;font-weight:800;color:#fff;margin:0;letter-spacing:-0.02em;">Configurações</h1>
-        <p style="font-size:0.8rem;color:var(--text-muted);margin:4px 0 0 0;">Preferências de reprodução, biblioteca, servidor e aplicativo.</p>
       </div>
 
-      <!-- GRUPO 0: APARÊNCIA (TEMA & COR PRINCIPAL) -->
+      <!-- APARÊNCIA -->
       <div class="settings-group-label">Aparência</div>
-      <div class="settings-group" style="margin-bottom:18px;">
-        <div class="settings-row">
+      <div class="settings-group" style="margin-bottom:16px;">
+        <div class="settings-row settings-row-clickable" id="settingsThemeRow" role="button" tabindex="0" data-testid="settings_theme_row">
           <div class="settings-row-left">
-            <div class="settings-row-icon accent">
-              <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
-            </div>
             <div style="min-width:0;flex:1;">
-              <h3 class="settings-row-title">Tema do Aplicativo</h3>
-              <p id="themeModeDesc" class="settings-row-desc">Modo escuro ativado.</p>
+              <h3 class="settings-row-title">Tema</h3>
+              <p id="themeModeDesc" class="settings-row-desc" style="display:none;">Modo escuro ativado.</p>
             </div>
           </div>
+          <div class="settings-row-value-wrap">
+            <span id="settingsThemeValueLabel">Dark</span>
+            <svg class="settings-row-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+        </div>
+        <div class="settings-row" style="display:none;">
           <div class="theme-segmented-control" role="group" aria-label="Tema do aplicativo">
             <button type="button" id="themeDarkBtn" data-testid="theme_dark_btn" class="theme-seg-btn active" aria-pressed="true">Escuro</button>
             <button type="button" id="themeLightBtn" data-testid="theme_light_btn" class="theme-seg-btn" aria-pressed="false">Claro</button>
           </div>
         </div>
-        <div class="settings-block-pad">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-            <div>
-              <h3 class="settings-row-title">Cor Principal</h3>
-              <p id="accentColorLabelDesc" class="settings-row-desc">Verde (#1DB954)</p>
+        <div class="settings-row settings-row-clickable" id="settingsAccentRow" role="button" tabindex="0" data-testid="settings_accent_row">
+          <div class="settings-row-left">
+            <div style="min-width:0;flex:1;">
+              <h3 class="settings-row-title">Cor de destaque</h3>
+              <p id="accentColorLabelDesc" class="settings-row-desc">Personaliza botões e destaques</p>
             </div>
-            <span id="accentPreviewChip" style="width:22px;height:22px;border-radius:50%;background:var(--accent-blue);border:2px solid var(--border-strong);flex-shrink:0;"></span>
           </div>
+          <div class="settings-row-value-wrap">
+            <span id="accentPreviewChip" class="settings-row-value-dot" style="background:var(--accent-blue);"></span>
+            <span id="settingsAccentValueLabel">Verde</span>
+            <svg class="settings-row-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+        </div>
+        <div class="settings-block-pad" id="accentSwatchesWrap" style="display:none;">
           <div class="accent-swatches-grid" id="accentSwatchesGrid">
             <button type="button" class="accent-swatch-btn active" data-accent-color="#1DB954" data-accent-name="Verde" data-testid="accent_green_btn">
               <span class="accent-swatch-dot" style="background:#1DB954;"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
@@ -10709,98 +10928,67 @@
         </div>
       </div>
 
-      <!-- GRUPO 1: REPRODUÇÃO & ÁUDIO -->
-      <div class="settings-group-label">Reprodução &amp; Áudio</div>
-      <div class="settings-group">
+      <!-- BIBLIOTECA -->
+      <div class="settings-group-label">Biblioteca</div>
+      <div class="settings-group" style="margin-bottom:16px;">
         <div class="settings-row">
           <div class="settings-row-left">
-            <div class="settings-row-icon accent">
-              <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
-            </div>
             <div style="min-width:0;flex:1;">
-              <h3 class="settings-row-title">Equalizador de Áudio</h3>
-              <p class="settings-row-desc">Ajuste frequências e predefinições do player nativo.</p>
+              <h3 class="settings-row-title">Filtrar áudios do WhatsApp</h3>
+              <p class="settings-row-desc">Ocultar áudios do WhatsApp da lista Minhas Músicas</p>
             </div>
           </div>
-          <button type="button" id="eqToggleMasterBtn" data-testid="eq_toggle_btn" class="settings-pill-btn active">Ligado</button>
+          <button type="button" id="settingsFilterWhatsappBtn" data-testid="settings_filter_whatsapp_btn" class="sw-switch" role="switch" aria-checked="true" aria-label="Filtrar áudios do WhatsApp">
+            <span class="sw-switch-track"><span class="sw-switch-thumb"></span></span>
+          </button>
         </div>
-        <div class="settings-block-pad" id="audioEqualizerCard">
-          <p class="settings-input-label">Predefinições</p>
-          <div id="eqPresetsContainer" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;"></div>
-          <p class="settings-input-label">Bandas de Frequência</p>
-          <div id="eqBandsContainer"></div>
-        </div>
-
-        <div class="settings-row">
+        <div class="settings-row settings-row-clickable" id="settingsMinDurationRow" role="button" tabindex="0" data-testid="settings_min_duration_btn">
           <div class="settings-row-left">
-            <div class="settings-row-icon">
-              <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-            </div>
             <div style="min-width:0;flex:1;">
-              <h3 class="settings-row-title">Economia de Bateria</h3>
-              <p class="settings-row-desc">Força modo áudio econômico e otimiza timers.</p>
+              <h3 class="settings-row-title">Mostrar apenas músicas maiores</h3>
+              <p id="settingsMinDurationDesc" class="settings-row-desc">Ocultar músicas com menos de X segundos</p>
             </div>
           </div>
-          <button type="button" id="settingsBatterySaverBtn" data-testid="settings_battery_saver_btn" class="settings-pill-btn active">Ativada</button>
-        </div>
-
-        <div class="settings-row">
-          <div class="settings-row-left">
-            <div class="settings-row-icon">
-              <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-            </div>
-            <div style="min-width:0;flex:1;">
-              <h3 class="settings-row-title">Sleep Timer</h3>
-              <p id="sleepTimerDesc" class="settings-row-desc">Desliga a reprodução após o tempo escolhido.</p>
-            </div>
-          </div>
-          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
-            <button type="button" class="sleep-timer-btn" data-mins="0" style="min-height:36px;background:var(--accent-soft);color:var(--accent-cyan);border:1px solid var(--accent-border);padding:6px 11px;border-radius:999px;font-weight:700;font-size:0.74rem;cursor:pointer;">Off</button>
-            <button type="button" class="sleep-timer-btn" data-mins="15" style="min-height:36px;background:rgba(255,255,255,0.06);color:#fff;border:1px solid var(--border-color);padding:6px 11px;border-radius:999px;font-weight:700;font-size:0.74rem;cursor:pointer;">15m</button>
-            <button type="button" class="sleep-timer-btn" data-mins="30" style="min-height:36px;background:rgba(255,255,255,0.06);color:#fff;border:1px solid var(--border-color);padding:6px 11px;border-radius:999px;font-weight:700;font-size:0.74rem;cursor:pointer;">30m</button>
-            <button type="button" class="sleep-timer-btn" data-mins="60" style="min-height:36px;background:rgba(255,255,255,0.06);color:#fff;border:1px solid var(--border-color);padding:6px 11px;border-radius:999px;font-weight:700;font-size:0.74rem;cursor:pointer;">60m</button>
+          <div class="settings-row-value-wrap">
+            <span id="settingsMinDurationValue">Desativado</span>
           </div>
         </div>
-      </div>
-
-      <!-- GRUPO 2: BIBLIOTECA & INTERFACE -->
-      <div class="settings-group-label">Biblioteca &amp; Interface</div>
-      <div class="settings-group">
         <div class="settings-row">
           <div class="settings-row-left">
-            <div class="settings-row-icon accent">
-              <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-            </div>
             <div style="min-width:0;flex:1;">
               <h3 class="settings-row-title">Artistas Favoritos</h3>
-              <p id="settingsFavArtistsDesc" class="settings-row-desc">Escolha seus artistas para personalizar recomendações e o início.</p>
+              <p id="settingsFavArtistsDesc" class="settings-row-desc">Gerencie seus artistas favoritos</p>
             </div>
           </div>
           <button type="button" id="settingsManageFavArtistsBtn" data-testid="settings_favorite_artists_btn" class="settings-pill-btn primary">Gerenciar</button>
         </div>
         <div class="settings-row">
           <div class="settings-row-left">
-            <div class="settings-row-icon">
-              <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
-            </div>
             <div style="min-width:0;flex:1;">
               <h3 class="settings-row-title">Pastas de Músicas Offline</h3>
-              <p class="settings-row-desc">Selecione uma pasta local para listar em "Da Memória Interna" na Biblioteca.</p>
-              <p id="syncFolderLabel" style="font-size:0.74rem;color:var(--accent-cyan);margin:6px 0 0 0;font-weight:600;display:none;"></p>
+              <p class="settings-row-desc">Selecione pasta local para listar na Biblioteca</p>
             </div>
           </div>
-          <div style="display:flex;align-items:center;gap:8px;">
-            <button class="settings-pill-btn" type="button" id="clearFolderBtn" data-testid="settings_clear_folder_btn" style="display:none;color:#F87171;border-color:rgba(239,68,68,0.32);">Limpar</button>
-            <button class="settings-pill-btn" type="button" id="browseFolderBtn" data-testid="settings_browse_folder_btn">Selecionar</button>
-          </div>
-          <input type="file" id="localFolderInput" webkitdirectory directory multiple accept="audio/*,image/*" style="display:none;">
+          <button class="settings-pill-btn" type="button" id="browseFolderBtn" data-testid="settings_browse_folder_btn">Selecionar</button>
         </div>
+      </div>
 
+      <!-- NOTIFICAÇÕES -->
+      <div class="settings-group-label">Notificações</div>
+      <div class="settings-group" style="margin-bottom:16px;">
         <div class="settings-row">
           <div class="settings-row-left">
-            <div class="settings-row-icon">
-              <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>
+            <div style="min-width:0;flex:1;">
+              <h3 class="settings-row-title">Permitir notificações</h3>
+              <p class="settings-row-desc">Recomenda-se deixar ativado.</p>
             </div>
+          </div>
+          <button type="button" id="settingsAllowNotifBtn" data-testid="settings_allow_notif_btn" class="sw-switch" role="switch" aria-checked="true" aria-label="Permitir notificações">
+            <span class="sw-switch-track"><span class="sw-switch-thumb"></span></span>
+          </button>
+        </div>
+        <div class="settings-row">
+          <div class="settings-row-left">
             <div style="min-width:0;flex:1;">
               <h3 class="settings-row-title">Bolha Flutuante</h3>
               <p class="settings-row-desc">Controle rápido ao minimizar o aplicativo.</p>
@@ -10808,106 +10996,146 @@
           </div>
           <button type="button" id="settingsToggleBubbleBtn" data-testid="settings_toggle_bubble_btn" class="settings-pill-btn active">Permitir</button>
         </div>
+      </div>
 
-        <div class="settings-row" id="tvModeSettingsCard">
+      <!-- REPRODUÇÃO -->
+      <div class="settings-group-label">Reprodução</div>
+      <div class="settings-group" style="margin-bottom:16px;">
+        <div class="settings-row">
           <div class="settings-row-left">
-            <div class="settings-row-icon">
-              <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="15" rx="2" ry="2"/><polyline points="17 2 12 7 7 2"/></svg>
-            </div>
             <div style="min-width:0;flex:1;">
-              <h3 class="settings-row-title">Modo TV / Controle Remoto</h3>
-              <p id="tvModeStatusDesc" class="settings-row-desc">Detecta automaticamente Android TV ou smartphone.</p>
+              <h3 class="settings-row-title">Reprodução Persistente</h3>
+              <p class="settings-row-desc">Manter a música tocando ao usar outros apps como jogos. Evita que a música pare quando outros apps solicitam áudio.</p>
             </div>
           </div>
-          <button type="button" id="tvModeCycleBtn" data-testid="settings_tv_mode_btn" class="settings-pill-btn">Automático</button>
+          <button type="button" id="settingsPersistentPlayBtn" data-testid="settings_persistent_play_btn" class="sw-switch" role="switch" aria-checked="false" aria-label="Reprodução Persistente">
+            <span class="sw-switch-track"><span class="sw-switch-thumb"></span></span>
+          </button>
+        </div>
+        <div class="settings-row">
+          <div class="settings-row-left">
+            <div style="min-width:0;flex:1;">
+              <h3 class="settings-row-title">Tocar músicas parecidas automaticamente</h3>
+              <p class="settings-row-desc">Quando a fila terminar, continuar com músicas relacionadas.</p>
+            </div>
+          </div>
+          <button type="button" id="settingsAutoAutoplayBtn" data-testid="settings_autoplay_similar_btn" class="sw-switch" role="switch" aria-checked="false" aria-label="Tocar músicas parecidas automaticamente">
+            <span class="sw-switch-track"><span class="sw-switch-thumb"></span></span>
+          </button>
+        </div>
+        <div class="settings-row">
+          <div class="settings-row-left">
+            <div style="min-width:0;flex:1;">
+              <h3 class="settings-row-title">Equalizador de Áudio</h3>
+              <p class="settings-row-desc">Ajuste frequências e predefinições.</p>
+            </div>
+          </div>
+          <button type="button" id="eqToggleMasterBtn" class="settings-pill-btn active">Ligado</button>
+        </div>
+        <div class="settings-block-pad" id="audioEqualizerCard">
+          <p class="settings-input-label">Predefinições</p>
+          <div id="eqPresetsContainer" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;"></div>
+          <p class="settings-input-label">Bandas de Frequência</p>
+          <div id="eqBandsContainer"></div>
         </div>
       </div>
 
-      <!-- GRUPO 3: SERVIDOR SOULSEEK -->
-      <div class="settings-group-label">Servidor Soulseek</div>
-      <div class="settings-group">
+      <!-- CACHE E DADOS -->
+      <div class="settings-group-label">Cache e dados</div>
+      <div class="settings-group" style="margin-bottom:16px;">
+        <div class="settings-row">
+          <div class="settings-row-left">
+            <div style="min-width:0;flex:1;">
+              <h3 class="settings-row-title">Cache de músicas</h3>
+              <p class="settings-row-desc">As músicas que você ouve ficam no cache do aparelho para tocar sem internet ou com sinal fraco. Não gasta dados a mais.</p>
+            </div>
+          </div>
+          <button type="button" id="settingsMusicCacheBtn" data-testid="settings_music_cache_btn" class="sw-switch" role="switch" aria-checked="true" aria-label="Cache de músicas">
+            <span class="sw-switch-track"><span class="sw-switch-thumb"></span></span>
+          </button>
+        </div>
+        <div class="settings-row settings-row-clickable" id="settingsPrefetchQueueRow" role="button" tabindex="0" data-testid="settings_prefetch_queue_btn">
+          <div class="settings-row-left">
+            <div style="min-width:0;flex:1;">
+              <h3 class="settings-row-title">Cache das próximas da fila</h3>
+              <p id="settingsPrefetchQueueValue" class="settings-row-accent-val">Somente Wi-Fi</p>
+              <p class="settings-row-desc">Coloca as próximas músicas da fila no cache antes de tocarem, para não parar em viagem. Nos dados móveis gasta internet a mais se você pular músicas.</p>
+            </div>
+          </div>
+        </div>
+        <div class="settings-row settings-row-clickable" id="settingsMaxCacheRow" role="button" tabindex="0" data-testid="settings_max_cache_btn">
+          <div class="settings-row-left">
+            <div style="min-width:0;flex:1;">
+              <h3 class="settings-row-title">Espaço máximo</h3>
+              <p id="settingsMaxCacheValue" class="settings-row-accent-val">1 GB</p>
+              <p class="settings-row-desc">As músicas mais antigas saem quando o limite é atingido.</p>
+            </div>
+          </div>
+        </div>
+        <div class="settings-row settings-row-clickable" id="clearCacheDataBtn" role="button" tabindex="0" data-testid="settings_clear_cache_btn">
+          <div class="settings-row-left">
+            <div style="min-width:0;flex:1;">
+              <h3 class="settings-row-title">Limpar cache</h3>
+              <p id="cacheUsageDesc" class="settings-row-accent-val">Calculando...</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LEGAL & SERVIDOR -->
+      <div class="settings-group-label">Servidor e Legal</div>
+      <div class="settings-group" style="margin-bottom:24px;">
         <div class="settings-block-pad">
           <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
             <div class="settings-row-icon">
               <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="8" rx="2" ry="2"/><rect x="2" y="14" width="20" height="8" rx="2" ry="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
             </div>
             <div>
-              <h2 class="settings-row-title">Endereços da VPS (HTTPS)</h2>
-              <p class="settings-row-desc">Salvo localmente neste dispositivo.</p>
+              <h2 class="settings-row-title">Servidor Soulseek (VPS)</h2>
+              <p class="settings-row-desc">Endereços da API e áudio.</p>
             </div>
           </div>
-
           <div style="margin-bottom:12px;">
             <label for="slskdApiUrlInput" class="settings-input-label">URL API Soulseek</label>
-            <input type="url" id="slskdApiUrlInput" data-testid="slskd_api_url_input" class="sheet-input" placeholder="https://soulseek.emdstecnologia.com.br" autocomplete="off" style="font-family:monospace;font-size:0.84rem;width:100%;box-sizing:border-box;">
+            <input type="url" id="slskdApiUrlInput" class="sheet-input" placeholder="https://soulseek.emdstecnologia.com.br" autocomplete="off" style="font-family:monospace;font-size:0.84rem;width:100%;box-sizing:border-box;">
           </div>
-
           <div style="margin-bottom:12px;">
             <label for="slskdAudioUrlInput" class="settings-input-label">URL Áudio Soulseek</label>
-            <input type="url" id="slskdAudioUrlInput" data-testid="slskd_audio_url_input" class="sheet-input" placeholder="https://soulseek.emdstecnologia.com.br/audio" autocomplete="off" style="font-family:monospace;font-size:0.84rem;width:100%;box-sizing:border-box;">
+            <input type="url" id="slskdAudioUrlInput" class="sheet-input" placeholder="https://soulseek.emdstecnologia.com.br/audio" autocomplete="off" style="font-family:monospace;font-size:0.84rem;width:100%;box-sizing:border-box;">
           </div>
-
-          <div id="soulseekSettingsStatus" style="font-size:0.75rem;line-height:1.5;color:var(--text-muted);background:rgba(255,255,255,0.03);border:1px solid var(--border-color);border-radius:10px;padding:9px 12px;margin-bottom:12px;">
-            API ativa: <code>https://soulseek.emdstecnologia.com.br/api/v0</code><br>
-            Áudio ativo: <code>https://soulseek.emdstecnologia.com.br/audio</code>
-          </div>
-
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button type="button" id="saveSoulseekSettingsBtn" data-testid="save_soulseek_settings_btn" class="settings-pill-btn primary" style="flex:1;justify-content:center;min-height:44px;">
-              Salvar Endereços
-            </button>
-            <button type="button" id="resetSoulseekSettingsBtn" data-testid="reset_soulseek_settings_btn" class="settings-pill-btn" style="min-height:44px;">
-              Padrão
-            </button>
+          <div style="display:flex;gap:8px;">
+            <button type="button" id="saveSoulseekSettingsBtn" class="settings-pill-btn primary" style="flex:1;justify-content:center;min-height:40px;">Salvar Endereços</button>
+            <button type="button" id="resetSoulseekSettingsBtn" class="settings-pill-btn" style="min-height:40px;">Padrão</button>
           </div>
         </div>
-      </div>
-
-      <!-- GRUPO 4: APLICATIVO & ATUALIZAÇÕES -->
-      <div class="settings-group-label">Aplicativo &amp; Atualizações</div>
-      <div class="settings-group">
         <div class="settings-row">
           <div class="settings-row-left">
-            <div class="settings-row-icon accent">
-              <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-            </div>
-            <div style="min-width:0;flex:1;">
-              <h3 class="settings-row-title">Baixar APK Atualizado</h3>
-              <p class="settings-row-desc">Instale a versão mais recente do SoundWave.</p>
-            </div>
-          </div>
-          <button type="button" id="directDownloadApkBtn" class="settings-pill-btn primary">Baixar</button>
-        </div>
-
-        <div class="settings-row">
-          <div class="settings-row-left">
-            <div class="settings-row-icon">
-              <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
-            </div>
-            <div style="min-width:0;flex:1;">
-              <h3 class="settings-row-title">Atualizações via GitHub</h3>
-              <p class="settings-row-desc">Configure o repositório OTA do aplicativo.</p>
-            </div>
-          </div>
-          <button type="button" id="openGitHubConfigFromSettingsBtn" data-testid="settings_github_update_btn" class="settings-pill-btn">Configurar</button>
-        </div>
-
-        <div class="settings-row">
-          <div class="settings-row-left">
-            <div class="settings-row-icon">
-              <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-            </div>
             <div style="min-width:0;flex:1;">
               <h3 class="settings-row-title">Versão do Aplicativo</h3>
-              <p id="settingsAppVersionDesc" class="settings-row-desc">SoundWave v1.6.9 (Build 30)</p>
+              <p id="settingsAppVersionDesc" class="settings-row-desc">SoundWave v1.7.19 (Build 50)</p>
             </div>
           </div>
-          <button type="button" id="settingsVersionCheckBtn" data-testid="settings_version_check_btn" class="settings-pill-btn" title="Verificar atualizações">
-            <span id="settingsAppVersionText">v1.6.9</span>
+          <button type="button" id="settingsVersionCheckBtn" class="settings-pill-btn">
+            <span id="settingsAppVersionText">v1.7.19</span>
           </button>
         </div>
       </div>
     </section>
+
+    <!-- Settings Choice / Confirm Bottom Sheet -->
+    <div id="swSettingsSheetBackdrop" class="sw-settings-sheet-backdrop" role="dialog" aria-modal="true" aria-hidden="true">
+      <div class="sw-settings-sheet" id="swSettingsSheet">
+        <div class="sw-settings-sheet-header">
+          <h3 class="sw-settings-sheet-title" id="swSettingsSheetTitle">Opção</h3>
+          <p class="sw-settings-sheet-subtitle" id="swSettingsSheetSubtitle" style="display:none;"></p>
+        </div>
+        <div class="sw-settings-sheet-list" id="swSettingsSheetList"></div>
+        <div class="sw-settings-sheet-actions" id="swSettingsSheetActions">
+          <button type="button" class="settings-pill-btn" id="swSettingsSheetCancelBtn" style="flex:1;justify-content:center;">Cancelar</button>
+          <button type="button" class="settings-pill-btn primary" id="swSettingsSheetConfirmBtn" style="flex:1;justify-content:center;display:none;">Confirmar</button>
+        </div>
+      </div>
+    </div>
 
     <!-- TAB: PODCASTS (FEED DE VÍDEOS ESTILO SPOTIFY & FAVORITOS) -->
     <section id="podcastsTab" class="tab-pane">
@@ -15191,14 +15419,49 @@ const GENRE_ARTISTS = {
       return copy;
     }
 
+    function isWhatsAppAudioTrack(t) {
+      if (!t) return false;
+      const haystack = [
+        t.folder || '',
+        t.path || '',
+        t.audioUrl || '',
+        t.title || '',
+        t.artist || '',
+        t.fileName || ''
+      ].join(' ').toLowerCase();
+      if (haystack.includes('whatsapp')) return true;
+      if (/\b(?:ptt|aud)-\d{8}-wa\d+/i.test(haystack)) return true;
+      return false;
+    }
+
+    function getTrackDurationSecondsSafe(t) {
+      const d = Number(t && (t.duration || t.durationSec || t.durationSeconds || 0));
+      if (!Number.isFinite(d) || d <= 0) return 0;
+      return d > 10000 ? d / 1000 : d;
+    }
+
     function getFlatOfflineTracks(filterMode = activeOfflineFilter) {
       const seenUrls = new Set();
       const seenKeys = new Set();
       const raw = (AppState.library || []).filter(t => t && (t.source === 'Local' || t.actionType === 'local' || isSoulseekAppOfflineTrack(t)));
       const unique = [];
 
+      const filterWhatsapp = (typeof window.isFilterWhatsappEnabled === 'function')
+        ? window.isFilterWhatsappEnabled()
+        : true;
+      const minDurationSec = (typeof window.getMinOfflineDurationSec === 'function')
+        ? window.getMinOfflineDurationSec()
+        : 0;
+
       raw.forEach(t => {
         const isAppSaved = isSoulseekAppOfflineTrack(t);
+        if (!isAppSaved) {
+          if (filterWhatsapp && isWhatsAppAudioTrack(t)) return;
+          if (minDurationSec > 0) {
+            const durSec = getTrackDurationSecondsSafe(t);
+            if (durSec > 0 && durSec < minDurationSec) return;
+          }
+        }
         const urlKey = t.audioUrl ? String(t.audioUrl) : '';
         const titleArtistKey = `${isAppSaved ? 'app' : 'dev'}|${normalizeOfflineText(t.title)}|${normalizeOfflineText(t.artist)}`;
         if (urlKey && seenUrls.has(urlKey)) return;
@@ -15583,6 +15846,12 @@ const GENRE_ARTISTS = {
         if (tabId === 'settingsTab') {
           if (typeof initAppearanceSettings === 'function') {
             initAppearanceSettings();
+          }
+          if (typeof window.initSoundWaveAdvancedSettings === 'function') {
+            window.initSoundWaveAdvancedSettings();
+          }
+          if (typeof window.refreshSettingsCacheSize === 'function') {
+            window.refreshSettingsCacheSize();
           }
           if (typeof loadSoulseekSettingsUI === 'function') {
             loadSoulseekSettingsUI();
@@ -22446,6 +22715,9 @@ const GENRE_ARTISTS = {
       }
       saveLastPlayedState();
       updateMediaSession(track);
+      if (typeof window.scheduleNextQueuePrefetch === 'function') {
+        window.scheduleNextQueuePrefetch();
+      }
       if (typeof window.loadLyricsForTrack === 'function') {
         window.loadLyricsForTrack(track);
       }
@@ -23223,6 +23495,11 @@ const GENRE_ARTISTS = {
           playTrack(nextShuffled, null, true);
           return;
         }
+      }
+      const isLastItem = AppState.currentIndex >= AppState.playlist.length - 1;
+      if (isLastItem && !AppState.isRepeat && typeof window.tryAutoplaySimilarTracks === 'function') {
+        const startedSimilar = window.tryAutoplaySimilarTracks(AppState.currentTrack);
+        if (startedSimilar) return;
       }
       AppState.currentIndex = (AppState.currentIndex + 1) % AppState.playlist.length;
       playTrack(AppState.playlist[AppState.currentIndex], null, true);
@@ -31429,6 +31706,8 @@ const GENRE_ARTISTS = {
         lightBtn.setAttribute('aria-pressed', String(isLight));
       }
       if (desc) desc.textContent = isLight ? 'Modo claro ativado.' : 'Modo escuro ativado.';
+      const themeValLabel = document.getElementById('settingsThemeValueLabel');
+      if (themeValLabel) themeValLabel.textContent = isLight ? 'Light' : 'Dark';
 
       const metaTheme = document.querySelector('meta[name="theme-color"]');
       if (metaTheme) metaTheme.setAttribute('content', isLight ? '#F3F4F6' : '#0A0A0A');
@@ -31479,7 +31758,9 @@ const GENRE_ARTISTS = {
       if (pickerInput) pickerInput.value = hex.toLowerCase();
       const desc = document.getElementById('accentColorLabelDesc');
       const presetName = ACCENT_PRESET_NAMES[hex] || 'Personalizada';
-      if (desc) desc.textContent = `${presetName} (${hex})`;
+      if (desc) desc.textContent = 'Personaliza botões e destaques';
+      const accentValLabel = document.getElementById('settingsAccentValueLabel');
+      if (accentValLabel) accentValLabel.textContent = presetName;
       const previewChip = document.getElementById('accentPreviewChip');
       if (previewChip) previewChip.style.background = hex;
 
@@ -35894,9 +36175,9 @@ const GENRE_ARTISTS = {
         const fillEl = document.getElementById('bootSplashProgressFill');
         const statusEl = document.getElementById('bootSplashStatus');
         const startedAt = Date.now();
-        const MIN_SHOW_MS = 1350;
-        const MAX_DATA_WAIT_MS = 4000;
-        const MAX_SHOW_MS = 5800;
+        const MIN_SHOW_MS = 2200;
+        const MAX_DATA_WAIT_MS = 5000;
+        const MAX_SHOW_MS = 6500;
         const KEYS = ['topPlaylists', 'weeklyReleases', 'globalPlaylists', 'newReleases'];
         const done = new Set();
         const afterHideCallbacks = [];
@@ -37740,6 +38021,535 @@ const GENRE_ARTISTS = {
 
       renderFavoritesStrip();
     };
+
+    /* =====================================================================
+       CONFIGURAÇÕES AVANÇADAS — BINDINGS REAIS (ESTILO ORGANIZADO)
+       ===================================================================== */
+    (function setupSoundWaveAdvancedSettingsModule() {
+      const KEYS = {
+        filterWhatsapp: 'sw_filter_whatsapp',
+        minDurationSec: 'sw_min_duration_sec',
+        allowNotifications: 'sw_allow_notifications',
+        persistentPlayback: 'sw_persistent_playback',
+        autoplaySimilar: 'sw_autoplay_similar',
+        musicCache: 'sw_audio_cache_enabled',
+        prefetchMode: 'sw_prefetch_queue_mode',
+        maxCacheMb: 'sw_cache_max_mb'
+      };
+
+      const MIN_DUR_OPTIONS = [
+        { value: 0, label: 'Desativado' },
+        { value: 15, label: '15 segundos' },
+        { value: 30, label: '30 segundos' },
+        { value: 60, label: '60 segundos' },
+        { value: 90, label: '90 segundos' },
+        { value: 120, label: '2 minutos' }
+      ];
+
+      const PREFETCH_OPTIONS = [
+        { value: 'wifi_mobile', label: 'Wi-Fi e dados móveis' },
+        { value: 'wifi_only', label: 'Somente Wi-Fi' },
+        { value: 'off', label: 'Desativado' }
+      ];
+
+      const MAX_CACHE_OPTIONS = [
+        { value: 256, label: '256 MB' },
+        { value: 512, label: '512 MB' },
+        { value: 1024, label: '1 GB' },
+        { value: 2048, label: '2 GB' },
+        { value: 5120, label: '5 GB' }
+      ];
+
+      const ACCENT_SHEET_OPTIONS = [
+        { value: '#1DB954', label: 'Verde', dot: '#1DB954' },
+        { value: '#3B82F6', label: 'Azul', dot: '#3B82F6' },
+        { value: '#8B5CF6', label: 'Roxo', dot: '#8B5CF6' },
+        { value: '#EC4899', label: 'Rosa', dot: '#EC4899' },
+        { value: '#EF4444', label: 'Vermelho', dot: '#EF4444' },
+        { value: '#F97316', label: 'Laranja', dot: '#F97316' },
+        { value: '#06B6D4', label: 'Ciano', dot: '#06B6D4' },
+        { value: 'custom', label: 'Outra cor...', dot: 'conic-gradient(#EF4444,#F97316,#1DB954,#3B82F6,#8B5CF6,#EC4899,#EF4444)' }
+      ];
+
+      let autoplayBusy = false;
+
+      const readBool = (key, fallback) => {
+        try {
+          const v = localStorage.getItem(key);
+          if (v === null) return fallback;
+          return v === '1' || v === 'true';
+        } catch (_) { return fallback; }
+      };
+
+      const writeBool = (key, val) => {
+        try { localStorage.setItem(key, val ? '1' : '0'); } catch (_) {}
+      };
+
+      const readInt = (key, fallback) => {
+        try {
+          const n = parseInt(localStorage.getItem(key), 10);
+          return Number.isFinite(n) ? n : fallback;
+        } catch (_) { return fallback; }
+      };
+
+      const writeVal = (key, val) => {
+        try { localStorage.setItem(key, String(val)); } catch (_) {}
+      };
+
+      const formatBytesMb = (bytes) => {
+        const b = Math.max(0, Number(bytes) || 0);
+        if (b < 1024 * 1024) {
+          const kb = Math.round(b / 1024);
+          return kb <= 0 ? '0 MB' : `${kb} KB`;
+        }
+        const mb = b / (1024 * 1024);
+        if (mb >= 1024) {
+          return `${(mb / 1024).toFixed(2).replace('.', ',')} GB`;
+        }
+        return `${mb >= 10 ? Math.round(mb) : mb.toFixed(1).replace('.', ',')} MB`;
+      };
+
+      const setSwitchState = (el, checked) => {
+        if (!el) return;
+        el.setAttribute('aria-checked', checked ? 'true' : 'false');
+      };
+
+      const closeSettingsSheet = () => {
+        const backdrop = document.getElementById('swSettingsSheetBackdrop');
+        if (backdrop) {
+          backdrop.classList.remove('open');
+          backdrop.setAttribute('aria-hidden', 'true');
+        }
+      };
+
+      const openChoiceSheet = ({ title, subtitle = '', options = [], currentValue, onSelect }) => {
+        const backdrop = document.getElementById('swSettingsSheetBackdrop');
+        const titleEl = document.getElementById('swSettingsSheetTitle');
+        const subEl = document.getElementById('swSettingsSheetSubtitle');
+        const listEl = document.getElementById('swSettingsSheetList');
+        const cancelBtn = document.getElementById('swSettingsSheetCancelBtn');
+        const confirmBtn = document.getElementById('swSettingsSheetConfirmBtn');
+        if (!backdrop || !titleEl || !listEl) return;
+
+        titleEl.textContent = title || 'Escolha uma opção';
+        if (subEl) {
+          subEl.textContent = subtitle;
+          subEl.style.display = subtitle ? 'block' : 'none';
+        }
+        if (confirmBtn) confirmBtn.style.display = 'none';
+        if (cancelBtn) {
+          cancelBtn.textContent = 'Fechar';
+          cancelBtn.onclick = closeSettingsSheet;
+        }
+
+        listEl.innerHTML = '';
+        options.forEach((opt) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          const isSelected = String(opt.value) === String(currentValue);
+          btn.className = 'sw-settings-sheet-option' + (isSelected ? ' selected' : '');
+          const dotHtml = opt.dot
+            ? `<span style="width:18px;height:18px;border-radius:50%;background:${opt.dot};border:1px solid rgba(255,255,255,0.2);flex-shrink:0;"></span>`
+            : '';
+          btn.innerHTML = `
+            <span class="sw-settings-sheet-opt-left">${dotHtml}<span>${escapeHtml(opt.label)}</span></span>
+            <span class="sw-settings-sheet-radio"></span>
+          `;
+          btn.addEventListener('click', () => {
+            closeSettingsSheet();
+            if (typeof onSelect === 'function') onSelect(opt.value, opt);
+          });
+          listEl.appendChild(btn);
+        });
+
+        backdrop.onclick = (e) => {
+          if (e.target === backdrop) closeSettingsSheet();
+        };
+        backdrop.classList.add('open');
+        backdrop.setAttribute('aria-hidden', 'false');
+      };
+
+      const openConfirmSheet = ({ title, subtitle, confirmText = 'Confirmar', confirmDanger = false, onConfirm }) => {
+        const backdrop = document.getElementById('swSettingsSheetBackdrop');
+        const titleEl = document.getElementById('swSettingsSheetTitle');
+        const subEl = document.getElementById('swSettingsSheetSubtitle');
+        const listEl = document.getElementById('swSettingsSheetList');
+        const cancelBtn = document.getElementById('swSettingsSheetCancelBtn');
+        const confirmBtn = document.getElementById('swSettingsSheetConfirmBtn');
+        if (!backdrop || !titleEl || !listEl || !confirmBtn) return;
+
+        titleEl.textContent = title;
+        if (subEl) {
+          subEl.textContent = subtitle || '';
+          subEl.style.display = subtitle ? 'block' : 'none';
+        }
+        listEl.innerHTML = '';
+        if (cancelBtn) {
+          cancelBtn.textContent = 'Cancelar';
+          cancelBtn.onclick = closeSettingsSheet;
+        }
+        confirmBtn.style.display = 'inline-flex';
+        confirmBtn.textContent = confirmText;
+        confirmBtn.style.background = confirmDanger ? '#EF4444' : '';
+        confirmBtn.style.color = confirmDanger ? '#FFFFFF' : '';
+        confirmBtn.onclick = () => {
+          confirmBtn.style.background = '';
+          confirmBtn.style.color = '';
+          closeSettingsSheet();
+          if (typeof onConfirm === 'function') onConfirm();
+        };
+
+        backdrop.onclick = (e) => {
+          if (e.target === backdrop) closeSettingsSheet();
+        };
+        backdrop.classList.add('open');
+        backdrop.setAttribute('aria-hidden', 'false');
+      };
+
+      window.isFilterWhatsappEnabled = () => readBool(KEYS.filterWhatsapp, true);
+      window.getMinOfflineDurationSec = () => readInt(KEYS.minDurationSec, 0);
+      window.isAutoplaySimilarEnabled = () => readBool(KEYS.autoplaySimilar, false);
+
+      window.refreshSettingsCacheSize = function() {
+        const el = document.getElementById('cacheUsageDesc');
+        if (!el) return;
+        const bridge = window.AndroidTorrentBridge;
+        if (bridge && typeof bridge.getCacheSizeBytes === 'function') {
+          try {
+            const bytes = bridge.getCacheSizeBytes();
+            el.textContent = `Usando ${formatBytesMb(bytes)}`;
+            return;
+          } catch (_) {}
+        }
+        el.textContent = 'Disponível no app Android';
+      };
+
+      window.scheduleNextQueuePrefetch = function() {
+        const bridge = window.AndroidTorrentBridge;
+        if (!bridge || typeof bridge.prefetchAudioUrl !== 'function') return;
+        if (!readBool(KEYS.musicCache, true)) return;
+        const mode = localStorage.getItem(KEYS.prefetchMode) || 'wifi_only';
+        if (mode === 'off') return;
+        if (mode === 'wifi_only' && AppState.networkType && AppState.networkType !== 'wifi') return;
+
+        const candidates = [];
+        if (Array.isArray(AppState.upNextQueue) && AppState.upNextQueue.length > 0) {
+          candidates.push(...AppState.upNextQueue.slice(0, 2));
+        }
+        if (candidates.length < 2 && Array.isArray(AppState.playlist) && AppState.playlist.length > 1) {
+          const idx = Number.isInteger(AppState.currentIndex) ? AppState.currentIndex : 0;
+          for (let step = 1; step <= 2 && candidates.length < 2; step++) {
+            const t = AppState.playlist[(idx + step) % AppState.playlist.length];
+            if (t) candidates.push(t);
+          }
+        }
+        candidates.forEach((t) => {
+          const u = t && t.audioUrl ? String(t.audioUrl) : '';
+          if (u && (u.startsWith('http://') || u.startsWith('https://')) && !t.isVideo && !t.isLiveRadio) {
+            try { bridge.prefetchAudioUrl(u); } catch (_) {}
+          }
+        });
+      };
+
+      window.tryAutoplaySimilarTracks = function(seedTrack) {
+        if (!readBool(KEYS.autoplaySimilar, false)) return false;
+        if (!seedTrack || autoplayBusy || isDeviceOffline()) return false;
+        const queryArtist = String(seedTrack.artist || '').replace(/•.*/g, '').trim();
+        const queryTitle = String(seedTrack.title || '').trim();
+        if (!queryArtist && !queryTitle) return false;
+        autoplayBusy = true;
+
+        const query = queryArtist ? `${queryArtist} músicas parecidas mix` : `${queryTitle} parecidas`;
+        showToast('Buscando músicas parecidas...');
+
+        const done = () => { autoplayBusy = false; };
+        const handleResults = (tracks) => {
+          const existingIds = new Set(
+            (AppState.playlist || []).map(t => String((t && (t.videoId || t.id)) || '')).filter(Boolean)
+          );
+          if (seedTrack.videoId) existingIds.add(String(seedTrack.videoId));
+          if (seedTrack.id) existingIds.add(String(seedTrack.id));
+
+          const fresh = (Array.isArray(tracks) ? tracks : []).filter((t) => {
+            const id = String((t && (t.videoId || t.id)) || '');
+            return t && t.title && id && !existingIds.has(id);
+          }).slice(0, 10);
+
+          if (fresh.length > 0 && typeof playTrack === 'function') {
+            AppState.playlist = [...(AppState.playlist || []), ...fresh];
+            AppState.currentIndex = AppState.playlist.length - fresh.length;
+            playTrack(fresh[0], AppState.playlist, true);
+          } else {
+            showToast('Fim da fila.');
+          }
+          done();
+        };
+
+        if (typeof searchProviderYouTube === 'function') {
+          Promise.resolve(searchProviderYouTube(query, null, {}))
+            .then(handleResults)
+            .catch(() => {
+              done();
+            });
+          return true;
+        }
+        if (window.AndroidTorrentBridge && typeof window.AndroidTorrentBridge.searchYouTubeMusicAsync === 'function') {
+          const cbId = 'autoplay_sim_' + Date.now();
+          window._ytAutoplayCallbacks = window._ytAutoplayCallbacks || {};
+          window._ytAutoplayCallbacks[cbId] = (jsonStr) => {
+            try { handleResults(JSON.parse(jsonStr || '[]')); } catch (_) { done(); }
+          };
+          try {
+            window.AndroidTorrentBridge.searchYouTubeMusicAsync(query, cbId);
+            return true;
+          } catch (_) { done(); }
+        }
+        done();
+        return false;
+      };
+
+      const renderAdvancedSettingsState = () => {
+        const bridge = window.AndroidTorrentBridge;
+
+        // Sync from native prefs when available
+        if (bridge) {
+          try {
+            if (typeof bridge.isNotificationsEnabled === 'function') {
+              writeBool(KEYS.allowNotifications, bridge.isNotificationsEnabled());
+            }
+            if (typeof bridge.isPersistentPlaybackEnabled === 'function') {
+              writeBool(KEYS.persistentPlayback, bridge.isPersistentPlaybackEnabled());
+            }
+            if (typeof bridge.isAudioCacheEnabled === 'function') {
+              writeBool(KEYS.musicCache, bridge.isAudioCacheEnabled());
+            }
+            if (typeof bridge.getAudioCachePrefetchMode === 'function') {
+              const pm = bridge.getAudioCachePrefetchMode();
+              if (pm) writeVal(KEYS.prefetchMode, pm);
+            }
+            if (typeof bridge.getAudioCacheMaxMb === 'function') {
+              const mb = bridge.getAudioCacheMaxMb();
+              if (mb > 0) writeVal(KEYS.maxCacheMb, mb);
+            }
+          } catch (_) {}
+        }
+
+        setSwitchState(document.getElementById('settingsFilterWhatsappBtn'), readBool(KEYS.filterWhatsapp, true));
+        setSwitchState(document.getElementById('settingsAllowNotifBtn'), readBool(KEYS.allowNotifications, true));
+        setSwitchState(document.getElementById('settingsPersistentPlayBtn'), readBool(KEYS.persistentPlayback, false));
+        setSwitchState(document.getElementById('settingsAutoAutoplayBtn'), readBool(KEYS.autoplaySimilar, false));
+        setSwitchState(document.getElementById('settingsMusicCacheBtn'), readBool(KEYS.musicCache, true));
+
+        const minDur = readInt(KEYS.minDurationSec, 0);
+        const minDurOpt = MIN_DUR_OPTIONS.find(o => o.value === minDur) || MIN_DUR_OPTIONS[0];
+        const minDurValEl = document.getElementById('settingsMinDurationValue');
+        if (minDurValEl) minDurValEl.textContent = minDurOpt.label;
+
+        const prefetchMode = localStorage.getItem(KEYS.prefetchMode) || 'wifi_only';
+        const prefetchOpt = PREFETCH_OPTIONS.find(o => o.value === prefetchMode) || PREFETCH_OPTIONS[1];
+        const prefetchValEl = document.getElementById('settingsPrefetchQueueValue');
+        if (prefetchValEl) prefetchValEl.textContent = prefetchOpt.label;
+
+        const maxMb = readInt(KEYS.maxCacheMb, 1024);
+        const maxOpt = MAX_CACHE_OPTIONS.find(o => o.value === maxMb) || { label: maxMb >= 1024 ? `${(maxMb / 1024).toFixed(0)} GB` : `${maxMb} MB` };
+        const maxValEl = document.getElementById('settingsMaxCacheValue');
+        if (maxValEl) maxValEl.textContent = maxOpt.label;
+
+        const themeValLabel = document.getElementById('settingsThemeValueLabel');
+        if (themeValLabel) themeValLabel.textContent = document.body.classList.contains('light-theme') ? 'Light' : 'Dark';
+
+        const savedAccent = (() => {
+          try { return (localStorage.getItem(ACCENT_COLOR_STORAGE_KEY) || '#1DB954').toUpperCase(); } catch (_) { return '#1DB954'; }
+        })();
+        const accentValLabel = document.getElementById('settingsAccentValueLabel');
+        if (accentValLabel && typeof ACCENT_PRESET_NAMES !== 'undefined') {
+          accentValLabel.textContent = ACCENT_PRESET_NAMES[savedAccent] || 'Personalizada';
+        }
+        const previewChip = document.getElementById('accentPreviewChip');
+        if (previewChip) previewChip.style.background = savedAccent;
+
+        window.refreshSettingsCacheSize();
+      };
+
+      const bindOnce = (id, eventName, handler) => {
+        const el = document.getElementById(id);
+        if (!el || el.dataset.swBound === '1') return;
+        el.dataset.swBound = '1';
+        el.addEventListener(eventName, handler);
+      };
+
+      window.initSoundWaveAdvancedSettings = function() {
+        const bridge = window.AndroidTorrentBridge;
+
+        bindOnce('settingsThemeRow', 'click', () => {
+          const current = document.body.classList.contains('light-theme') ? 'light' : 'dark';
+          openChoiceSheet({
+            title: 'Tema',
+            options: [
+              { value: 'dark', label: 'Dark (Escuro)' },
+              { value: 'light', label: 'Light (Claro)' }
+            ],
+            currentValue: current,
+            onSelect: (val) => {
+              if (typeof applyThemeMode === 'function') applyThemeMode(val);
+              renderAdvancedSettingsState();
+              if (typeof showToast === 'function') showToast(val === 'light' ? 'Tema claro ativado' : 'Tema escuro ativado');
+            }
+          });
+        });
+
+        bindOnce('settingsAccentRow', 'click', () => {
+          const saved = (() => {
+            try { return (localStorage.getItem(ACCENT_COLOR_STORAGE_KEY) || '#1DB954').toUpperCase(); } catch (_) { return '#1DB954'; }
+          })();
+          openChoiceSheet({
+            title: 'Cor de destaque',
+            subtitle: 'Personaliza botões, seletores e destaques do app.',
+            options: ACCENT_SHEET_OPTIONS,
+            currentValue: ACCENT_SHEET_OPTIONS.some(o => o.value === saved) ? saved : 'custom',
+            onSelect: (val, opt) => {
+              if (val === 'custom') {
+                const picker = document.getElementById('accentColorPickerInput');
+                if (picker) picker.click();
+                return;
+              }
+              if (typeof applyAccentColor === 'function') applyAccentColor(val, true);
+              renderAdvancedSettingsState();
+              if (typeof showToast === 'function') showToast(`Cor de destaque: ${opt.label}`);
+            }
+          });
+        });
+
+        bindOnce('settingsFilterWhatsappBtn', 'click', () => {
+          const next = !readBool(KEYS.filterWhatsapp, true);
+          writeBool(KEYS.filterWhatsapp, next);
+          setSwitchState(document.getElementById('settingsFilterWhatsappBtn'), next);
+          if (typeof renderOfflineTab === 'function') renderOfflineTab(true);
+          if (typeof showToast === 'function') showToast(next ? 'Áudios do WhatsApp ocultos' : 'Áudios do WhatsApp visíveis');
+        });
+
+        bindOnce('settingsMinDurationRow', 'click', () => {
+          const cur = readInt(KEYS.minDurationSec, 0);
+          openChoiceSheet({
+            title: 'Mostrar apenas músicas maiores',
+            subtitle: 'Oculta áudios curtos da lista Minhas Músicas.',
+            options: MIN_DUR_OPTIONS,
+            currentValue: cur,
+            onSelect: (val, opt) => {
+              writeVal(KEYS.minDurationSec, val);
+              const labelEl = document.getElementById('settingsMinDurationValue');
+              if (labelEl) labelEl.textContent = opt.label;
+              if (typeof renderOfflineTab === 'function') renderOfflineTab(true);
+              if (typeof showToast === 'function') showToast(val === 0 ? 'Filtro de duração desativado' : `Ocultando menores que ${opt.label}`);
+            }
+          });
+        });
+
+        bindOnce('settingsAllowNotifBtn', 'click', () => {
+          const next = !readBool(KEYS.allowNotifications, true);
+          writeBool(KEYS.allowNotifications, next);
+          setSwitchState(document.getElementById('settingsAllowNotifBtn'), next);
+          if (bridge && typeof bridge.setNotificationsEnabled === 'function') {
+            try { bridge.setNotificationsEnabled(next); } catch (_) {}
+          }
+          if (typeof showToast === 'function') showToast(next ? 'Notificações ativadas' : 'Notificações desativadas');
+        });
+
+        bindOnce('settingsPersistentPlayBtn', 'click', () => {
+          const next = !readBool(KEYS.persistentPlayback, false);
+          writeBool(KEYS.persistentPlayback, next);
+          setSwitchState(document.getElementById('settingsPersistentPlayBtn'), next);
+          if (bridge && typeof bridge.setPersistentPlaybackEnabled === 'function') {
+            try { bridge.setPersistentPlaybackEnabled(next); } catch (_) {}
+          }
+          if (typeof showToast === 'function') showToast(next ? 'Reprodução persistente ativada' : 'Reprodução persistente desativada');
+        });
+
+        bindOnce('settingsAutoAutoplayBtn', 'click', () => {
+          const next = !readBool(KEYS.autoplaySimilar, false);
+          writeBool(KEYS.autoplaySimilar, next);
+          setSwitchState(document.getElementById('settingsAutoAutoplayBtn'), next);
+          if (typeof showToast === 'function') showToast(next ? 'Músicas parecidas ativadas ao fim da fila' : 'Autoplay de músicas parecidas desativado');
+        });
+
+        bindOnce('settingsMusicCacheBtn', 'click', () => {
+          const next = !readBool(KEYS.musicCache, true);
+          writeBool(KEYS.musicCache, next);
+          setSwitchState(document.getElementById('settingsMusicCacheBtn'), next);
+          if (bridge && typeof bridge.setAudioCacheEnabled === 'function') {
+            try { bridge.setAudioCacheEnabled(next); } catch (_) {}
+          }
+          if (typeof showToast === 'function') showToast(next ? 'Cache de músicas ativado' : 'Cache de músicas desativado');
+        });
+
+        bindOnce('settingsPrefetchQueueRow', 'click', () => {
+          const cur = localStorage.getItem(KEYS.prefetchMode) || 'wifi_only';
+          openChoiceSheet({
+            title: 'Cache das próximas da fila',
+            subtitle: 'Pré-carrega as próximas músicas antes de tocarem.',
+            options: PREFETCH_OPTIONS,
+            currentValue: cur,
+            onSelect: (val, opt) => {
+              writeVal(KEYS.prefetchMode, val);
+              const labelEl = document.getElementById('settingsPrefetchQueueValue');
+              if (labelEl) labelEl.textContent = opt.label;
+              if (bridge && typeof bridge.setAudioCachePrefetchMode === 'function') {
+                try { bridge.setAudioCachePrefetchMode(val); } catch (_) {}
+              }
+              if (typeof window.scheduleNextQueuePrefetch === 'function') window.scheduleNextQueuePrefetch();
+              if (typeof showToast === 'function') showToast(`Pré-cache: ${opt.label}`);
+            }
+          });
+        });
+
+        bindOnce('settingsMaxCacheRow', 'click', () => {
+          const cur = readInt(KEYS.maxCacheMb, 1024);
+          openChoiceSheet({
+            title: 'Espaço máximo do cache',
+            subtitle: 'As músicas mais antigas são removidas automaticamente ao atingir o limite.',
+            options: MAX_CACHE_OPTIONS,
+            currentValue: cur,
+            onSelect: (val, opt) => {
+              writeVal(KEYS.maxCacheMb, val);
+              const labelEl = document.getElementById('settingsMaxCacheValue');
+              if (labelEl) labelEl.textContent = opt.label;
+              if (bridge && typeof bridge.setAudioCacheMaxMb === 'function') {
+                try { bridge.setAudioCacheMaxMb(Number(val)); } catch (_) {}
+              }
+              setTimeout(() => window.refreshSettingsCacheSize(), 400);
+              if (typeof showToast === 'function') showToast(`Limite de cache: ${opt.label}`);
+            }
+          });
+        });
+
+        bindOnce('clearCacheDataBtn', 'click', () => {
+          const curText = document.getElementById('cacheUsageDesc')?.textContent || 'cache temporário';
+          openConfirmSheet({
+            title: 'Limpar cache?',
+            subtitle: `Isso vai remover músicas temporárias e capas em cache (${curText}). Suas músicas baixadas, playlists e favoritos não serão apagados.`,
+            confirmText: 'Limpar agora',
+            confirmDanger: true,
+            onConfirm: () => {
+              if (bridge && typeof bridge.clearAppCache === 'function') {
+                try {
+                  bridge.clearAppCache();
+                } catch (_) {}
+              }
+              window.refreshSettingsCacheSize();
+              if (typeof showToast === 'function') showToast('Cache limpo com sucesso!');
+            }
+          });
+        });
+
+        renderAdvancedSettingsState();
+      };
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', () => window.initSoundWaveAdvancedSettings());
+      } else {
+        window.initSoundWaveAdvancedSettings();
+      }
+    })();
 
     // Run on startup
     window.addEventListener('DOMContentLoaded', init);

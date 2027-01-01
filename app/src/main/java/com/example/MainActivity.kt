@@ -268,7 +268,56 @@ class MainActivity : ComponentActivity() {
   private var audioFocusRequest: android.media.AudioFocusRequest? = null
   private var resumeOnFocusGain = false
 
+  private fun isPersistentPlaybackPrefEnabled(): Boolean {
+    return try {
+      getSharedPreferences("soundwave_prefs", Context.MODE_PRIVATE)
+          .getBoolean("persistent_playback_enabled", false)
+    } catch (_: Exception) {
+      false
+    }
+  }
+
+  private fun isNotificationsPrefEnabled(): Boolean {
+    return try {
+      getSharedPreferences("soundwave_prefs", Context.MODE_PRIVATE)
+          .getBoolean("notifications_enabled", true)
+    } catch (_: Exception) {
+      true
+    }
+  }
+
+  private fun isAudioCachePrefEnabled(): Boolean {
+    return try {
+      getSharedPreferences("soundwave_prefs", Context.MODE_PRIVATE)
+          .getBoolean("audio_cache_enabled", true)
+    } catch (_: Exception) {
+      true
+    }
+  }
+
+  private fun getAudioCachePrefetchModePref(): String {
+    return try {
+      getSharedPreferences("soundwave_prefs", Context.MODE_PRIVATE)
+          .getString("audio_cache_prefetch_mode", "wifi_only") ?: "wifi_only"
+    } catch (_: Exception) {
+      "wifi_only"
+    }
+  }
+
+  private fun getAudioCacheMaxMbPref(): Int {
+    return try {
+      getSharedPreferences("soundwave_prefs", Context.MODE_PRIVATE)
+          .getInt("audio_cache_max_mb", 1024)
+          .coerceIn(100, 10240)
+    } catch (_: Exception) {
+      1024
+    }
+  }
+
   private val audioFocusChangeListener = android.media.AudioManager.OnAudioFocusChangeListener { focusChange ->
+    if (isPersistentPlaybackPrefEnabled()) {
+      return@OnAudioFocusChangeListener
+    }
     when (focusChange) {
       android.media.AudioManager.AUDIOFOCUS_LOSS -> {
         resumeOnFocusGain = false
@@ -467,15 +516,45 @@ class MainActivity : ComponentActivity() {
     } catch (_: Exception) {}
   }
 
-  fun pruneAudioStreamCache(maxItems: Int = 30) {
+  private fun computeDirSizeBytes(dir: File?): Long {
+    if (dir == null || !dir.exists()) return 0L
+    if (dir.isFile) return dir.length()
+    var total = 0L
+    val children = dir.listFiles() ?: return 0L
+    for (child in children) {
+      total += computeDirSizeBytes(child)
+    }
+    return total
+  }
+
+  private fun clearDirContents(dir: File?) {
+    if (dir == null || !dir.exists()) return
+    val children = dir.listFiles() ?: return
+    for (child in children) {
+      try {
+        if (child.isDirectory) {
+          clearDirContents(child)
+          child.delete()
+        } else {
+          child.delete()
+        }
+      } catch (_: Exception) {}
+    }
+  }
+
+  fun pruneAudioStreamCache(maxItems: Int = 200) {
     try {
+      val maxBytes = getAudioCacheMaxMbPref().toLong() * 1024L * 1024L
       val audioFiles = cacheDir.listFiles { _, name ->
-        name.startsWith("audio_full_")
-      }?.sortedBy { it.lastModified() } ?: return
-      if (audioFiles.size > maxItems) {
-        val toDelete = audioFiles.take(audioFiles.size - maxItems)
-        for (file in toDelete) {
-          file.delete()
+        name.startsWith("audio_full_") && !name.endsWith(".tmp")
+      }?.sortedBy { it.lastModified() }?.toMutableList() ?: return
+
+      var totalBytes = audioFiles.sumOf { it.length() }
+      while (audioFiles.isNotEmpty() && (totalBytes > maxBytes || audioFiles.size > maxItems)) {
+        val oldest = audioFiles.removeAt(0)
+        val len = oldest.length()
+        if (oldest.delete()) {
+          totalBytes -= len
         }
       }
     } catch (e: Exception) {
@@ -484,6 +563,7 @@ class MainActivity : ComponentActivity() {
   }
 
   fun cacheStreamAudioInBackground(url: String, targetFile: File) {
+    if (!isAudioCachePrefEnabled()) return
     if (url.startsWith("magnet:") || url.contains("soundwave.app/yt_embed")) return
     lifecycleScope.launch(Dispatchers.IO) {
       try {
@@ -502,7 +582,7 @@ class MainActivity : ComponentActivity() {
             if (tempFile.exists() && tempFile.length() > 30000) {
               tempFile.renameTo(targetFile)
               targetFile.setLastModified(System.currentTimeMillis())
-              pruneAudioStreamCache(30)
+              pruneAudioStreamCache()
             } else {
               tempFile.delete()
             }
@@ -6091,10 +6171,10 @@ class MainActivity : ComponentActivity() {
             val ext = if (url.contains(".m4a", true)) ".m4a" else ".mp3"
             val cacheFile = File(cacheDir, "audio_full_$hash$ext")
 
-            if (cacheFile.exists() && cacheFile.length() > 30000) {
+            if (isAudioCachePrefEnabled() && cacheFile.exists() && cacheFile.length() > 30000) {
               cacheFile.setLastModified(System.currentTimeMillis())
               localPath = cacheFile.absolutePath
-            } else {
+            } else if (isAudioCachePrefEnabled()) {
               // Fast check: for short previews (< 2.5MB) cache synchronously; for full tracks stream immediately and resolve redirects
               val isLikelyPreview =
                   url.contains("itunes.apple.com", true) ||
@@ -6116,7 +6196,7 @@ class MainActivity : ComponentActivity() {
                       }
                       if (cacheFile.exists() && cacheFile.length() > 30000) {
                         cacheFile.setLastModified(System.currentTimeMillis())
-                        pruneAudioStreamCache(30)
+                        pruneAudioStreamCache()
                         localPath = cacheFile.absolutePath
                       }
                     }
@@ -6137,7 +6217,9 @@ class MainActivity : ComponentActivity() {
                   okHttpClient.newCall(headReq).execute().use { resp ->
                     resolvedStreamUrl = resp.request.url.toString()
                   }
-                  cacheStreamAudioInBackground(resolvedStreamUrl, cacheFile)
+                  if (isAudioCachePrefEnabled()) {
+                    cacheStreamAudioInBackground(resolvedStreamUrl, cacheFile)
+                  }
                 } catch (_: Exception) {
                   resolvedStreamUrl = url
                   if (cacheFile.exists() && cacheFile.length() > 30000) {
@@ -6677,15 +6759,19 @@ class MainActivity : ComponentActivity() {
         lastDispatchedPosMs = posMs
         lastDispatchedAtMs = now
 
-        MusicPlaybackService.startOrUpdate(
-            this@MainActivity,
-            currentTrackTitle,
-            currentTrackArtist,
-            isPlaying,
-            coverUrl.ifEmpty { null },
-            durMs,
-            posMs
-        )
+        if (isNotificationsPrefEnabled()) {
+          MusicPlaybackService.startOrUpdate(
+              this@MainActivity,
+              currentTrackTitle,
+              currentTrackArtist,
+              isPlaying,
+              coverUrl.ifEmpty { null },
+              durMs,
+              posMs
+          )
+        } else {
+          MusicPlaybackService.stop(this@MainActivity)
+        }
         if (FloatingBubbleService.isBubbleShowing) {
           FloatingBubbleService.update(
               this@MainActivity,
@@ -6784,6 +6870,150 @@ class MainActivity : ComponentActivity() {
     fun isFloatingBubbleEnabled(): Boolean {
       val prefs = getSharedPreferences("soundwave_prefs", Context.MODE_PRIVATE)
       return prefs.getBoolean("floating_bubble_enabled", true)
+    }
+
+    @JavascriptInterface
+    fun setPersistentPlaybackEnabled(enabled: Boolean): Boolean {
+      val prefs = getSharedPreferences("soundwave_prefs", Context.MODE_PRIVATE)
+      prefs.edit().putBoolean("persistent_playback_enabled", enabled).apply()
+      if (enabled) {
+        runOnUiThread {
+          try {
+            torrentBridge.setVolumeNative(1.0f)
+          } catch (_: Exception) {}
+        }
+      }
+      return enabled
+    }
+
+    @JavascriptInterface
+    fun isPersistentPlaybackEnabled(): Boolean {
+      return isPersistentPlaybackPrefEnabled()
+    }
+
+    @JavascriptInterface
+    fun setNotificationsEnabled(enabled: Boolean): Boolean {
+      val prefs = getSharedPreferences("soundwave_prefs", Context.MODE_PRIVATE)
+      prefs.edit().putBoolean("notifications_enabled", enabled).apply()
+      runOnUiThread {
+        if (!enabled) {
+          MusicPlaybackService.stop(this@MainActivity)
+        } else {
+          if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+            val granted = androidx.core.content.ContextCompat.checkSelfPermission(
+                this@MainActivity,
+                android.Manifest.permission.POST_NOTIFICATIONS
+            ) == android.content.pm.PackageManager.PERMISSION_GRANTED
+            if (!granted) {
+              try {
+                notificationPermissionLauncher.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+              } catch (_: Exception) {}
+            }
+          }
+          if (isAudioPlaying && !mediaServiceStoppedByUser) {
+            MusicPlaybackService.startOrUpdate(
+                this@MainActivity,
+                currentTrackTitle,
+                currentTrackArtist,
+                true,
+                currentCoverUrl.ifEmpty { null }
+            )
+          }
+        }
+      }
+      return enabled
+    }
+
+    @JavascriptInterface
+    fun isNotificationsEnabled(): Boolean {
+      return isNotificationsPrefEnabled()
+    }
+
+    @JavascriptInterface
+    fun setAudioCacheEnabled(enabled: Boolean): Boolean {
+      val prefs = getSharedPreferences("soundwave_prefs", Context.MODE_PRIVATE)
+      prefs.edit().putBoolean("audio_cache_enabled", enabled).apply()
+      return enabled
+    }
+
+    @JavascriptInterface
+    fun isAudioCacheEnabled(): Boolean {
+      return isAudioCachePrefEnabled()
+    }
+
+    @JavascriptInterface
+    fun setAudioCachePrefetchMode(mode: String): String {
+      val normalized = when (mode.trim().lowercase()) {
+        "wifi_mobile", "all" -> "wifi_mobile"
+        "off", "none" -> "off"
+        else -> "wifi_only"
+      }
+      val prefs = getSharedPreferences("soundwave_prefs", Context.MODE_PRIVATE)
+      prefs.edit().putString("audio_cache_prefetch_mode", normalized).apply()
+      return normalized
+    }
+
+    @JavascriptInterface
+    fun getAudioCachePrefetchMode(): String {
+      return getAudioCachePrefetchModePref()
+    }
+
+    @JavascriptInterface
+    fun setAudioCacheMaxMb(maxMb: Int): Int {
+      val clamped = maxMb.coerceIn(100, 10240)
+      val prefs = getSharedPreferences("soundwave_prefs", Context.MODE_PRIVATE)
+      prefs.edit().putInt("audio_cache_max_mb", clamped).apply()
+      lifecycleScope.launch(Dispatchers.IO) {
+        pruneAudioStreamCache()
+      }
+      return clamped
+    }
+
+    @JavascriptInterface
+    fun getAudioCacheMaxMb(): Int {
+      return getAudioCacheMaxMbPref()
+    }
+
+    @JavascriptInterface
+    fun getCacheSizeBytes(): Long {
+      return try {
+        computeDirSizeBytes(cacheDir)
+      } catch (_: Exception) {
+        0L
+      }
+    }
+
+    @JavascriptInterface
+    fun clearAppCache(): Long {
+      return try {
+        clearDirContents(cacheDir)
+        runOnUiThread {
+          try {
+            webView?.clearCache(true)
+          } catch (_: Exception) {}
+        }
+        computeDirSizeBytes(cacheDir)
+      } catch (_: Exception) {
+        0L
+      }
+    }
+
+    @JavascriptInterface
+    fun prefetchAudioUrl(url: String): Boolean {
+      if (!isAudioCachePrefEnabled()) return false
+      val mode = getAudioCachePrefetchModePref()
+      if (mode == "off") return false
+      val netType = getNetworkType()
+      if (netType == "none") return false
+      if (mode == "wifi_only" && netType != "wifi") return false
+      if (!url.startsWith("http://") && !url.startsWith("https://")) return false
+      if (url.contains("soundwave.app/yt_embed") || url.contains("googlevideo.com")) return false
+      val hash = Math.abs(url.hashCode())
+      val ext = if (url.contains(".m4a", true)) ".m4a" else ".mp3"
+      val cacheFile = File(cacheDir, "audio_full_$hash$ext")
+      if (cacheFile.exists() && cacheFile.length() > 50000) return true
+      cacheStreamAudioInBackground(url, cacheFile)
+      return true
     }
     @JavascriptInterface
     fun minimizeAppToBackground() {
@@ -7880,7 +8110,7 @@ class MainActivity : ComponentActivity() {
                   headers["Content-Type"] = mimeType
                   headers["Access-Control-Allow-Origin"] = "*"
                   headers["Accept-Ranges"] = "bytes"
-                  if (!cacheFile.exists() && okResp.isSuccessful) {
+                  if (isAudioCachePrefEnabled() && !cacheFile.exists() && okResp.isSuccessful) {
                     cacheStreamAudioInBackground(url, cacheFile)
                   }
                   return WebResourceResponse(
@@ -8156,13 +8386,15 @@ class MainActivity : ComponentActivity() {
     val prefs = getSharedPreferences("soundwave_prefs", Context.MODE_PRIVATE)
     val bubbleEnabled = prefs.getBoolean("floating_bubble_enabled", true)
     if (isAudioPlaying && !mediaServiceStoppedByUser) {
-      MusicPlaybackService.startOrUpdate(
-          this,
-          currentTrackTitle,
-          currentTrackArtist,
-          true,
-          currentCoverUrl.ifEmpty { null }
-      )
+      if (isNotificationsPrefEnabled()) {
+        MusicPlaybackService.startOrUpdate(
+            this,
+            currentTrackTitle,
+            currentTrackArtist,
+            true,
+            currentCoverUrl.ifEmpty { null }
+        )
+      }
       if (!isAndroidTvDevice() && bubbleEnabled && android.provider.Settings.canDrawOverlays(this)) {
         FloatingBubbleService.show(
             this,
@@ -8199,13 +8431,15 @@ class MainActivity : ComponentActivity() {
     val prefs = getSharedPreferences("soundwave_prefs", Context.MODE_PRIVATE)
     val bubbleEnabled = prefs.getBoolean("floating_bubble_enabled", true)
     if (isAudioPlaying && !mediaServiceStoppedByUser) {
-      MusicPlaybackService.startOrUpdate(
-          this,
-          currentTrackTitle,
-          currentTrackArtist,
-          true,
-          currentCoverUrl.ifEmpty { null }
-      )
+      if (isNotificationsPrefEnabled()) {
+        MusicPlaybackService.startOrUpdate(
+            this,
+            currentTrackTitle,
+            currentTrackArtist,
+            true,
+            currentCoverUrl.ifEmpty { null }
+        )
+      }
       if (!isAndroidTvDevice() && bubbleEnabled && android.provider.Settings.canDrawOverlays(this) && !FloatingBubbleService.isBubbleShowing) {
         FloatingBubbleService.show(
             this,
