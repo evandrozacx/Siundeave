@@ -1,8 +1,8 @@
 {
-  "versionCode": 48,
-  "versionName": "1.7.17",
-  "releaseName": "SoundWave v1.7.17",
+  "versionCode": 49,
+  "versionName": "1.7.18",
+  "releaseName": "SoundWave v1.7.18",
   "releaseDate": "2026-12-31",
-  "changelog": "• Remoção dos botões de filtro nas seções de lançamentos conforme solicitado",
+  "changelog": "• Nova tela de abertura animada que segura alguns instantes até as seções e capas visíveis carregarem\n• Transição suave ao entrar no app já com o conteúdo pronto",
   "apkName": "soundwave-pwa/soundwave.apk"
 }

@@ -10199,9 +10199,133 @@
     body.light-theme .fav-strip-live-pill {
       border-color: #F8FAFC;
     }
+
+    /* SoundWave Boot Splash Screen — holds briefly until Discover shelves & covers are ready */
+    body.sw-booting {
+      overflow: hidden !important;
+    }
+    #appBootSplash {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      background:
+        radial-gradient(ellipse 80% 48% at 50% 38%, rgba(29, 185, 84, 0.14) 0%, transparent 66%),
+        #09090B;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      opacity: 1;
+      transform: scale(1);
+      transition: opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1), transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: opacity, transform;
+    }
+    #appBootSplash.is-hiding {
+      opacity: 0;
+      transform: scale(1.03);
+      pointer-events: none;
+    }
+    body.light-theme #appBootSplash {
+      background:
+        radial-gradient(ellipse 80% 48% at 50% 38%, rgba(29, 185, 84, 0.12) 0%, transparent 66%),
+        #F8FAFC;
+    }
+    .boot-splash-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 16px;
+    }
+    .boot-splash-logo {
+      width: 78px;
+      height: 78px;
+      border-radius: 24px;
+      background: linear-gradient(135deg, #22E568 0%, #16A34A 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 12px 34px rgba(29, 185, 84, 0.28);
+      gap: 5px;
+    }
+    .boot-splash-bar {
+      width: 6px;
+      border-radius: 999px;
+      background: #041309;
+      animation: swBootWave 1.05s ease-in-out infinite;
+    }
+    .boot-splash-bar:nth-child(1) { height: 18px; animation-delay: 0s; }
+    .boot-splash-bar:nth-child(2) { height: 34px; animation-delay: 0.14s; }
+    .boot-splash-bar:nth-child(3) { height: 26px; animation-delay: 0.28s; }
+    .boot-splash-bar:nth-child(4) { height: 16px; animation-delay: 0.42s; }
+    @keyframes swBootWave {
+      0%, 100% { transform: scaleY(0.55); opacity: 0.78; }
+      50% { transform: scaleY(1.12); opacity: 1; }
+    }
+    body.low-power-mode .boot-splash-bar {
+      animation: none !important;
+      transform: scaleY(1);
+    }
+    .boot-splash-title {
+      font-size: 1.65rem;
+      font-weight: 900;
+      letter-spacing: -0.035em;
+      color: #FFFFFF;
+      line-height: 1.1;
+      margin: 2px 0 0 0;
+    }
+    body.light-theme .boot-splash-title {
+      color: #0F172A;
+    }
+    .boot-splash-progress-wrap {
+      width: 158px;
+      height: 3.5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+      margin-top: 4px;
+    }
+    body.light-theme .boot-splash-progress-wrap {
+      background: rgba(15, 23, 42, 0.12);
+    }
+    .boot-splash-progress-fill {
+      width: 16%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #16A34A 0%, #22E568 100%);
+      transition: width 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .boot-splash-status {
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.56);
+      letter-spacing: 0.01em;
+      min-height: 1.2em;
+    }
+    body.light-theme .boot-splash-status {
+      color: rgba(15, 23, 42, 0.58);
+    }
   </style>
 </head>
-<body>
+<body class="sw-booting">
+
+  <!-- Boot Splash Screen -->
+  <div id="appBootSplash" role="status" aria-live="polite" aria-label="Carregando SoundWave">
+    <div class="boot-splash-center">
+      <div class="boot-splash-logo" aria-hidden="true">
+        <span class="boot-splash-bar"></span>
+        <span class="boot-splash-bar"></span>
+        <span class="boot-splash-bar"></span>
+        <span class="boot-splash-bar"></span>
+      </div>
+      <div class="boot-splash-title">SoundWave</div>
+      <div class="boot-splash-progress-wrap">
+        <div class="boot-splash-progress-fill" id="bootSplashProgressFill"></div>
+      </div>
+      <div class="boot-splash-status" id="bootSplashStatus">Carregando seus destaques...</div>
+    </div>
+  </div>
 
   <div id="offlineBanner">Modo Offline Ativado — Reproduzindo Biblioteca Local e Cache</div>
 
@@ -32284,6 +32408,7 @@ const GENRE_ARTISTS = {
         if (savedArtists.length === 0) {
           cachedNewReleases = [];
           renderNewReleasesShelf();
+          if (window._swBootSplash) window._swBootSplash.mark('newReleases');
           return;
         }
 
@@ -32307,7 +32432,13 @@ const GENRE_ARTISTS = {
           }
         } catch (_) {}
 
-        if (cachedValid && !force) return;
+        if (cachedValid && !force) {
+          if (window._swBootSplash) window._swBootSplash.mark('newReleases');
+          return;
+        }
+        if (cachedNewReleases.length > 0 && window._swBootSplash) {
+          window._swBootSplash.mark('newReleases');
+        }
 
         const myToken = ++newReleasesLoadToken;
         if (!silent || cachedNewReleases.length === 0) {
@@ -32424,6 +32555,9 @@ const GENRE_ARTISTS = {
             cachedNewReleases = buildRankedList(collected);
             renderNewReleasesShelf();
           }
+          if (window._swBootSplash && (collected.length > 0 || processedCount >= 4)) {
+            window._swBootSplash.mark('newReleases');
+          }
           if (i + BATCH_SIZE < totalArtists) {
             await new Promise(r => setTimeout(r, 35));
           }
@@ -32468,6 +32602,7 @@ const GENRE_ARTISTS = {
         }
 
         renderNewReleasesShelf();
+        if (window._swBootSplash) window._swBootSplash.mark('newReleases');
       }
 
       function renderFavoritesFollowedStrip() {
@@ -32888,22 +33023,28 @@ const GENRE_ARTISTS = {
       refreshAllArtistSurfaces();
 
       if (savedArtists.length > 0) {
-        // Escalonamento para não disputar rede/CPU com as capas do topo no boot
-        setTimeout(() => {
-          loadPersonalizedRecommendations(false);
-        }, 900);
+        // Inicia rapidamente enquanto a tela de carregamento prepara o app
         setTimeout(() => {
           loadNewReleasesForFavorites(false, true);
-        }, 1900);
+        }, 120);
+        setTimeout(() => {
+          loadPersonalizedRecommendations(false);
+        }, 280);
       } else {
+        if (window._swBootSplash) window._swBootSplash.mark('newReleases');
         let alreadyOnboarded = false;
         try { alreadyOnboarded = localStorage.getItem(FAV_ARTISTS_ONBOARDED_KEY) === '1'; } catch (_) {}
         if (!alreadyOnboarded) {
-          setTimeout(() => {
-            if (savedArtists.length === 0) {
+          const triggerOnboarding = () => {
+            if (savedArtists.length === 0 && typeof window.openFavoriteArtistsModal === 'function') {
               window.openFavoriteArtistsModal();
             }
-          }, 700);
+          };
+          if (window._swBootSplash && typeof window._swBootSplash.afterHide === 'function') {
+            window._swBootSplash.afterHide(triggerOnboarding);
+          } else {
+            setTimeout(triggerOnboarding, 700);
+          }
         }
       }
     };
@@ -35234,11 +35375,13 @@ const GENRE_ARTISTS = {
           if (!forceRefresh && cached && cached.playlists.length > 0 && (Date.now() - cached.ts) < CACHE_TTL_MS) {
             playlists = cached.playlists;
             renderShelf();
+            if (window._swBootSplash && cfg.bootKey) window._swBootSplash.mark(cfg.bootKey);
             return;
           }
           if (playlists.length === 0 && cached && cached.playlists.length > 0) {
             playlists = cached.playlists;
             renderShelf();
+            if (window._swBootSplash && cfg.bootKey) window._swBootSplash.mark(cfg.bootKey);
           }
           isLoading = true;
           if (playlists.length === 0) renderShelf();
@@ -35280,6 +35423,7 @@ const GENRE_ARTISTS = {
             saveToCache(playlists);
           }
           renderShelf();
+          if (window._swBootSplash && cfg.bootKey) window._swBootSplash.mark(cfg.bootKey);
         }
 
         return {
@@ -35304,6 +35448,7 @@ const GENRE_ARTISTS = {
         cacheKey: 'soundwave_top_playlists_v2',
         bridgeMethod: 'fetchYouTubeTopPlaylistsAsync',
         callbacksKey: '_ytTopPlaylistsCallbacks',
+        bootKey: 'topPlaylists',
         testIdPrefix: 'top_playlist_card',
         officialBadge: 'Top',
         defaultArtist: 'Playlist em destaque',
@@ -35318,6 +35463,7 @@ const GENRE_ARTISTS = {
         cacheKey: 'soundwave_global_top_playlists_v1',
         bridgeMethod: 'fetchYouTubeGlobalTopPlaylistsAsync',
         callbacksKey: '_ytGlobalTopPlaylistsCallbacks',
+        bootKey: 'globalPlaylists',
         testIdPrefix: 'global_top_playlist_card',
         officialBadge: 'Global',
         defaultArtist: 'Top Mundial',
@@ -35474,11 +35620,13 @@ const GENRE_ARTISTS = {
           if (!forceRefresh && cached && cached.items.length > 0 && (Date.now() - cached.ts) < TTL_MS) {
             items = cached.items;
             render();
+            if (window._swBootSplash) window._swBootSplash.mark('weeklyReleases');
             return;
           }
           if (items.length === 0 && cached && cached.items.length > 0) {
             items = cached.items;
             render();
+            if (window._swBootSplash) window._swBootSplash.mark('weeklyReleases');
           }
           isLoading = true;
           if (items.length === 0) render();
@@ -35519,6 +35667,7 @@ const GENRE_ARTISTS = {
             saveCache(items);
           }
           render();
+          if (window._swBootSplash) window._swBootSplash.mark('weeklyReleases');
         };
 
         return {
@@ -35737,6 +35886,156 @@ const GENRE_ARTISTS = {
         });
         if (typeof window.scheduleTvFocusRefresh === 'function') window.scheduleTvFocusRefresh();
       };
+
+      // Coordenador da tela de abertura: segura brevemente até prateleiras e capas visíveis ficarem prontas
+      (function initBootSplashCoordinator() {
+        if (window._swBootSplash) return;
+        const splashEl = document.getElementById('appBootSplash');
+        const fillEl = document.getElementById('bootSplashProgressFill');
+        const statusEl = document.getElementById('bootSplashStatus');
+        const startedAt = Date.now();
+        const MIN_SHOW_MS = 1350;
+        const MAX_DATA_WAIT_MS = 4000;
+        const MAX_SHOW_MS = 5800;
+        const KEYS = ['topPlaylists', 'weeklyReleases', 'globalPlaylists', 'newReleases'];
+        const done = new Set();
+        const afterHideCallbacks = [];
+        let dismissing = false;
+        let dismissed = false;
+
+        const setProgress = (pct, msg) => {
+          if (fillEl) fillEl.style.width = `${Math.max(12, Math.min(100, pct))}%`;
+          if (statusEl && msg) statusEl.textContent = msg;
+        };
+
+        const preloadVisibleCovers = () => new Promise((resolve) => {
+          const selectors = [
+            '#discoverFavArtistsRow img',
+            '#discoverTopPlaylistsRow img',
+            '#discoverOnRepeatRow img',
+            '#discoverWeeklyReleasesRow img',
+            '#discoverNewReleasesRow img'
+          ];
+          const targets = [];
+          selectors.forEach((sel) => {
+            const imgs = document.querySelectorAll(sel);
+            for (let i = 0; i < imgs.length && i < 6; i++) {
+              const img = imgs[i];
+              if (img && img.getAttribute('src')) {
+                img.loading = 'eager';
+                targets.push(img);
+              }
+            }
+          });
+          if (targets.length === 0) {
+            resolve();
+            return;
+          }
+          let finished = 0;
+          let resolved = false;
+          const finish = () => {
+            if (resolved) return;
+            resolved = true;
+            resolve();
+          };
+          const capTimer = setTimeout(finish, 1500);
+          const checkOne = () => {
+            finished++;
+            if (finished >= targets.length) {
+              clearTimeout(capTimer);
+              finish();
+            }
+          };
+          targets.forEach((img) => {
+            if (img.complete && img.naturalWidth > 0) {
+              if (typeof img.decode === 'function') {
+                img.decode().then(checkOne).catch(checkOne);
+              } else {
+                checkOne();
+              }
+            } else {
+              const onDone = () => {
+                img.removeEventListener('load', onDone);
+                img.removeEventListener('error', onDone);
+                if (typeof img.decode === 'function' && img.naturalWidth > 0) {
+                  img.decode().then(checkOne).catch(checkOne);
+                } else {
+                  checkOne();
+                }
+              };
+              img.addEventListener('load', onDone, { once: true });
+              img.addEventListener('error', onDone, { once: true });
+            }
+          });
+        });
+
+        const dismiss = async (skipCoverWait = false) => {
+          if (dismissing || dismissed) return;
+          dismissing = true;
+          if (!skipCoverWait) {
+            setProgress(86, 'Preparando capas...');
+            await preloadVisibleCovers();
+          }
+          const elapsed = Date.now() - startedAt;
+          const remaining = Math.max(0, MIN_SHOW_MS - elapsed);
+          if (remaining > 0) {
+            setProgress(96, 'Quase pronto...');
+            await new Promise((r) => setTimeout(r, remaining));
+          }
+          setProgress(100, 'Tudo pronto');
+          await new Promise((r) => setTimeout(r, 120));
+
+          dismissed = true;
+          document.body.classList.remove('sw-booting');
+          if (splashEl) {
+            splashEl.classList.add('is-hiding');
+            setTimeout(() => {
+              try { splashEl.remove(); } catch (_) {}
+            }, 420);
+          }
+          while (afterHideCallbacks.length > 0) {
+            const cb = afterHideCallbacks.shift();
+            try { cb(); } catch (_) {}
+          }
+        };
+
+        const dataCapTimer = setTimeout(() => {
+          dismiss(false);
+        }, MAX_DATA_WAIT_MS);
+        const hardCapTimer = setTimeout(() => {
+          dismiss(true);
+        }, MAX_SHOW_MS);
+
+        window._swBootSplash = {
+          mark(key) {
+            if (dismissed || dismissing) return;
+            if (!done.has(key)) {
+              done.add(key);
+              const pct = 20 + Math.round((done.size / KEYS.length) * 60);
+              const msg = done.size < KEYS.length ? 'Carregando seus destaques...' : 'Preparando capas...';
+              setProgress(pct, msg);
+              if (KEYS.every((k) => done.has(k))) {
+                clearTimeout(dataCapTimer);
+                clearTimeout(hardCapTimer);
+                // Deixa o DOM pintar as prateleiras antes de checar as capas
+                requestAnimationFrame(() => {
+                  setTimeout(() => dismiss(false), 60);
+                });
+              }
+            }
+          },
+          afterHide(fn) {
+            if (typeof fn !== 'function') return;
+            if (dismissed) {
+              try { fn(); } catch (_) {}
+            } else {
+              afterHideCallbacks.push(fn);
+            }
+          }
+        };
+
+        setProgress(22, 'Carregando seus destaques...');
+      })();
 
       const bootAll = () => {
         brShelf.boot();
